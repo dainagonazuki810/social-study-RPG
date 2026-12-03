@@ -5257,6 +5257,38 @@ const _bpG=bossPix;
 bossPix=function(n){return n==URAN?godPix2():_bpG(n)};
 if(MC[URAN])delete MC[URAN];
 }
+/* ===== v36 patch: スマホ修正(ダブルタップ拡大の完全防止 / ショップ等の長いメニューをスクロール可能に) ===== */
+{
+document.head.insertAdjacentHTML('beforeend',`<style>
+/* どの要素をダブルタップしても拡大しない(スクロールは許可) */
+*{touch-action:manipulation}
+#tp,#ta{touch-action:none}
+/* 長いメニュー(ショップなど)は枠の中で上下にスクロールできる */
+#wrap #ui{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#wrap #ui button{touch-action:manipulation}
+@media (orientation:portrait){
+ #wrap #ui{flex:1 1 auto;min-height:0;margin-bottom:8px!important}
+}
+@media (orientation:landscape){
+ #wrap #ui{max-height:94%}
+ body{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}
+}
+</style>`);
+const u=$('ui');
+/* 新しいメニューが出たら先頭から表示する */
+new MutationObserver(()=>{u.scrollTop=0}).observe(u,{childList:true});
+/* iOSがmeta/CSSを無視してもダブルタップ拡大が起きないよう、2回目のタップを自前で処理する */
+let lt=0;
+document.addEventListener('touchend',e=>{
+ const now=Date.now(),t=e.target;
+ if(t.closest&&t.closest('input,textarea'))return;
+ if(now-lt<350){e.preventDefault();const b=t.closest&&t.closest('#ui button');if(b)b.click()}
+ lt=now;
+},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+}
+
 requestAnimationFrame(tick);
 title();
 </script></body></html>
