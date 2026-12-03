@@ -5384,33 +5384,40 @@ fightUra=function(cb){
    ()=>say(`不正解…答えは「${z[1][0]}」。`,()=>{BS.at=26;ui(`${e.n}の全知の裁き!`,[]);const my=++tk;setTimeout(()=>{if(my!=tk||mode!='b')return;const d=Math.max(1,(Math.floor(mhp()*(.65+R(11)/100))*((P.gd||gT>0)?.5:1))|0);P.hp=Math.max(0,P.hp-d);after(`全知の裁き! ${d}の大ダメージ!`)},600)},1400)),900)}
  menu(`${e.n}が立ちはだかる!`)};
 }
-/* ===== v38 patch: 王城アテナイの地下(裏ダンの入口)に、もやを漂わせる ===== */
+/* ===== v38 patch: 王城アテナイ地下の「裏ダンの扉がある部屋」だけに、濃い霧を漂わせる ===== */
 {
 const underCastle=()=>(mode=='t'||mode=='td')&&TW&&!TW.dg&&!TW.ura&&TW.cf===0;
+const fc=document.createElement('canvas');fc.width=480;fc.height=352;const f=fc.getContext('2d');
+const blob=(x,y,rx,ry,a)=>{f.save();f.translate(x,y);f.scale(1,ry/rx);
+ const gr=f.createRadialGradient(0,0,0,0,0,rx);
+ gr.addColorStop(0,`rgba(205,214,230,${a})`);gr.addColorStop(1,'rgba(205,214,230,0)');
+ f.fillStyle=gr;f.beginPath();f.arc(0,0,rx,0,7);f.fill();f.restore()};
 function mist(){
  const m=TW.m,w=m[0].length,h=m.length,mm=MV&&mode=='t',
   fx=TW.x+(mm?MV.dx*MV.p:0),fy=TW.y+(mm?MV.dy*MV.p:0),
   cx=w<=VW?-(VW-w)/2:Math.max(0,Math.min(w-VW,fx-7)),
   cy=h<=VH?-(VH-h)/2:Math.max(0,Math.min(h-VH,fy-5)),
-  px=(fx-cx)*T+16,py=(fy-cy)*T+16,tm=Date.now()/1000;
- g.save();
- /* 全体にうっすら冷たい霞 */
- g.fillStyle='rgba(110,125,150,.22)';g.fillRect(0,0,480,352);
- /* ゆっくり流れるもやの塊 */
- for(let i=0;i<8;i++){
-  const x=((i*97+tm*(7+i*2.5))%700)-110,y=40+((i*61)%280)+Math.sin(tm*.35+i*1.7)*20,r=110+(i%3)*34;
-  g.save();g.translate(x,y);g.scale(1,.5);
-  const gr=g.createRadialGradient(0,0,0,0,0,r);
-  gr.addColorStop(0,'rgba(200,210,228,.30)');gr.addColorStop(1,'rgba(200,210,228,0)');
-  g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();
- }
- /* 主人公の足もとだけは少し見やすく、遠くほど白くかすむ */
- const gv=g.createRadialGradient(px,py,50,px,py,270);
- gv.addColorStop(0,'rgba(165,180,205,0)');gv.addColorStop(1,'rgba(165,180,205,.6)');
- g.fillStyle=gv;g.fillRect(0,0,480,352);
- g.restore();
+  px=(fx-cx)*T+16,py=(fy-cy)*T+16,tm=Date.now()/1000,
+  cX=(8-cx)*T,cY=(5-cy)*T,      /* 扉がある部屋(中央の牢)の中心 */
+  dX=(7.5-cx)*T,dY=(7.5-cy)*T;  /* 扉のまわり */
+ if(cX<-260||cX>740||cY<-260||cY>610)return;   /* 画面に入っていなければ描かない */
+ f.clearRect(0,0,480,352);
+ /* 部屋の中は、ほとんど何も見えないほど濃い霧 */
+ blob(cX,cY,185,185,.97);blob(cX,cY,125,125,.92);
+ /* 部屋の中でゆっくり渦巻く霧 */
+ for(let i=0;i<10;i++)blob(cX+Math.sin(tm*.23+i*2.1)*90,cY+Math.cos(tm*.19+i*1.3)*62,70+(i%3)*26,(70+(i%3)*26)*.7,.5);
+ /* 扉の隙間から、霧が足もとへ流れ出してくる */
+ for(let i=0;i<5;i++)blob(dX+Math.sin(tm*.3+i*1.9)*44,dY+10+((tm*11+i*24)%110),58,38,.5);
+ /* 主人公のまわりだけは霧が薄れて、姿が見える */
+ f.globalCompositeOperation='destination-out';
+ const gh=f.createRadialGradient(px,py,14,px,py,80);
+ gh.addColorStop(0,'rgba(0,0,0,.85)');gh.addColorStop(1,'rgba(0,0,0,0)');
+ f.fillStyle=gh;f.fillRect(0,0,480,352);f.globalCompositeOperation='source-over';
+ g.drawImage(fc,0,0);
+ /* 扉だけは霧の上にうっすら浮かび上がらせて、場所が分かるようにする */
+ g.save();g.globalAlpha=.9;g.font='24px serif';g.fillText('🚪',(7-cx)*T+3,(7-cy)*T+26);g.restore();
 }
-/* HUD(HPなど)は手前に残したいので、HUD描画の直前にもやを重ねる */
+/* HUD(HPなど)は手前に残したいので、HUD描画の直前に霧を重ねる */
 const _hud=hudDraw;
 hudDraw=function(){if(P&&underCastle())mist();_hud()};
 }
