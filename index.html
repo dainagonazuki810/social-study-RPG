@@ -5288,7 +5288,102 @@ document.addEventListener('touchend',e=>{
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 }
+/* ===== v37 patch: 終盤ボスのHP調整 + すべてをしるもの(HP4倍・特技が使える) ===== */
+{
+/* ① HP2倍:魔王城のボス(魔将ヴェルザ・魔王)/ 宝箱ボス(裏ボス5体)/ 宝箱から出てくる怪物(ひとくいばこ・ミミック・パンドラボックス・混沌の箱) */
+const X2=['魔将ヴェルザ','魔王ガルバドス','キングヒドラ','アトラス','ベヒーモス','フェニックス','しんりゅう'],
+ CHEST=['ひとくいばこ','ミミック','パンドラボックス','混沌の箱'];
+const _fx=fight;
+fight=function(e,cb,cat){
+ if(e&&!e.h2){
+  const fromChest=typeof cb=='function'&&/P\.ch\.push/.test(cb.toString()); /* 宝箱を開けて始まった戦闘だけ(うろつく敵は対象外) */
+  if((e.boss&&X2.includes(e.n))||(fromChest&&CHEST.includes(e.n))){e.h2=1;e.hp=Math.round(e.hp*2)}
+ }
+ return _fx(e,cb,cat)};
 
+/* ② すべてをしるもの:HP 15000 → 60000(4倍)+「特技」コマンドを追加 */
+URC.hp=60000;
+const SK2=[
+ {id:'nen',n:'年表斬り',lv:4,t:'atk',m:3.2,cd:2},
+ {id:'rui',n:'ルールの癒し',lv:8,t:'heal',f:.4,cd:3},
+ {id:'pla',n:'プレートの衝撃',lv:12,t:'atk',m:4.2,st:.5,cd:3},
+ {id:'min',n:'民主の盾',lv:16,t:'guard',turns:3,cd:5},
+ {id:'ren',n:'世界史の連撃',lv:20,t:'atk',m:2.6,hits:2,cd:3},
+ {id:'ken',n:'憲法の加護',lv:25,t:'heal',f:1,cure:1,cd:8},
+ {id:'tai',n:'大陸移動',lv:30,t:'atk',m:6,pierce:1,cd:4},
+ {id:'sag',n:'賢者の覚醒',lv:36,t:'buff',turns:3,cd:8},
+ {id:'sin',n:'歴史の審判',lv:42,t:'ult',m:8,hp:.08,pierce:1,cd:6}];
+const CAP=()=>Math.ceil(mhp()*.4);
+const XSK=[{n:'三首のかみつき',t:'dbl',m:.9},{n:'猛毒のブレス',t:'fire',m:1.5},{n:'再生',t:'heal'},{n:'力をためている',t:'chg'},{n:'にらみつける',t:'stn'},
+ {n:'世界を投げつける',t:'hit',m:2},{n:'大地の重圧',t:'cur'},{n:'地割れ',t:'stn'},{n:'大陸衝突',t:'fire',m:1.6},
+ {n:'角突き',t:'hit',m:1.8},{n:'咆哮',t:'cur'},{n:'牙の連撃',t:'dbl',m:.95},{n:'魂喰い',t:'drn',m:1.3},{n:'暴走している',t:'chg'},
+ {n:'ヘルフレア',t:'fire',m:1.7},{n:'聖なる炎',t:'drn',m:1.2},{n:'転生の炎',t:'heal'},{n:'翼の嵐',t:'dbl',m:.9},{n:'灼熱をためている',t:'chg'},{n:'封印の羽',t:'sil'},
+ {n:'神龍の息吹',t:'fire',m:1.7},{n:'天地鳴動',t:'stn'},{n:'龍爪の連撃',t:'dbl',m:1},{n:'滅びの言霊',t:'sil'},{n:'神の怒り',t:'hit',m:2},{n:'魂の収奪',t:'drn',m:1.4},{n:'願いを聞き届けている…',t:'chg'},{n:'威圧',t:'cur'}];
+const USK2=[],seenN=new Set();for(const s of [...Object.values(BSK).flat(),...XSK])if(!seenN.has(s.n)){seenN.add(s.n);USK2.push(s)}
+fightUra=function(cb){
+ const e={n:URAN,b:URAN,e:'👁️',hp:URC.hp,atk:URC.atk,def:URC.def,exp:30000,g:50000,boss:1};
+ mode='b';let hp=e.hp,tk=0,chg=0,hn=0,ph=0,lastN='',gT=0,ab=0,skip=0;const mx=e.hp,cd={};
+ Object.assign(BS,{e,hp:()=>hp,t:0,fl:0,sh:0,dd:0,lh:e.hp,lp:P.hp,dun:true,dg:4,at:0,ps:0});P.deb=0;P.sil=0;P.sl=0;P.gd=0;bloop();
+ const say=(t,fn,ms)=>{ui(t,[]);const my=++tk;setTimeout(()=>{if(my==tk&&mode=='b')fn()},ms||700)},
+ known=()=>SK2.filter(s=>s.lv<=P.lv),
+ menu=t=>{if(mode!='b')return;++tk;const b=[['たたかう',a],['知識魔法',m]];if(known().length)b.push(['特技',skm]);b.push(['ぼうぎょ',gd],['薬草',h],['にげる',()=>say('逃げられない!',eact,700)]);ui(t,b)},
+ hit=(mul,pr)=>{let d=Math.max(1,(e.atk*(ph?1.25:1)*mul+R(5)-def()*(pr?.25:.5))|0);if(P.gd||gT>0)d=Math.max(1,d>>1);return Math.min(d,CAP())},
+ after=t=>{P.gd=0;if(gT>0)gT--;if(ab>0)ab--;if(P.deb>0)P.deb--;if(P.sil>0)P.sil--;if(P.hp<=0)return ui(`${t}<br>${P.nm}は力尽きた…`,[['目を開ける',die]]);if(P.sl>0){P.sl--;return say(`${t}<br>体がしびれて動けない!`,eact,900)}menu(t)},
+ win=()=>{const ol=P.lv;P.exp+=e.exp;P.g+=e.g;P.kills++;let s=`${e.n}を倒した! 経験値${e.exp} / ${e.g}G獲得!`;while(P.exp>=need()){P.exp-=need();P.lv++;P.hp=Math.min(mhp(),P.hp+25);s+=`<br>🎉 Lv${P.lv}に上がった!`}SK2.filter(k=>k.lv>ol&&k.lv<=P.lv).forEach(k=>{s+=`<br>✨ 新しい特技「${k.n}」を覚えた!`});ui(s,[['進む',cb]])},
+ ask=(lab,z,ok,ng)=>{ui(`【${lab}】${z[0]}<br>答えを入力: <input id="ans" maxlength="24" autocomplete="off">`,[['答える',()=>{const v=$('ans').value;if(!v.trim())return;urChk(v,z[1])?ok():ng()}]]);UI.b[0].id='go'},
+ cho=(lab,z,ok,ng)=>{const o=[z[1][0]];for(const q of HQ.n.slice().sort(()=>Math.random()-.5)){if(o.length>=3)break;if(q!==z&&!o.includes(q[1][0]))o.push(q[1][0])}o.sort(()=>Math.random()-.5);ui(`【${lab}】${z[0]}`,o.map(x=>[x,()=>x==z[1][0]?ok():ng()]))},
+ phs=f2=>{if(!ph&&hp<mx/2){ph=1;say(`${e.n}「…よくぞ、ここまで。ならば、問おう。」`,f2,1300)}else f2()},
+ pw=()=>atk()*(P.deb>0?.6:1)*(ab>0?1.5:1),
+ a=()=>{BS.ps=14;const d=Math.max(1,(pw()+R(4)-e.def/2)|0);hp-=d;const t=`${P.nm}の攻撃! ${d}のダメージ!`;hp<=0?say(t,win,700):say(t,()=>phs(eact),700)},
+ m=()=>{if(P.sil>0)return say('知識を封じられていて、知識魔法が使えない!',()=>menu('どうする?'),900);const z=urQ(HQ.n);
+  (ph?ask:cho)('世界史',z,()=>{BS.ps=18;const d=Math.max(1,(pw()*2.5-e.def/2+R(10))|0);hp-=d;const t=`正解! 知識の魔法が炸裂! ${d}のダメージ!<br>${z[2]}`;hp<=0?say(t,win,1200):say(t,()=>phs(eact),1500)},
+   ()=>say(`不正解…答えは「${z[1][0]}」。${z[2]}`,eact,1900))},
+ /* 特技:一覧→世界史の問題→正解で発動 */
+ skm=()=>{if(P.sil>0)return say('知識を封じられていて、特技が使えない!',()=>menu('どうする?'),900);
+  const L=known();ui('どの特技を使う?<br>(問題に正解すると発動)',[...L.map(s=>[cd[s.id]>0?`${s.n}(あと${cd[s.id]})`:s.n,()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,skm,800):useSk(s)]),['もどる',()=>menu('どうする?')]]);
+  UI.b.forEach((b,i)=>{if(i<L.length)b.classList.add('sk')});$('ui').classList.add('cmd','cmd2')},
+ useSk=s=>{const z=urQ(HQ.n);
+  (ph?ask:cho)('世界史',z,()=>{
+   BS.ps=18;cd[s.id]=s.cd+1;
+   if(s.t=='heal'){const v=Math.min(mhp()-P.hp,(mhp()*s.f)|0);P.hp+=v;if(s.cure){P.deb=0;P.sil=0;P.sl=0}return say(`正解! 「${s.n}」! HPが${v}回復した!${s.cure?'<br>状態異常も治った!':''}`,eact,1400)}
+   if(s.t=='guard'){gT=s.turns;return say(`正解! 「${s.n}」! ${s.turns}ターンのあいだ、受けるダメージが半分になる!`,eact,1400)}
+   if(s.t=='buff'){ab=s.turns+1;return say(`正解! 「${s.n}」! ${s.turns}ターンのあいだ、攻撃力が1.5倍になる!`,eact,1400)}
+   let tot=0,x='';for(let i=0;i<(s.hits||1);i++)tot+=Math.max(1,(pw()*s.m+R(10)-(s.pierce?0:e.def/2)+(s.hp?mx*s.hp:0))|0);
+   hp-=tot;if(s.st&&hp>0&&Math.random()<s.st*.5){skip=1;x=`<br>${e.n}は動けなくなった!`}
+   const t=`正解! 「${s.n}」! ${tot}のダメージ!${x}`;hp<=0?say(t,win,1300):say(t,()=>phs(eact),1500)},
+   ()=>say(`不正解…答えは「${z[1][0]}」。${z[2]}<br>「${s.n}」は不発に終わった…`,eact,1900))},
+ gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
+ h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)};
+ /* 技の選び方:ボス全員の技からランダム(直前と同じ技は続けない・意味のない技は選ばない) */
+ function pick(){
+  if(chg){chg=0;return{n:'渾身の一撃',t:'hit',m:2.8}}
+  const wt=s=>s.n==lastN?0:s.t=='heal'?(hp<mx*.5&&hn<4?3:0):s.t=='chg'?(P.gd?0:1):s.t=='cur'?(P.deb>0?0:1):s.t=='sil'?(P.sil>0?0:1):s.t=='stn'?(P.sl>0?0:1):1;
+  const W=USK2.map(wt),T=W.reduce((x,y)=>x+y,0);let r=Math.random()*T,k=0;
+  for(;k<USK2.length-1&&r>=W[k];k++)r-=W[k];
+  const s=USK2[k];lastN=s.n;return s}
+ function eact(){if(hp<=0||mode!='b')return;
+  for(const k in cd)if(cd[k]>0)cd[k]--;
+  if(skip>0){skip--;return after(`${e.n}は動けない!`)}
+  if(ph&&Math.random()<.2)return gek();
+  const s=pick(),nm=e.n;
+  if(s.t=='chg'){chg=1;return after(`${nm}は${s.n}…!<br>(次の攻撃は強力だ! ぼうぎょで備えよう)`)}
+  if(s.t=='heal'){hp=Math.min(mx,hp+(mx*.2|0));hn++;return after(`${nm}の${s.n}! HPを回復した!`)}
+  BS.at=26;ui(`${nm}の${s.n}!`,[]);const my=++tk;
+  setTimeout(()=>{if(my!=tk||mode!='b')return;let d=0,x='';
+   if(s.t=='cur'||s.t=='sil'||s.t=='stn')d=hit(s.t=='stn'?.6:.5);else for(let i=0;i<(s.t=='dbl'?2:1);i++)d+=hit(s.m||1,s.t=='fire');
+   d=Math.min(d,CAP());P.hp=Math.max(0,P.hp-d);x=`${nm}の${s.n}! ${d}のダメージ!`;
+   if(s.t=='drn'){hp=Math.min(mx,hp+(d>>1));x+=`<br>${nm}はHPを吸い取った!`}
+   if(s.t=='cur'){P.deb=3;x+='<br>力が抜けていく…攻撃力が下がった!'}
+   if(s.t=='sil'){P.sil=3;x+='<br>知識を封じられた! 数ターン知識魔法と特技が使えない!'}
+   if(s.t=='stn'&&R(10)<7){P.sl=1;x+='<br>体が動かない…!'}
+   after(x)},560)}
+ /* 後半戦のゲキ難問題:正解で裁きを打ち破りダメージ、不正解なら大ダメージの「全知の裁き」 */
+ function gek(){const z=urQ(HQ.h);
+  say(`${e.n}「全知への問いに、答えよ…!」`,()=>ask('ゲキ難問題',z,
+   ()=>{BS.ps=18;const d=Math.max(1,(atk()*3-e.def/2)|0);hp-=d;const t=`正解! 全知の裁きを打ち破り、${d}のダメージ!<br>${z[2]}`;hp<=0?say(t,win,1400):say(t,()=>after('…攻撃を、封じた!'),1700)},
+   ()=>say(`不正解…答えは「${z[1][0]}」。`,()=>{BS.at=26;ui(`${e.n}の全知の裁き!`,[]);const my=++tk;setTimeout(()=>{if(my!=tk||mode!='b')return;const d=Math.max(1,(Math.floor(mhp()*(.65+R(11)/100))*((P.gd||gT>0)?.5:1))|0);P.hp=Math.max(0,P.hp-d);after(`全知の裁き! ${d}の大ダメージ!`)},600)},1400)),900)}
+ menu(`${e.n}が立ちはだかる!`)};
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
