@@ -5421,6 +5421,45 @@ function mist(){
 const _hud=hudDraw;
 hudDraw=function(){if(P&&underCastle())mist();_hud()};
 }
+/* ===== v39 patch: 城下町(王城アテナイ)と城の中に、裏ダンジョンを匂わせるNPCを配置 ===== */
+{
+/* NPCのセリフ(「もう少し聞く」で順番に読める) */
+const HN={
+ old:{who:'旅の老人',e:'🧓',L:[
+  'お城の地下には、古い牢屋があるのを知っておるか? …その中央の牢はな、牢屋のくせに、中に誰も入れられたことがないんじゃ。',
+  '夜になると、あの扉の奥から風の鳴る音がする、と牢番が言っておった。風も通らぬ地下だというのにのう。',
+  'わしの祖父は言っておった。「世界が知識を取り戻したとき、あの扉は目を覚ます」とな。…ただの昔話じゃよ。']},
+ kid:{who:'女の子',e:'👧',L:[
+  'ねえねえ、お城の地下に、白いきりが出てるところがあるの、知ってる?',
+  '中央のろうやのとびらの前だけ、いつも白いきりがふわふわしてるんだよ。ふしぎだよね。',
+  'パパは「あそこには、すごく強い何かがいる」って言ってた。ほんとかなあ…?']},
+ sch:{who:'城の学者',e:'🧙',L:[
+  '王城の古い文献に、地下の牢についての記述を見つけたのじゃ。「封じられし者、知を以て世を試す」…と。',
+  '強大な力を持つ魔物たちが、世界じゅうの宝箱に身をひそめておるそうな。あれらを退けし者にだけ、封印は応えるのかもしれん。',
+  'それと、扉には鍵穴があるらしい。鍵は、魔王の城のどこかに眠っておる…という記述もあったが、確かなことは分からん。']}};
+/* 空いている場所に置く(候補を順番に調べる) */
+const put=(k,cands)=>{const m=TW.m;
+ for(const[x,y]of cands){
+  if(m[y]&&m[y][x]!=null&&m[y][x]<=1&&!TW.n.some(o=>o.x==x&&o.y==y)&&!(x==TW.x&&y==TW.y)){TW.n.push({x,y,e:HN[k].e,t:'uh',hk:k});return}}};
+/* 城下町 */
+const _ti=townInit;
+townInit=function(l){_ti(l);
+ if(TW&&TW.th=='c'){const cx=TW.m[0].length>>1;
+  put('old',[[cx-6,7],[cx+6,7],[cx-10,7],[cx+10,7]]);
+  put('kid',[[cx+4,7],[cx-4,7],[cx+9,13],[cx-9,13]])}};
+/* 城の中(1F・図書室) */
+const _cf=cfLoad;
+cfLoad=function(fl,via,out){_cf(fl,via,out);
+ if(fl==1)put('sch',[[5,3],[6,4],[2,5],[11,7],[16,7]])};
+/* 話しかけたとき */
+const hsay=(o,i)=>{const h=HN[o.hk];
+ ui(`${h.who}「${h.L[i]}」`,[...(h.L.length>1?[['もう少し聞く',()=>hsay(o,(i+1)%h.L.length)]]:[]),['閉じる',tc]])};
+const _tm=tmv;
+tmv=function(dx,dy){
+ if(mode=='t'&&TW){const o=TW.n.find(o=>o.hk&&o.x==TW.x+dx&&o.y==TW.y+dy);
+  if(o){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return hsay(o,0)}}
+ return _tm(dx,dy)};
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
