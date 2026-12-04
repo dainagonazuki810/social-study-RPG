@@ -5460,6 +5460,40 @@ tmv=function(dx,dy){
   if(o){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return hsay(o,0)}}
  return _tm(dx,dy)};
 }
+/* ===== v40 patch: 裏ダンジョンを長く(階層を増やす) =====
+   今は「1〜3F+天空の間(4F)」の4階。これを URN 階に増やす(最後の1階が天空の間=すべてをしるもの)。
+   ・途中の階は、これまでの1F・2Fと同じ「ツギハギ迷宮」を、階ごとに別の組み合わせで作る
+   ・最後の手前(URN-1階)が金色の広間(混沌の箱の宝箱+天空への階段)
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(裏ダンのパッチより後ろ) */
+{
+const URN=10;                 /* ★裏ダンの階数(5以上)。増やすほど長くなる */
+const SKY=URN,GOLD=URN-1;
+DGC[6].f=URN;
+/* 階の見た目・中身は「元の階の番号」で作る。元の3F(金色の広間)と4F(天空の間)は専用なので、途中の階では使わない */
+const base=f=>f<=2?f:f+2;
+const _g=genDg;
+genDg=function(id,fl){
+ if(id!=6)return _g(id,fl);
+ if(fl>=SKY)return _g(6,4);          /* 天空の間 */
+ if(fl==GOLD)return _g(6,3);         /* 金色の広間 */
+ return _g(6,base(fl));              /* 途中の階 */
+};
+/* 古い処理は「4階=天空の間」と決め打ちなので、番号をすり替えて呼び出す */
+const _de=denc;
+denc=function(){const d=TW&&TW.dg;
+ if(d&&d.id==6){
+  if(d.fl>=SKY)return;                                   /* 天空の間は敵が出ない */
+  if(d.fl==4){d.fl=44;try{_de()}finally{d.fl=4}return}   /* 普通の4階は敵が出る */
+ }
+ _de()};
+const _td=tdraw;
+tdraw=function(){const d=TW&&TW.ura&&TW.dg;
+ if(d&&d.id==6){
+  if(d.fl>=SKY){const sv=d.fl;d.fl=4;try{_td()}finally{d.fl=sv}return}   /* 天空の間の絵 */
+  if(d.fl==4){uraDraw();hudDraw();return}                               /* 普通の4階の絵 */
+ }
+ _td()};
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
