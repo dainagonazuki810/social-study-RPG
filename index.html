@@ -5494,6 +5494,98 @@ tdraw=function(){const d=TW&&TW.ura&&TW.dg;
  }
  _td()};
 }
+/* ===== v41 patch: セーブスロットを3つに / 上書き・削除は確認してから =====
+   ・スロット1は、今までのセーブデータ(wsv1)をそのまま使う(消えない)
+   ・「はじめから」「つづきから」でスロットを選ぶ。ゲーム中の「セーブ」(自動セーブも)は、選んだスロットに保存される
+   ・データが入っているスロットで「はじめから」を選ぶと確認が出る
+   ・データを消せるのは、タイトルの「データを消す」から(確認つき)だけ
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(タイトル関連のパッチより後ろ) */
+{
+let SLOT=0;
+const pk=n=>n==1?'wsv1':'wsv1_'+n;
+let LSo=null;try{LSo=window.localStorage}catch(e){}
+if(LSo){
+ const SP=Storage.prototype,_g=SP.getItem,_s=SP.setItem,_r=SP.removeItem;
+ /* ゲーム本体は今まで通り 'wsv1' に保存するつもりでも、実際は選んだスロットに保存されるようにする */
+ const mp=(o,k)=>(o===LSo&&k==='wsv1')?(SLOT?pk(SLOT):null):k;
+ SP.getItem=function(k){const m=mp(this,k);return m===null?null:_g.call(this,m)};
+ SP.setItem=function(k,v){const m=mp(this,k);if(m===null||v==null||v==='null')return;return _s.call(this,m,v)};
+ SP.removeItem=function(k){const m=mp(this,k);if(m===null)return;return _r.call(this,m)};
+ const info=n=>{let t=null;try{t=_g.call(LSo,pk(n))}catch(e){}
+  if(!t||t==='null')return null;
+  try{const d=JSON.parse(t);return d&&typeof d=='object'?d:{bad:1}}catch(e){return{bad:1}}};
+ const lab=(n,d)=>`${n}: `+(!d?'(あき)':d.bad?'(読み込めないデータ)':`${d.nm} Lv${d.lv} 紋章${(d.em||[]).length}/4${d.fin?' ★クリア済み':''}`);
+ const all=()=>[1,2,3].map(n=>lab(n,info(n))).join('<br>');
+ const any=()=>[1,2,3].some(n=>info(n));
+ const pick=(msg,only,fn)=>{
+  const b=[1,2,3].filter(n=>!only||info(n)).map(n=>[`スロット${n}`,()=>fn(n)]);
+  b.push(['もどる',()=>menu()]);ui(`${msg}<br><br>${all()}`,b)};
+ const begin=n=>{SLOT=n;intro()};
+ const cont=n=>{const d=info(n);
+  if(!d||d.bad)return ui('このスロットのデータは読み込めませんでした。',[['もどる',()=>menu()]]);
+  SLOT=n;
+  try{P=JSON.parse(_g.call(LSo,pk(n)));$('wrap').classList.remove('ttl');goMap()}
+  catch(e){SLOT=0;ui('データを読み込めませんでした。',[['もどる',()=>menu()]])}};
+ menu=function(){SLOT=0;const h=any();
+  ui('',[
+   ['はじめから',()=>pick('どのスロットで はじめますか?',0,n=>{
+     if(!info(n))return begin(n);
+     ui(`スロット${n}には、すでにデータがあります。<br>${lab(n,info(n))}<br><br>ここで はじめると、次にセーブしたとき上書きされます。`,
+      [['このスロットで はじめる',()=>begin(n)],['やめる',()=>menu()]])})],
+   ...(h?[
+    ['つづきから',()=>pick('どのスロットを つづけますか?',1,cont)],
+    ['データを消す',()=>pick('どのスロットを消しますか?(消したデータは元に戻せません)',1,n=>
+      ui(`スロット${n}を本当に消しますか?<br>${lab(n,info(n))}<br><br>消したデータは元に戻せません。`,
+       [['消す',()=>{try{_r.call(LSo,pk(n))}catch(e){}menu()}],['やめる',()=>menu()]]))]
+   ]:[])])};
+ /* タイトルに戻ったらスロット未選択に(選ぶ前に勝手に保存されないように) */
+ const _t=title;title=function(){SLOT=0;_t()};
+}
+}
+/* ===== v42 patch: スマホのメニュー(ショップなど)の文字のはみ出しとスクロールのぎこちなさを直す =====
+   ・ボタンの文字が長くても、枠の中で折り返す(はみ出さない / 横にずれない)
+   ・買い物の後に、リストの先頭へ飛ばされない(同じ画面を作り直したときは、スクロール位置を保つ)
+   ・スクロール中のタッチが「ダブルタップ」と誤認されて邪魔されないようにする
+   ・スクロール中の描画を軽くする
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(スマホ修正のパッチより後ろ) */
+{
+document.head.insertAdjacentHTML('beforeend',`<style>
+/* 文字のはみ出し対策 */
+#wrap #ui{overflow-x:hidden;overflow-wrap:anywhere;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#cfd6ff #0d1650}
+#wrap #ui p{overflow-wrap:anywhere}
+#wrap #ui button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;height:auto}
+#wrap #ui.cmd:not([style*="none"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#wrap #ui.cmd2:not([style*="none"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#wrap #ui.cmd button{padding:8px 2px!important}
+/* スクロールを軽くする(タッチ画面だけ。アニメと光る影をやめる) */
+@media (pointer:coarse){
+ #wrap #ui button,#wrap #ui button.sel{transition:none!important;box-shadow:none!important;transform:none!important}
+}
+</style>`);
+const u=$('ui');
+/* ① 同じリストを作り直したときは、スクロール位置を戻す(別の画面になったときは先頭から) */
+let sig='',pos=0;
+u.addEventListener('scroll',()=>{pos=u.scrollTop},{passive:true});
+const mk=()=>{const b=UI.b||[];return b.length+'|'+(b.length?b[b.length-1].textContent:'')};
+new MutationObserver(()=>{
+ const s=mk();
+ if(s===sig&&sig!=='0|'&&pos>0)u.scrollTop=Math.min(pos,Math.max(0,u.scrollHeight-u.clientHeight));
+ else pos=0;
+ sig=s;
+}).observe(u,{childList:true});
+/* ② タッチの扱いを作り直す:指を動かしたあと(スクロール)は、ダブルタップ扱いにしない。
+      前のパッチの同じ処理は、先に受け取って止める */
+let lt=0,mv=false,sx=0,sy=0;
+addEventListener('touchstart',e=>{mv=false;const t=e.touches[0];if(t){sx=t.clientX;sy=t.clientY}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(t&&(Math.abs(t.clientX-sx)>8||Math.abs(t.clientY-sy)>8))mv=true},{capture:true,passive:true});
+addEventListener('touchend',e=>{
+ e.stopPropagation();
+ const now=Date.now(),t=e.target;
+ if(mv||(t.closest&&t.closest('input,textarea'))){lt=0;return}
+ if(now-lt<350){e.preventDefault();const b=t.closest&&t.closest('#ui button');if(b)b.click()}
+ lt=now;
+},{capture:true,passive:false});
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
