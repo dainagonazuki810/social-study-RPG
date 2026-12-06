@@ -5581,8 +5581,54 @@ addEventListener('touchend',e=>{
  lt=now;
 },{capture:true,passive:false});
 }
-/* ===== v46 patch(v43〜v45の改訂版): 紋章をめぐる“旅のストーリー”+ 新しい城4つ + 難易度アップ =====
-   ★v43〜v45をすでに貼っている場合は、それを消して、このv46に差し替えてください(セーブデータはそのまま使えます)
+/* ===== v43 patch: 長いメニュー(ショップのリストなど)を「リストだけがスクロールする」作りにする(iPhone対策) =====
+   ・メッセージ(所持金など)と、いちばん下の「戻る」ボタンは、動かずにずっと見える
+   ・商品リストだけが、枠の内側の四角いエリアでスクロールする(枠の角丸にかからないので、文字がはみ出さない)
+   ・リストの端でページ全体がびよんと動くのを防ぐ
+   ・買い物のあと、スクロール位置を保つ
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(v42のパッチより後ろ) */
+{
+document.head.insertAdjacentHTML('beforeend',`<style>
+/* 枠自体はスクロールさせず、中のリスト(.lst)だけをスクロールさせる */
+#wrap #ui.lstm:not([style*="none"]){display:flex!important;flex-direction:column;overflow:visible}
+#wrap #ui.lstm>p{flex:none;margin:0 0 6px!important}
+#wrap #ui.lstm>.lst{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;padding:2px 2px 4px;scrollbar-width:thin;scrollbar-color:#cfd6ff #0d1650}
+#wrap #ui.lstm>.lst>button{max-width:100%;min-width:0}
+#wrap #ui.lstm>button{flex:none}
+</style>`);
+const u=$('ui');
+let lsig='',lp=0;
+const sigOf=bs=>bs.length+'|'+bs.map(b=>b.textContent).join('/');
+/* リスト表示にするか(戦闘・タイトル・コマンド3列の画面は対象外) */
+const wantList=bs=>mode!='b'&&mode!='title'&&bs.length>=5&&!u.classList.contains('cmd')&&!u.querySelector('input')
+ &&bs.every(b=>b.parentNode===u||(b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains('lst')&&b.parentNode.parentNode===u));
+const wrap=()=>{
+ const bs=UI.b||[];
+ if(!wantList(bs)){u.classList.remove('lstm');return}
+ if(u.querySelector(':scope>.lst')){u.classList.add('lstm');return}   /* 自分で作り変えた直後(何もしない) */
+ const rest=bs.slice(0,-1),box=document.createElement('div'),s=sigOf(bs);
+ box.className='lst';
+ u.insertBefore(box,rest[0]);rest.forEach(b=>box.appendChild(b));   /* 最後のボタン(戻る)は枠の直下に残す */
+ u.classList.add('lstm');
+ if(s===lsig&&lp>0)box.scrollTop=lp;else lp=0;
+ lsig=s;
+};
+new MutationObserver(wrap).observe(u,{childList:true});
+u.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('lst'))lp=t.scrollTop},{capture:true,passive:true});
+/* リストの端で触り始めたとき、1px内側に寄せて、ページ全体が動く(びよん)のを防ぐ */
+u.addEventListener('touchstart',e=>{
+ const l=e.target.closest&&e.target.closest('.lst');if(!l)return;
+ const max=l.scrollHeight-l.clientHeight;if(max<=1)return;
+ if(l.scrollTop<=0)l.scrollTop=1;else if(l.scrollTop>=max)l.scrollTop=max-1;
+},{passive:true});
+wrap();
+}
+/* ===== v48 patch(v43〜v47の改訂版): 紋章をめぐる“旅のストーリー”+ 新しい城4つ + 難易度アップ =====
+   ★v43〜v47をすでに貼っている場合は、それを「全部」消して、このv48に差し替えてください(重ねて貼ると動きが二重になって、壁ぬけなどの原因になります。全体版のHTMLを使うのがおすすめ)
+   ・【v48で追加】ボスを倒したあとダンジョンの外へ飛ばされなくなった(その場に残り、自分の足で出口まで戻る)。倒したボスは、倒した瞬間に画面から消える
+   ・【v48で追加】道すじが見つからないときも、壁をぬけずに「光って現れる」ようにした
+   ・【v47で追加】登場する人や敵が、壁をぬけずに、実際に歩ける道すじ(通路・扉・階段)を通って来るようにした
+   ・【v47で追加】ボスを倒したあとのつなぎの場面では、倒したボスが画面から消える
    ・【v46で追加】敵が登場するときは会話ウィンドウを消して、敵がよく見えるようにした(セリフは登場の前に出す)
    ・【v46で追加】人間の敵(野盗・山賊・ヴァイキング・近衛兵など)は、戦闘前は普通の人のドット絵で歩いてきて、戦闘に入ると敵のドット絵になる
    ・【v45で追加】ダンジョン攻略のあとに「伝令が走ってきて次の行き先を伝える」場面を追加(洞窟・塔・遺跡・神殿・勇者の剣のあと)
@@ -5611,7 +5657,7 @@ const DF={
  mistakes:2};                   /* なぞなぞで許される失敗の回数(これを超えると最初から) */
 const LR=[4,10,16,22,30];         /* 各章のイベントを受ける想定レベル(イベントの敵はこのレベルを基準に、実際のレベルに合わせて強さが変わる) */
 const RECLV=[5,12,18,24,30];      /* 各ダンジョン(洞窟・塔・遺跡・神殿・魔王城)に挑む目安のレベル */
- 
+
 /* ---------- 1) 新しい城を世界に置く ---------- */
 const NCS=[
  {n:'海の王城ポセイドニア',tx:58,ty:102,th:'sea'},
@@ -5624,7 +5670,7 @@ const NCS=[
    const dd=Math.hypot(x-c.tx,y-c.ty);if(dd<b){b=dd;bx=x;by=y}}
   if(bx<0)continue;
   const l={k:'C',n:c.n,x:bx,y:by,cv:c.th,nc:1};LS.push(l);LC[by*W+bx]=l;av.push(l);TTY[c.n]='c'}}
- 
+
 /* ---------- 2) 見た目(ドット絵の服の色)と、城下町の人々のセリフ ---------- */
 SP['🧑‍🏫']={sk:'#f3cfa8',ha:'#5a3a2a',sh:'#3a7a8a',pa:'#2a3a4a',be:'#ffd166'};
 SP['🧑‍🔧']={sk:'#e8c39a',ha:'#2a2a2a',sh:'#8a6a3a',pa:'#4a4a3a',be:'#444'};
@@ -5639,7 +5685,7 @@ Object.assign(LN,{
  '砂の王宮サハラード':['砂漠の昼は暑く、夜は冷える。だから厚い壁と小さな窓の家が多いのさ。','オアシスの水は王宮が公平に分けている。水は砂漠の命だからね。'],
  '北の古城ヴァルハラ':['冬は長いが、暖炉を囲んで語り合う夜が、私は好きでね。','この城の王様は、昔ながらの“話し合い”を大事にしておられる。'],
  '大平原の王城カラコルム':['草原の民は、馬と羊とともに生きてきた。この城下町は、その交易の中心地さ。','ゲルという移動式の家は、組み立ても片付けも早いんだよ。']});
- 
+
 /* ---------- 3) 新しい城の見た目と、城の中の人々 ---------- */
 const CTH={
  sea:{g:'#8fb0c4',c1:'#a9c4d0',c2:'#b8d0dc',w:'🐚',e:'🔱',mir:0,L:[
@@ -5658,7 +5704,7 @@ const CTH={
   ['ここは大平原の王城カラコルム。馬に乗り、家畜とともに草原を移動する民の都だ。','玉座の間は2階。ハーン陛下は、公平な話し合いを何より重んじておられる。'],
   ['草原の民は、羊や馬を連れて季節ごとに移動する“遊牧”を営んできた。ゲルという移動式の家に住むのだ。','かつてこの地から興った大帝国は、ユーラシア大陸をつなぎ、東西の交易を盛んにした。'],
   ['国を治めるには、法律と、人々の信頼と、その二つが必要です。','誰かが勝手に決めるのではなく、みんなで決める。その積み重ねが、国を強くするのです。']]}};
- 
+
 function cfNew(fl,via,out){
  const l=out.l,th=CTH[l.cv]||CTH.sea,mir=th.mir,Wd=28,Ht=20,
   m=Array.from({length:Ht},()=>Array(Wd).fill(11)),n=[],
@@ -5688,7 +5734,7 @@ function cfNew(fl,via,out){
  HK.length=0;PD=null;MV=null;mode='t';ui('')}
 const _cf=cfLoad;
 cfLoad=function(fl,via,out){if(out&&out.l&&out.l.nc){cfNew(fl,via,out);FD=24;if(fl==2)greetSoon();return}_cf(fl,via,out)};
- 
+
 /* ---------- 4) ストーリーのイベント一覧 ----------
    id:イベント番号 ch:章(0=大地 1=風 2=時 3=理 4=魔王城) at:場所 who:相手 title:ステータス画面に出る名前
    pre:最初の会話 tr:[分野,問題数](なぞなぞ) / fi:[敵のランク,敵の名前,HP倍率,分野](戦闘) post:成功後の会話 g:お金 h:薬草
@@ -5817,7 +5863,7 @@ const QS=[
  k:'最後の灯火は、西のアンデス高地の村にあるそうじゃ。険しい道だが、頼んだぞ。',
  m:'アンデス高地の村は空に近い土地。そこの巫女ウィラ殿が、天空の祭壇を守っておりますぞ。'}];
 for(let i=QS.length-1;i>=0;i--){const l=LS.find(l=>l.n==QS[i].at);if(l)QS[i].l=l;else QS.splice(i,1)}  /* 万一、城が置けなかったときは、その分のイベントを飛ばす */
- 
+
 /* ---------- 5) 進行のしくみ ---------- */
 const qdone=id=>(P.qs||[]).includes(id),
  qmark=id=>{P.qs=P.qs||[];if(!P.qs.includes(id))P.qs.push(id);save()},
@@ -5829,7 +5875,7 @@ const qdone=id=>(P.qs||[]).includes(id),
   if(!chDone(4)){const s=stepsOf(4).find(s=>!qdone(s.id));if(s)return{t:s.l,s}}
   return{t:LS[12],d:4}},
  T2=t=>t.replace(/\{nm\}/g,P.nm),pg=a=>a.map(([w,t])=>[w,T2(t)]);
- 
+
 /* なぞなぞ(全問正解で成功。DF.mistakes回をこえてまちがえると、最初からやり直し) */
 const qzRun=(cat,n,ok)=>{let c=0,ng=0;
  const ask=()=>{const z=qz(cat);tdraw();ui(`【${cat}】${z[1]}<br>(あと${n-c}問 / まちがい ${ng}/${DF.mistakes+1})`,[...z.o.map(o=>[o,()=>{
@@ -5871,7 +5917,7 @@ const qtalk=o=>{
  if(qdone(s.id))return ui(`${s.who}「${T2(s.after)}」`,[['閉じる',tc]]);
  const q=obj();if(q.s&&q.s.id==s.id)return runStep(s);
  ui(`${s.who}「${T2(s.idle||'いまは、まだ そのときではない…。')}」`,[['閉じる',tc]])};
- 
+
 /* ---------- 6) 町や城にイベントの人を立たせる ---------- */
 const qSpot=()=>{const m=TW.m,w=m[0].length,h=m.length,cx=w>>1,K=(x,y)=>y*w+x,
  occ=(x,y)=>TW.n.some(o=>o.x==x&&o.y==y)||(x==TW.x&&y==TW.y),
@@ -5905,7 +5951,7 @@ const drawQMark=()=>{if(!P||!TW||TW.dg||TW.ura||(mode!='t'&&mode!='td'))return;
   g.fillStyle='#000';g.font='bold 14px '+FN;g.fillText('!',X,Y+5)});
  g.restore()};
 const _tdq=tdraw;tdraw=function(){_tdq();try{drawQMark();drawAC()}catch(e){}};
- 
+
 /* ---------- 7) ダンジョンの入口:イベントが終わるまで入れない ---------- */
 const BLK=['洞窟の入口は、巨大な石の扉でふさがれている。扉には古代の文字が刻まれていて、今は誰にも読めない…。',
  '地理の塔は、猛烈な嵐に包まれている。風にあおられて、塔に近づくことすらできない…。',
@@ -5918,7 +5964,7 @@ dungeonIn=function(l){
   const t=obj().t;mode='p';
   return ui(`${BLK[l.d]}<br>(次の目的地: ${t.n} ${dir({x:P.px,y:P.py},t)} / このダンジョンの目安: Lv${RECLV[l.d]})`,[['引き返す',()=>goMap()]])}
  return _di(l)};
- 
+
 /* ---------- 8) 目的地の矢印・世界地図・ステータス画面 ---------- */
 tmark=function(cx,cy){const t=obj().t,X=(t.x-cx)*T+16,Y=(t.y-cy)*T,bb=Math.sin(Date.now()/200)*3;g.font='12px '+FN;g.textAlign='center';g.lineWidth=2;g.strokeStyle='#000';g.fillStyle='#ffd166';
  if(X>8&&X<472&&Y>24&&Y<344){g.beginPath();g.moveTo(X,Y-2+bb);g.lineTo(X-7,Y-14+bb);g.lineTo(X+7,Y-14+bb);g.closePath();g.stroke();g.fill();g.strokeText(t.n,X,Y-20+bb);g.fillText(t.n,X,Y-20+bb)}
@@ -5928,7 +5974,7 @@ const _sdq=sdraw;
 sdraw=function(){_sdq();const q=obj(),t=q.t;
  g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='14px '+FN;g.fillStyle='#9ef';
  g.fillText(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})${q.s?' ― '+q.s.title:q.forge?' ― 勇者の剣をよみがえらせる':''}`,24,330)};
- 
+
 /* ---------- 9) 国王・賢者・物知りな人の案内 ---------- */
 const _ryq=royal;
 royal=function(n){const q=obj();
@@ -5943,7 +5989,7 @@ talkN=function(o){
    const L=q.s?[`${t.n}は、ここから${d}の方角にあるそうだ。${q.s.rumor}`,`${q.s.rumor}${t.n}まで、ここから${d}へ行くといい。`]:[`勇者の剣は、四つの紋章を王城アテナイの国王に捧げるとよみがえるそうだ。ここから${t.n}は${d}の方角だよ。`];
    return ui(`${w}「${L[R(L.length)]}」`,[['閉じる',tc]])}}
  return _tnq(o)};
- 
+
 /* ---------- 9.5) 登場の演出:人が歩いてくる / 敵が画面の外から歩いて登場 / 伝令の場面 ---------- */
 const AC=[];   /* 画面の上に重ねて動かす登場人物(いなくなったら消える) */
 const hxy=()=>{const m=TW.m,w=m[0].length,h=m.length,dg=!!TW.dg,
@@ -5959,7 +6005,8 @@ const drawAC=()=>{if(!AC.length)return;g.save();
   if(a.mon){g.save();g.translate(a.x+16,a.y+4-bob);g.textAlign='center';g.font=a.sz+'px serif';g.fillStyle='#fff';
    const sv={hp:BS.hp,e:BS.e,t:BS.t,fl:BS.fl};BS.hp=()=>a.mon.hp||1;BS.e=a.mon;BS.t=BS.t||0;BS.fl=0;   /* 戦闘用の絵の描画を、戦闘以外でも使えるようにする */
    try{monDraw(a.mon,a.sz,0)}catch(err){g.fillText(a.mon.e||'👾',0,a.sz*.3)}finally{BS.hp=sv.hp;BS.e=sv.e;BS.t=sv.t;BS.fl=sv.fl}g.restore()}
-  else ch(a.x,a.y,a.f,a.mv?Date.now()/90:null,a.pal)});
+  else ch(a.x,a.y,a.f,a.mv?Date.now()/90:null,a.pal);
+  if(a.pop&&Date.now()-a.pop<550){const k=(Date.now()-a.pop)/550;g.save();g.strokeStyle=`rgba(255,255,220,${1-k})`;g.lineWidth=3;g.beginPath();g.arc(a.x+16,a.y+16,10+k*26,0,7);g.stroke();g.restore()}});
  g.restore()};
 const PAL={sol:{sk:'#f3cfa8',ha:'#3a2a1a',sh:'#8a96b4',pa:'#3a4a68',be:'#d8d8e8',hb:'#d8d8e8'},
  gua:{sk:'#e8c39a',ha:'#1a1a22',sh:'#6a7088',pa:'#3a3f55',be:'#c0c4d8',hb:'#9aa0b8'},
@@ -5968,26 +6015,53 @@ const PAL={sol:{sk:'#f3cfa8',ha:'#3a2a1a',sh:'#8a96b4',pa:'#3a4a68',be:'#d8d8e8'
  bob:{sk:'#e0b890',ha:'#a02030',sh:'#4a2a2a',pa:'#2a1a1a',be:'#ffd166',hb:'#a02030'},     /* 野盗の頭領(赤いバンダナ) */
  vik:{sk:'#f3cfa8',ha:'#d9a441',sh:'#8a5a2a',pa:'#4a3a2a',be:'#c0c4d8',hb:'#c0c8d8'},     /* ヴァイキング(角つき兜) */
  vik2:{sk:'#f3cfa8',ha:'#a03a1a',sh:'#2a4a8a',pa:'#3a3a3a',be:'#ffd166',hb:'#e8e8f0'}};   /* 戦士エイリーク */
-const faceHero=dx=>{TW.fx=dx;TW.fy=0};
-/* 敵が画面の外から歩いて(走って)きて、主人公の前で立ち止まる */
-const stageFoe=(e,w,done)=>{mode='td';HK.length=0;PD=null;MV=null;ui('');const[hx,hy]=hxy(),fr=hx<240,sz=w.k=='b'?78:58;   /* 会話ウィンドウを消して、敵がよく見えるようにする */
- faceHero(fr?1:-1);
- const a=w.hum?mkA({x:fr?520:-50,y:hy,f:fr?2:3,pal:PAL[w.hum]}):mkA({x:fr?540:-70,y:hy,mon:e,sz});
- moveA(a,hx+(fr?1:-1)*T*(w.hum?1.3:1.7),hy,w.k=='b'?2.4:3.1,()=>{a.f=fr?2:3;done(a)})};
-/* 倒された敵が、画面の外へ走って逃げていく */
-const fleeScene=(L,ok)=>{const[e,w]=L;mode='td';ui('');const[hx,hy]=hxy(),fr=hx<240;
- const a=w.hum?mkA({x:hx+(fr?1:-1)*T*1.3,y:hy,f:fr?3:2,pal:PAL[w.hum]}):mkA({x:hx+(fr?1:-1)*T*1.7,y:hy,mon:e,sz:w.k=='b'?78:58});
- moveA(a,fr?580:-90,hy,5,()=>{AC.length=0;ok()})};
+const faceTo=(dx,dy)=>{TW.fx=dx;TW.fy=dy};
+const camXY=()=>{const m=TW.m,w=m[0].length,h=m.length,dg=!!TW.dg;
+ return[(w<=VW&&!dg)?-(VW-w)/2:Math.max(0,Math.min(w-VW,TW.x-7)),(h<=VH&&!dg)?-(VH-h)/2:Math.max(0,Math.min(h-VH,TW.y-5))]};
+/* 主人公のそばまで、実際に歩ける道すじ(壁や家をよける)を調べる。画面の外の道から入ってきて、主人公のとなりのマスで止まる */
+const tilePath=()=>{const m=TW.m,w=m[0].length,h=m.length,K=(x,y)=>y*w+x,[cx,cy]=camXY(),
+  occ=(x,y)=>TW.n.some(o=>o.x==x&&o.y==y),prev=new Map([[K(TW.x,TW.y),null]]),dist=new Map([[K(TW.x,TW.y),0]]),q=[[TW.x,TW.y]],list=[];
+ while(q.length){const[x,y]=q.shift(),d=dist.get(K(x,y));if(d>=1)list.push([x,y,d]);if(d>=40)continue;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h||prev.has(K(nx,ny)))continue;if(m[ny][nx]>1||occ(nx,ny))continue;prev.set(K(nx,ny),[x,y]);dist.set(K(nx,ny),d+1);q.push([nx,ny])}}
+ const off=([x,y])=>x-cx<-1||x-cx>VW||y-cy<-1||y-cy>VH;
+ let st=list.filter(p=>p[2]>=4&&off(p)).sort((a,b)=>a[2]-b[2])[0]||list.filter(p=>p[2]>=3).sort((a,b)=>b[2]-a[2])[0];
+ if(!st)return null;
+ const tiles=[];let c=[st[0],st[1]];while(c){tiles.push(c);c=prev.get(K(c[0],c[1]))}   /* 出発点→主人公 */
+ tiles.pop();                                                                           /* 主人公のマスは除く */
+ return{pts:tiles.map(([x,y])=>[(x-cx)*T,(y-cy)*T]),stand:tiles[tiles.length-1]}};
+const standPos=()=>{const m=TW.m,[cx,cy]=camXY();   /* 道すじが見つからないときの、主人公のとなりの場所 */
+ for(const[dx,dy]of[[0,1],[-1,0],[1,0],[0,-1]]){const x=TW.x+dx,y=TW.y+dy;if(m[y]&&m[y][x]<=1&&!TW.n.some(o=>o.x==x&&o.y==y))return{x:(x-cx)*T,y:(y-cy)*T,dx,dy}}
+ const[hx,hy]=hxy();return{x:hx+T,y:hy,dx:1,dy:0}};
+const chain=(a,pts,spd,done)=>{let i=0;const nx=()=>{if(i>=pts.length)return done&&done();const[x,y]=pts[i++];moveA(a,x,y,spd,nx)};nx()};
+/* 敵が、道すじをたどって歩いて(走って)きて、主人公のとなりで立ち止まる(道すじがないときは、壁をぬけずに光って現れる) */
+const stageFoe=(e,w,done)=>{mode='td';HK.length=0;PD=null;MV=null;ui('');   /* 会話ウィンドウを消して、敵がよく見えるようにする */
+ const rt=tilePath(),sz=w.k=='b'?78:58,spd=w.k=='b'?2.4:3.1;
+ if(rt){const p0=rt.pts[0],a=w.hum?mkA({x:p0[0],y:p0[1],f:0,pal:PAL[w.hum]}):mkA({x:p0[0],y:p0[1],mon:e,sz});
+  const sx=rt.stand[0]-TW.x,sy=rt.stand[1]-TW.y;faceTo(sx,sy);
+  chain(a,rt.pts,spd,()=>{a.f=sx<0?3:sx>0?2:sy<0?0:1;a.mv=0;done(a)})}
+ else{const sp=standPos();faceTo(sp.dx,sp.dy);const a=w.hum?mkA({x:sp.x,y:sp.y,f:sp.dx<0?3:sp.dx>0?2:sp.dy<0?0:1,pal:PAL[w.hum]}):mkA({x:sp.x,y:sp.y,mon:e,sz});
+  a.pop=Date.now();setTimeout(()=>done(a),650)}};
+/* 倒された敵が、来た道を走って逃げていく(道すじがないときは光って消える) */
+const fleeScene=(L,ok)=>{const[e,w]=L;mode='td';ui('');const rt=tilePath(),sz=w.k=='b'?78:58;
+ if(rt){const pts=rt.pts.slice().reverse(),p0=pts[0],a=w.hum?mkA({x:p0[0],y:p0[1],f:0,pal:PAL[w.hum]}):mkA({x:p0[0],y:p0[1],mon:e,sz});
+  chain(a,pts,5,()=>{AC.length=0;ok()})}
+ else{const sp=standPos(),a=w.hum?mkA({x:sp.x,y:sp.y,f:0,pal:PAL[w.hum]}):mkA({x:sp.x,y:sp.y,mon:e,sz});
+  a.pop=Date.now();setTimeout(()=>{AC.length=0;ok()},600)}};
 /* 場面の台本:['in','人'](歩いて登場)['say','名前','セリフ']['out'](歩いて去る)。{to}は次の目的地、{dir}は方角 */
 const T3=t=>T2(t).replace(/\{to\}/g,()=>obj().t.n).replace(/\{dir\}/g,()=>dir({x:P.px,y:P.py},obj().t));
-const runScene=(steps,done)=>{let i=0,a=null,fromL=true;
+const runScene=(steps,done)=>{let i=0,a=null,route=null;
+ if(TW&&TW.dg)TW.n=TW.n.filter(o=>o.t!='B');   /* 倒したボスは、場面のあいだ画面から消す(宝箱などは残す) */
  const nx=()=>{if(i>=steps.length){AC.length=0;return done&&done()}
   const s=steps[i++];
-  if(s[0]=='in'){mode='td';HK.length=0;PD=null;MV=null;const[hx,hy]=hxy();fromL=hx>200;faceHero(fromL?-1:1);
-   a=mkA({x:fromL?-40:520,y:hy,f:fromL?3:2,pal:PAL[s[1]]});
-   moveA(a,hx+(fromL?-1:1)*T*1.3,hy,3.4,()=>{a.f=fromL?3:2;nx()})}
+  if(s[0]=='in'){mode='td';HK.length=0;PD=null;MV=null;ui('');route=tilePath();
+   if(route){const p0=route.pts[0];a=mkA({x:p0[0],y:p0[1],f:0,pal:PAL[s[1]]});const sx=route.stand[0]-TW.x,sy=route.stand[1]-TW.y;faceTo(sx,sy);
+    chain(a,route.pts,3.4,()=>{a.f=sx<0?3:sx>0?2:sy<0?0:1;a.mv=0;nx()})}
+   else{const sp=standPos();faceTo(sp.dx,sp.dy);a=mkA({x:sp.x,y:sp.y,f:sp.dx<0?3:sp.dx>0?2:sp.dy<0?0:1,pal:PAL[s[1]]});route={pop:1};
+    a.pop=Date.now();setTimeout(nx,650)}}
   else if(s[0]=='say'){tdraw();let used=0;ui((s[1]?`<b>${s[1]}</b><br>`:'')+T3(s[2]),[['次へ',()=>{if(used)return;used=1;nx()}]])}
-  else if(s[0]=='out'){const[hx,hy]=hxy();moveA(a,fromL?-60:540,hy,3.8,()=>{const k=AC.indexOf(a);if(k>=0)AC.splice(k,1);nx()})}
+  else if(s[0]=='out'){ui('');const fin=()=>{const k=AC.indexOf(a);if(k>=0)AC.splice(k,1);nx()};
+   if(route&&route.pts)chain(a,route.pts.slice().reverse(),3.8,fin);
+   else{a.pop=Date.now();setTimeout(fin,550)}}
   else nx()};
  nx()};
 /* ダンジョンをクリアしたあとの「つなぎ」の場面(ボス部屋で起こる)。ボスが倒れた場面のあとに始まる */
@@ -6016,9 +6090,12 @@ const INTER={
   ['say','王国兵','「サバンナの村マサイの予言者オルレイ殿が、その方法をご存じだそうです!」'],
   ['say','','(次の目的地は「{to}」。ここから{dir}の方角だ。)'],['out']]};
 const _bw=bossWin;
+const stayInDungeon=done=>{if(!TW||!TW.dg)return done();AC.length=0;HK.length=0;PD=null;MV=null;mode='td';tdraw();
+ ui('✨ HPが全回復した。<br>ダンジョンの出口をめざして、自分の足で戻ろう。',[['進む',()=>tc()]])};   /* 外へ飛ばさず、その場に残す */
 bossWin=function(id){
- if(id>=0&&id<=3&&INTER[id]&&!(P.il||[]).includes(id)){(P.il=P.il||[]).push(id);
-  const _cs=cs;cs=function(pg,done){cs=_cs;return _cs(pg,()=>runScene(INTER[id],done))}}
+ if(id>=0&&id<=3){if(TW&&TW.dg)TW.n=TW.n.filter(o=>o.t!='B');   /* 倒したボスは、倒した瞬間に消す */
+  const first=INTER[id]&&!(P.il||[]).includes(id);if(first)(P.il=P.il||[]).push(id);
+  const _cs=cs;cs=function(pg,done){cs=_cs;return _cs(pg,()=>{if(first)runScene(INTER[id],()=>stayInDungeon(done));else stayInDungeon(done)})}}
  return _bw(id)};
 const _fgq=forge;
 forge=function(){
@@ -6048,7 +6125,7 @@ const greet=()=>{const cur=(obj().s||{}).id;if(!cur||qdone(cur))return;P.qg=P.qg
 const greetSoon=()=>{if(!TW||TW.dg||!P)return;const T0=TW;setTimeout(()=>{if(TW!==T0||mode!='t'||AC.length)return;try{greet()}catch(e){mode='t'}},900)};
 const _enq=enter;
 enter=function(l){const r=_enq.apply(this,arguments);try{greetSoon()}catch(e){}return r};
- 
+
 /* ---------- 10) 紋章ダンジョンのボスとザコ敵を強くする ---------- */
 const BOSSN=['ゴブリン王','嵐の巨人ストーム','古代ゴーレム','偽りの賢者','魔王ガルバドス'],BREF4=[4,9,14,19,28],RLM=[1,5,10,16,24];
 const capAtk=(e,fr)=>{let v=e.atk;Object.defineProperty(e,'atk',{get(){return Math.min(v,Math.round(def()/2+mhp()*fr))},set(x){v=x},configurable:true,enumerable:true})};
@@ -6068,7 +6145,6 @@ fight=function(e,cb,cat){
    e.atk=Math.max(1,Math.round(Math.max(now,(DF.mobF[tr]*adj*mhp()+def()/2)/1.1/scA)));capAtk(e,DF.mobCap)}}
  return _f44(e,cb,cat)};
 }
- 
 requestAnimationFrame(tick);
 title();
 </script></body></html>
