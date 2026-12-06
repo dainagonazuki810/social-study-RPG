@@ -6152,13 +6152,163 @@ fight=function(e,cb,cat){
    e.atk=Math.max(1,Math.round(Math.max(now,(DF.mobF[tr]*adj*mhp()+def()/2)/1.1/scA)));capAtk(e,DF.mobCap)}}
  return _f44(e,cb,cat)};
 }
-/* ===== v50 patch: ボスごとのHP半分セリフ / レオンの報告シーン削除 / マップ拡大 / 新ダンジョン4つと「封印の鍵」ストーリー ===== 貼る場所:最後の「requestAnimationFrame(tick);」の直前(v49パッチより後ろ) ※先に、21行目の「W=160,H=160」を「W=240,H=240」に書き換えてください(マップが広がります)。 書き換えなくても動きますが、その場合マップは広がらず、新ダンジョンは今の大陸の中に置かれます。 */ { const BIG=W>=240; /* ---------- 1) ボスごとのHP半分セリフ(しゃべらないボスは“ようす”の描写になる) ---------- */ const HALF={ 'ゴブリン王':'ゴブリン王「ガハハ…やるじゃねえか! ここからが本番だ、棍棒の味を思い知れ!」', '嵐の巨人ストーム':'嵐の巨人ストーム「…ウオォォ……! ……嵐ガ……吠エル……!」
-(巨人の身体から、激しい嵐が吹き荒れた!)', '古代ゴーレム':'古代ゴーレム「…損傷率50%ヲ超過。…戦闘モード、第二段階ヘ移行スル。」', '偽りの賢者':'偽りの賢者「くっ…私の知識が通じぬだと…! ならば、禁じられた術をお見せしよう!」', '魔将ヴェルザ':'魔将ヴェルザ「…面白い。ここまで私を追い詰めた人間は初めてだ。魔将の本気、見せてやろう!」', '魔王ガルバドス':'魔王ガルバドス「ククク…兄の血を引く者よ。余の真の力を、とくと味わうがいい!」', 'キングヒドラ':'キングヒドラの三つの首が、いっせいに咆哮した!', 'アトラス':'アトラスは大きな一つ目を見開き、棍棒を握り直した!', 'ベヒーモス':'ベヒーモスは低くうなり、鋭い牙をむき出しにした!', 'フェニックス':'フェニックスの全身が、燃えさかる炎に包まれた!', 'しんりゅう':'しんりゅうの瞳が金色に輝いた! 大気がふるえている…!', '大海蛇レヴィアタン':'大海蛇レヴィアタンは身をくねらせ、洞窟じゅうに大波を巻き起こした!', '星読みの魔導士ミザール':'星読みの魔導士ミザール「星々よ、我に力を…! 私の本気を見せよう!」', '王墓の番人アヌビス':'王墓の番人アヌビス「…王の眠りを乱す者に、裁きを。ここからは容赦せぬ。」'}; {const u=$('ui'); new MutationObserver(()=>{const q=u.querySelector('p');if(!q)return; const m=q.textContent.match(/^(.+?)「…よくぞここまで! 本気を出してやろう!」$/); if(m)q.innerHTML=HALF[m[1]]||`${m[1]}は怒りに燃えている!`}).observe(u,{childList:true})} /* ---------- 2) レオンが「姫がさらわれた」と伝える場面を削除(報告に来る兵士の場面だけにする) ---------- */ BW[1]=()=>[[4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],[4,'','風の紋章を手に入れた!']]; /* ---------- 3) マップを広げる(東と南に新しい大地) ---------- */ if(BIG){ const BL2=[[200,62,50],[196,172,52],[78,204,48]]; const elev=(x,y)=>{let b=-9;for(const[cx,cy,r]of BL2){const d=Math.hypot(x-cx,y-cy)/r,e=vn(x/12+31,y/12+17)*.65+vn(x/5+9,y/5+3)*.35-d*d*.45;if(e>b)b=e}return b}; for(let y=0;y=W-3||y>=H-3){M[y][x]=0;continue} const e=elev(x,y);M[y][x]=e<.17?0:e>.72?5:e>.62?4:e<.22?1:(vn(x/6+50,y/6)>.58?3:2)} /* 古い大陸と新しい大地をつなぐ land bridge(海のタイルだけ砂浜・草原にする) */ const bridge=(x0,y0,x1,y1,w)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2); for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n; for(let a=-w;a<=w;a++)for(let b=-w;b<=w;b++){const X=Math.round(x+a),Y=Math.round(y+b);if(X>1&&Y>1&&X=0&&Y>=0&&X{const d=Math.hypot(x-S.x,y-S.y);return d>165?4:d>130?3:2}; const _mk=mk; mk=function(t){if(BIG&&mode=='map'&&P&&(P.px>=152||P.py>=152))t=areaTier(P.px,P.py);return _mk(t)}; /* 世界地図を、広くなったマップに合わせて描く */ let WS=null; if(BIG){ wmap=function(){mode='w';g.fillStyle='#000';g.fillRect(0,0,480,352); const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22;WS={s,ox,oy}; for(let y=0;y{g.fillStyle=l.k=='D'?'#f33':'#ff0';g.fillRect(ox+l.x*s-2,oy+l.y*s-2,5,5)}); g.fillStyle=Date.now()/400%2<1?'#0ff':'#fff';g.fillRect(ox+P.px*s-3,oy+P.py*s-3,7,7); g.fillStyle='#fff';g.font='12px '+FN;g.fillText('世界地図 赤:ダンジョン 黄:町・城 水色:現在地',80,12); ui('世界は広い。Mキーでも開閉できる。',[['閉じる',()=>tog('w')]])}; const _wm=wm; wm=function(){if(!WS)return _wm();const a=g.arc,k=WS; g.arc=function(x,y,r,s0,e0){return a.call(g,k.ox+(x-80)/2*k.s,k.oy+(y-16)/2*k.s,r,s0,e0)}; try{_wm()}finally{delete g.arc}}} /* 新ダンジョンの入口アイコン(もとの描画は 0〜4 番のダンジョンしか知らない。洞窟🕳️・塔🗼・遺跡🏛️・神殿⛩️の絵を使う) */ let ICON=0; {const _m0=mdraw0;mdraw0=function(){ICON=1;try{_m0()}finally{ICON=0}}} /* ---------- 4) 新しいダンジョンと「封印の鍵」のストーリー ---------- */ const ND={ 7:{n:'潮騒の洞窟',cfg:{k:'cave',f:3,w:44,h:34,r:0},th:{f:'#5a7a8a',w:'#0e1c28',w2:'#2a4a60',dk:.7},tier:1,c:'地理',cap:3,gold:600,bg:0, at:BIG?[168,84]:[134,60], boss:{n:'大海蛇レヴィアタン',b:'グランドワーム',e:'🐍',bl:7,F:.13,K:15, sk:[{n:'大津波',t:'fire',m:1.5},{n:'しめつけ',t:'stn'},{n:'水流の連撃',t:'dbl',m:.9},{n:'潮をためている',t:'chg'}]}, intro:[[4,'','洞窟の最深部。静かな地底湖の水面が、ゆっくりと盛り上がった。'],[4,'大海蛇レヴィアタン','「…ここは海の民の聖域…。闇の者に、宝珠は渡さぬ…!」'],[4,'','大海蛇は、魔王の闇におびえて宝珠を守っていたのだ。王子の姿を、敵と見間違えている!']], win:[[4,'大海蛇レヴィアタン','「…その瞳…闇の者ではない…。すまぬ、取り乱した…。」'],[4,'','祭壇の奥で、青い宝珠が静かに脈打っていた。(凪の宝珠を手に入れた!)'],[4,'','この宝珠なら、地理の塔を包む嵐の結界を鎮められるだろう。']]}, 8:{n:'星見の塔',cfg:{k:'room',f:4,w:38,h:28,r:8},th:{f:'#9a9ab8',w:'#1a1a34',w2:'#40406a',dk:.5},tier:2,c:'地理',cap:4,gold:900,bg:1, at:BIG?[82,170]:[70,136], boss:{n:'星読みの魔導士ミザール',b:'アークウィザード',e:'🔮',bl:12,F:.14,K:16, sk:[{n:'流星群',t:'dbl',m:.9},{n:'星の呪縛',t:'sil'},{n:'星屑の矢',t:'hit',m:1.6},{n:'星を集めている',t:'chg'}]}, intro:[[4,'','最上階。天井は夜空のように開き、無数の星が瞬いている。'],[4,'星読みの魔導士ミザール','「星の位置を読めぬ者に、この塔は越えられぬ。」'],[4,'星読みの魔導士ミザール','「羅針盤が欲しくば、星の下で知識を示してみせよ!」']], win:[[4,'星読みの魔導士ミザール','「…見事だ。経度も緯度も、星が教えてくれる。そなたはそれを理解している。」'],[4,'','ミザールは古びた羅針盤を差し出した。(星の羅針盤を手に入れた!)'],[4,'星読みの魔導士ミザール','「歴史の遺跡の入口は、砂に埋もれておる。この羅針盤が、星の示す方角を教えてくれるだろう。」']]}, 9:{n:'王墓の地下迷宮',cfg:{k:'maze',f:3,w:41,h:31,r:0},th:{f:'#c8a860',w:'#4a3414',w2:'#7a5a28',dk:.66},tier:3,c:'歴史',cap:5,gold:1300,bg:2, at:BIG?[200,150]:[40,128], boss:{n:'王墓の番人アヌビス',b:'ガーディアン',e:'🐺',bl:17,F:.14,K:17, sk:[{n:'砂嵐',t:'fire',m:1.4},{n:'呪いの包帯',t:'cur'},{n:'双剣の舞',t:'dbl',m:.9},{n:'裁きの構え',t:'chg'}]}, intro:[[4,'','迷路の果て。黄金に輝く玉座の前に、犬の頭をした巨大な番人が立っていた。'],[4,'王墓の番人アヌビス','「ここは古の王の眠る地。盗掘者は、一人残らず砂に還してきた。」'],[4,'王墓の番人アヌビス','「王家の鍵がほしいか。ならば、知識で己を証明せよ!」']], win:[[4,'王墓の番人アヌビス','「…王の眠りを守る。それが我が務め…。だが、そなたの知識は本物だ。」'],[4,'','玉座の奥で、金色に輝く鍵を見つけた。(王家の鍵を手に入れた!)'],[4,'王墓の番人アヌビス','「公民の神殿は、初代王が民のために築いた聖堂。その扉は、王家の鍵でのみ開かれる。」']]}, 10:{n:'忘れられた王国の遺構',cfg:{k:'sym',f:4,w:40,h:30,r:6},th:{f:'#8a7ab0',w:'#241a3c',w2:'#4a3a70',dk:.4},tier:3,c:'歴史',cap:6,gold:0,bg:3, at:BIG?[212,36]:[110,40]} }; const IDS=[7,8,9,10]; /* もとの仕組みに、新ダンジョンの情報を足す */ IDS.forEach(id=>{const d=ND[id];DGC[id]=d.cfg;DTH[id]=d.th; DU[id]=d.boss?{n:d.boss.n,e:d.boss.e,em:'',c:d.c,bl:d.boss.bl}:{n:'遺構',e:'🏺',em:'',c:d.c,bl:15}; if(d.boss)BI[id]=d.intro}); /* 世界に置く */ const placeNear=(tx,ty)=>{let bx=S.x,by=S.y,b=1e9; for(const i of RE){const x=i%W,y=i/W|0,t=M[y][x];if(t==4||t==5||x<4||y<4||x>W-6||y>H-6||LS.some(l=>Math.hypot(l.x-x,l.y-y)<9))continue;const dd=Math.hypot(x-tx,y-ty);if(dd{const d=ND[id],[x,y]=placeNear(d.at[0],d.at[1]); const l={k:'D',n:d.n,x,y,nd:id}; Object.defineProperty(l,'d',{enumerable:true,get:()=>ICON?d.bg:id,set(){}}); /* 地図を描くときだけ、アイコン番号(0〜4)を返す */ LS.push(l);LC[y*W+x]=l;d.loc=l}); /* ダンジョンの階づくり:遺構(10)には主(ぬし)を置かない */ {const _g=genDg;genDg=function(id,fl){const r=_g(id,fl);if(id==10)r.n=r.n.filter(o=>o.t!='B');return r}} /* ボス戦 */ const mkBoss=id=>{const d=ND[id],b=d.boss,e={n:b.n,b:b.b,e:b.e,boss:1,sk:b.sk,ak:1,d44:1}; e.def=Math.round(b.bl*1.5);e.atk=Math.max(5,Math.round((b.F*mhp()+def()/2)/1.25)); e.hp=Math.round(Math.max(120,(atk()-e.def/2+2)*b.K));e.exp=Math.round((b.bl*4+5)*8*.8);e.g=(b.bl*3+4)*10;return e}; {const _bs=bossStart;bossStart=function(id){if(!ND[id]||!ND[id].boss)return _bs(id); cs(ND[id].intro,()=>{mode='b';fight(mkBoss(id),()=>bossWin(id),ND[id].c)})}} {const _bw=bossWin;bossWin=function(id){if(!ND[id]||!ND[id].boss)return _bw(id); const d=ND[id];P.cl.push(id);P.hp=mhp();P.g+=d.gold;save();TW.n=TW.n.filter(o=>!(o.t=='B'&&o.id==id)); cs(d.win,()=>{mode='t';tdraw();ui(`✨ HPが全回復した。${d.gold}Gを手に入れた!
-ダンジョンの出口をめざして、自分の足で戻ろう。`,[['進む',()=>tc()]])})}} /* ザコ敵 */ {const _dn=denc;denc=function(){const D=TW&&TW.dg;if(!D||!ND[D.id])return _dn(); if(TW.bu&&Math.hypot(TW.x-TW.bu[0],TW.y-TW.bu[1])<7)return; if(Math.random()<.03){HK.length=0;PD=null;const d=ND[D.id];fight(mk(d.tier),()=>{mode='t';ui('')},d.c)}}} /* 戦闘の背景は、近いテーマのものを使う */ {const _bd=bdraw;bdraw=function(){if(BS&&ND[BS.dg])BS.dg=ND[BS.dg].bg;_bd()}} /* 宝箱 */ const LORE=[[4,'碑文','「ここに記す。初代王は、四つの紋章を作る前に、まず“知識の遺構”を築いた。」'],[4,'碑文','「知識は奪い合えば消え、分かち合えば増える。…王は、弟にそう伝えたかったのだ。」'],[4,'','魔王ガルバドスと初代王の、悲しい行き違いが、少しだけ見えた気がした。']]; {const _dc=dchest;dchest=function(n){const D=TW&&TW.dg;if(!D||!ND[D.id])return _dc(n); const k=`dg${D.id}-${D.fl}-${n.x}-${n.y}`;P.ch=P.ch||[];if(P.ch.includes(k))return ui('宝箱は空っぽだ。',[['閉じる',tc]]);P.ch.push(k); const d=ND[D.id],r=R(8);let t; if(r<3){const v=(d.tier+1)*55+R(60);P.g+=v;t=`${v}Gを手に入れた!`} else if(r<5){const q=1+R(3);P.h+=q;t=`薬草を${q}個手に入れた!`} else{const w=R(2)==0,cu=w?P.w:P.a;if(cuui(`🎁 宝箱を開けた!
-${t}`,[['閉じる',tc]]); if(D.id==10&&D.fl==D.max&&!P.nlore){P.nlore=1;return cs(LORE,()=>{mode='t';tdraw();show()})} show()}} /* ---------- 5) 紋章のダンジョンの「封印」:新ダンジョンで手に入れる品が必要になる ---------- */ const GATE={ 1:{need:7,qs:['b1','b2','b3'], first:(dr,nm)=>[[4,'','地理の塔は、渦巻く嵐の結界に閉ざされていた。風が刃のように吹きつけ、近づくこともできない。'],[4,'','そのとき、懐の「伝心の水晶」が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド','「王子、その結界は、風の守り神ストームの怒りそのもの。力ずくでは破れませぬ。」'],[4,'宮廷賢者ミルド',`「鎮めるには、海の民に伝わる“凪の宝珠”が要ります。宝珠は「${nm}」の奥、${dr}の方角にあると記録にございます。」`],[4,'宮廷賢者ミルド','「洞窟には主がおります。薬草をたっぷり持ってお向かいなされ。」']], again:(dr,nm)=>`塔は嵐の結界に閉ざされている。
-(凪の宝珠を求めて、「${nm}」へ。ここから${dr}の方角)`, open:[[4,'','凪の宝珠が青く輝きだした。塔を包む嵐が、みるみる静まっていく…!'],[4,'','結界は消えた。いよいよ地理の塔へ挑める。']]}, 2:{need:8,qs:['c1','c2','c3'], first:(dr,nm)=>[[4,'','歴史の遺跡があるはずの場所は、一面の砂に埋もれていた。入口らしきものは、どこにも見当たらない。'],[4,'','伝心の水晶が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド','「遺跡の入口は、星の位置を読める者にしか見えませぬ。」'],[4,'宮廷賢者ミルド',`「「${nm}」の主、魔導士ミザールが“星の羅針盤”を持つはず。${dr}の方角へ向かわれよ。」`]], again:(dr,nm)=>`遺跡の入口は砂に埋もれて見えない。
-(星の羅針盤を求めて、「${nm}」へ。ここから${dr}の方角)`, open:[[4,'','星の羅針盤の針が、ぴたりと一点を指した。…砂の下から、巨大な石の扉が姿を現した!']]}, 3:{need:9,qs:['d1','d2','d3'], first:(dr,nm)=>[[4,'','公民の神殿の大扉は固く閉ざされ、びくともしない。扉の中央には、鍵穴の形をした金の紋様が刻まれていた。'],[4,'','伝心の水晶が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド','「その神殿は、初代王が民のために築いた聖堂。扉は“王家の鍵”でしか開きませぬ。」'],[4,'宮廷賢者ミルド',`「鍵は、古の王墓「${nm}」の番人が預かっているとか。${dr}の方角です。気をつけて!」`]], again:(dr,nm)=>`神殿の扉は固く閉ざされている。
-(王家の鍵を求めて、「${nm}」へ。ここから${dr}の方角)`, open:[[4,'','王家の鍵を扉にかざすと、金の紋様が光り、大扉がゆっくりと開いていく…!']]}}; {const _en=enter;enter=function(l){ if(P&&l&&l.k=='D'&&GATE[l.d]&&!(P.cl||[]).includes(l.d)){ const G=GATE[l.d],has=(P.cl||[]).includes(G.need),qd=G.qs.every(q=>(P.qs||[]).includes(q)); if(!has&&qd){const t=ND[G.need].loc,dr=dir({x:P.px,y:P.py},t),seen=(P.ngs=P.ngs||[]).includes(l.d);mode='p'; if(!seen){P.ngs.push(l.d);return cs(G.first(dr,t.n),()=>goMap())} return ui(G.again(dr,t.n),[['引き返す',()=>goMap()]])} if(has&&!(P.ngu=P.ngu||[]).includes(l.d)){P.ngu.push(l.d);return cs(G.open,()=>_en(l))}} return _en.apply(this,arguments)}} }
+/* ===== v50 patch: ボスごとのHP半分セリフ / レオンの報告シーン削除 / マップ拡大 / 新ダンジョン4つと「封印の鍵」ストーリー =====
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(v49パッチより後ろ)
+   ※先に、21行目の「W=160,H=160」を「W=240,H=240」に書き換えてください(マップが広がります)。
+     書き換えなくても動きますが、その場合マップは広がらず、新ダンジョンは今の大陸の中に置かれます。 */
+{
+const BIG=W>=240;
+ 
+/* ---------- 1) ボスごとのHP半分セリフ(しゃべらないボスは“ようす”の描写になる) ---------- */
+const HALF={
+ 'ゴブリン王':'ゴブリン王「ガハハ…やるじゃねえか! ここからが本番だ、棍棒の味を思い知れ!」',
+ '嵐の巨人ストーム':'嵐の巨人ストーム「…ウオォォ……! ……嵐ガ……吠エル……!」<br>(巨人の身体から、激しい嵐が吹き荒れた!)',
+ '古代ゴーレム':'古代ゴーレム「…損傷率50%ヲ超過。…戦闘モード、第二段階ヘ移行スル。」',
+ '偽りの賢者':'偽りの賢者「くっ…私の知識が通じぬだと…! ならば、禁じられた術をお見せしよう!」',
+ '魔将ヴェルザ':'魔将ヴェルザ「…面白い。ここまで私を追い詰めた人間は初めてだ。魔将の本気、見せてやろう!」',
+ '魔王ガルバドス':'魔王ガルバドス「ククク…兄の血を引く者よ。余の真の力を、とくと味わうがいい!」',
+ 'キングヒドラ':'キングヒドラの三つの首が、いっせいに咆哮した!',
+ 'アトラス':'アトラスは大きな一つ目を見開き、棍棒を握り直した!',
+ 'ベヒーモス':'ベヒーモスは低くうなり、鋭い牙をむき出しにした!',
+ 'フェニックス':'フェニックスの全身が、燃えさかる炎に包まれた!',
+ 'しんりゅう':'しんりゅうの瞳が金色に輝いた! 大気がふるえている…!',
+ '大海蛇レヴィアタン':'大海蛇レヴィアタンは身をくねらせ、洞窟じゅうに大波を巻き起こした!',
+ '星読みの魔導士ミザール':'星読みの魔導士ミザール「星々よ、我に力を…! 私の本気を見せよう!」',
+ '王墓の番人アヌビス':'王墓の番人アヌビス「…王の眠りを乱す者に、裁きを。ここからは容赦せぬ。」'};
+{const u=$('ui');
+ new MutationObserver(()=>{const q=u.querySelector('p');if(!q)return;
+  const m=q.textContent.match(/^(.+?)「…よくぞここまで! 本気を出してやろう!」$/);
+  if(m)q.innerHTML=HALF[m[1]]||`${m[1]}は怒りに燃えている!`}).observe(u,{childList:true})}
+ 
+/* ---------- 2) レオンが「姫がさらわれた」と伝える場面を削除(報告に来る兵士の場面だけにする) ---------- */
+BW[1]=()=>[[4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],[4,'','風の紋章を手に入れた!']];
+ 
+/* ---------- 3) マップを広げる(東と南に新しい大地) ---------- */
+if(BIG){
+ const BL2=[[200,62,50],[196,172,52],[78,204,48]];
+ const elev=(x,y)=>{let b=-9;for(const[cx,cy,r]of BL2){const d=Math.hypot(x-cx,y-cy)/r,e=vn(x/12+31,y/12+17)*.65+vn(x/5+9,y/5+3)*.35-d*d*.45;if(e>b)b=e}return b};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(x<152&&y<152)continue;
+  if(x>=W-3||y>=H-3){M[y][x]=0;continue}
+  const e=elev(x,y);M[y][x]=e<.17?0:e>.72?5:e>.62?4:e<.22?1:(vn(x/6+50,y/6)>.58?3:2)}
+ /* 古い大陸と新しい大地をつなぐ land bridge(海のタイルだけ砂浜・草原にする) */
+ const bridge=(x0,y0,x1,y1,w)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);
+  for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;
+   for(let a=-w;a<=w;a++)for(let b=-w;b<=w;b++){const X=Math.round(x+a),Y=Math.round(y+b);if(X>1&&Y>1&&X<W-3&&Y<H-3&&M[Y][X]==0)M[Y][X]=hs(X,Y)<.35?1:2}}};
+ bridge(128,90,176,78,2);bridge(88,138,82,176,2);bridge(200,92,198,140,2);bridge(112,194,150,182,2);
+ /* 到達できる場所を作り直す */
+ RE.clear();RE.add(S.y*W+S.x);{const q=[[S.x,S.y]];while(q.length){const[x,y]=q.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H&&M[Y][X]&&!RE.has(Y*W+X)){RE.add(Y*W+X);q.push([X,Y])}}}}
+}
+/* 新しい大地の敵は、場所に合わせた強さにする */
+const areaTier=(x,y)=>{const d=Math.hypot(x-S.x,y-S.y);return d>165?4:d>130?3:2};
+const _mk=mk;
+mk=function(t){if(BIG&&mode=='map'&&P&&(P.px>=152||P.py>=152))t=areaTier(P.px,P.py);return _mk(t)};
+/* 世界地図を、広くなったマップに合わせて描く */
+let WS=null;
+if(BIG){
+ wmap=function(){mode='w';g.fillStyle='#000';g.fillRect(0,0,480,352);
+  const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22;WS={s,ox,oy};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){g.fillStyle=TC[M[y][x]];g.fillRect(ox+x*s,oy+y*s,s+.6,s+.6)}
+  LS.forEach(l=>{g.fillStyle=l.k=='D'?'#f33':'#ff0';g.fillRect(ox+l.x*s-2,oy+l.y*s-2,5,5)});
+  g.fillStyle=Date.now()/400%2<1?'#0ff':'#fff';g.fillRect(ox+P.px*s-3,oy+P.py*s-3,7,7);
+  g.fillStyle='#fff';g.font='12px '+FN;g.fillText('世界地図 赤:ダンジョン 黄:町・城 水色:現在地',80,12);
+  ui('世界は広い。Mキーでも開閉できる。',[['閉じる',()=>tog('w')]])};
+ const _wm=wm;
+ wm=function(){if(!WS)return _wm();const a=g.arc,k=WS;
+  g.arc=function(x,y,r,s0,e0){return a.call(g,k.ox+(x-80)/2*k.s,k.oy+(y-16)/2*k.s,r,s0,e0)};
+  try{_wm()}finally{delete g.arc}}}
+/* 新ダンジョンの入口アイコン(もとの描画は 0〜4 番のダンジョンしか知らない。洞窟🕳️・塔🗼・遺跡🏛️・神殿⛩️の絵を使う) */
+let ICON=0;
+{const _m0=mdraw0;mdraw0=function(){ICON=1;try{_m0()}finally{ICON=0}}}
+ 
+/* ---------- 4) 新しいダンジョンと「封印の鍵」のストーリー ---------- */
+const ND={
+ 7:{n:'潮騒の洞窟',cfg:{k:'cave',f:3,w:44,h:34,r:0},th:{f:'#5a7a8a',w:'#0e1c28',w2:'#2a4a60',dk:.7},tier:1,c:'地理',cap:3,gold:600,bg:0,
+  at:BIG?[168,84]:[134,60],
+  boss:{n:'大海蛇レヴィアタン',b:'グランドワーム',e:'🐍',bl:7,F:.13,K:15,
+   sk:[{n:'大津波',t:'fire',m:1.5},{n:'しめつけ',t:'stn'},{n:'水流の連撃',t:'dbl',m:.9},{n:'潮をためている',t:'chg'}]},
+  intro:[[4,'','洞窟の最深部。静かな地底湖の水面が、ゆっくりと盛り上がった。'],[4,'大海蛇レヴィアタン','「…ここは海の民の聖域…。闇の者に、宝珠は渡さぬ…!」'],[4,'','大海蛇は、魔王の闇におびえて宝珠を守っていたのだ。王子の姿を、敵と見間違えている!']],
+  win:[[4,'大海蛇レヴィアタン','「…その瞳…闇の者ではない…。すまぬ、取り乱した…。」'],[4,'','祭壇の奥で、青い宝珠が静かに脈打っていた。(凪の宝珠を手に入れた!)'],[4,'','この宝珠なら、地理の塔を包む嵐の結界を鎮められるだろう。']]},
+ 8:{n:'星見の塔',cfg:{k:'room',f:4,w:38,h:28,r:8},th:{f:'#9a9ab8',w:'#1a1a34',w2:'#40406a',dk:.5},tier:2,c:'地理',cap:4,gold:900,bg:1,
+  at:BIG?[82,170]:[70,136],
+  boss:{n:'星読みの魔導士ミザール',b:'アークウィザード',e:'🔮',bl:12,F:.14,K:16,
+   sk:[{n:'流星群',t:'dbl',m:.9},{n:'星の呪縛',t:'sil'},{n:'星屑の矢',t:'hit',m:1.6},{n:'星を集めている',t:'chg'}]},
+  intro:[[4,'','最上階。天井は夜空のように開き、無数の星が瞬いている。'],[4,'星読みの魔導士ミザール','「星の位置を読めぬ者に、この塔は越えられぬ。」'],[4,'星読みの魔導士ミザール','「羅針盤が欲しくば、星の下で知識を示してみせよ!」']],
+  win:[[4,'星読みの魔導士ミザール','「…見事だ。経度も緯度も、星が教えてくれる。そなたはそれを理解している。」'],[4,'','ミザールは古びた羅針盤を差し出した。(星の羅針盤を手に入れた!)'],[4,'星読みの魔導士ミザール','「歴史の遺跡の入口は、砂に埋もれておる。この羅針盤が、星の示す方角を教えてくれるだろう。」']]},
+ 9:{n:'王墓の地下迷宮',cfg:{k:'maze',f:3,w:41,h:31,r:0},th:{f:'#c8a860',w:'#4a3414',w2:'#7a5a28',dk:.66},tier:3,c:'歴史',cap:5,gold:1300,bg:2,
+  at:BIG?[200,150]:[40,128],
+  boss:{n:'王墓の番人アヌビス',b:'ガーディアン',e:'🐺',bl:17,F:.14,K:17,
+   sk:[{n:'砂嵐',t:'fire',m:1.4},{n:'呪いの包帯',t:'cur'},{n:'双剣の舞',t:'dbl',m:.9},{n:'裁きの構え',t:'chg'}]},
+  intro:[[4,'','迷路の果て。黄金に輝く玉座の前に、犬の頭をした巨大な番人が立っていた。'],[4,'王墓の番人アヌビス','「ここは古の王の眠る地。盗掘者は、一人残らず砂に還してきた。」'],[4,'王墓の番人アヌビス','「王家の鍵がほしいか。ならば、知識で己を証明せよ!」']],
+  win:[[4,'王墓の番人アヌビス','「…王の眠りを守る。それが我が務め…。だが、そなたの知識は本物だ。」'],[4,'','玉座の奥で、金色に輝く鍵を見つけた。(王家の鍵を手に入れた!)'],[4,'王墓の番人アヌビス','「公民の神殿は、初代王が民のために築いた聖堂。その扉は、王家の鍵でのみ開かれる。」']]},
+ 10:{n:'忘れられた王国の遺構',cfg:{k:'sym',f:4,w:40,h:30,r:6},th:{f:'#8a7ab0',w:'#241a3c',w2:'#4a3a70',dk:.4},tier:3,c:'歴史',cap:6,gold:0,bg:3,
+  at:BIG?[212,36]:[110,40]}
+};
+const IDS=[7,8,9,10];
+/* もとの仕組みに、新ダンジョンの情報を足す */
+IDS.forEach(id=>{const d=ND[id];DGC[id]=d.cfg;DTH[id]=d.th;
+ DU[id]=d.boss?{n:d.boss.n,e:d.boss.e,em:'',c:d.c,bl:d.boss.bl}:{n:'遺構',e:'🏺',em:'',c:d.c,bl:15};
+ if(d.boss)BI[id]=d.intro});
+/* 世界に置く */
+const placeNear=(tx,ty)=>{let bx=S.x,by=S.y,b=1e9;
+ for(const i of RE){const x=i%W,y=i/W|0,t=M[y][x];if(t==4||t==5||x<4||y<4||x>W-6||y>H-6||LS.some(l=>Math.hypot(l.x-x,l.y-y)<9))continue;const dd=Math.hypot(x-tx,y-ty);if(dd<b){b=dd;bx=x;by=y}}
+ return[bx,by]};
+IDS.forEach(id=>{const d=ND[id],[x,y]=placeNear(d.at[0],d.at[1]);
+ const l={k:'D',n:d.n,x,y,nd:id};
+ Object.defineProperty(l,'d',{enumerable:true,get:()=>ICON?d.bg:id,set(){}});   /* 地図を描くときだけ、アイコン番号(0〜4)を返す */
+ LS.push(l);LC[y*W+x]=l;d.loc=l});
+/* ダンジョンの階づくり:遺構(10)には主(ぬし)を置かない */
+{const _g=genDg;genDg=function(id,fl){const r=_g(id,fl);if(id==10)r.n=r.n.filter(o=>o.t!='B');return r}}
+/* ボス戦 */
+const mkBoss=id=>{const d=ND[id],b=d.boss,e={n:b.n,b:b.b,e:b.e,boss:1,sk:b.sk,ak:1,d44:1};
+ e.def=Math.round(b.bl*1.5);e.atk=Math.max(5,Math.round((b.F*mhp()+def()/2)/1.25));
+ e.hp=Math.round(Math.max(120,(atk()-e.def/2+2)*b.K));e.exp=Math.round((b.bl*4+5)*8*.8);e.g=(b.bl*3+4)*10;return e};
+{const _bs=bossStart;bossStart=function(id){if(!ND[id]||!ND[id].boss)return _bs(id);
+  cs(ND[id].intro,()=>{mode='b';fight(mkBoss(id),()=>bossWin(id),ND[id].c)})}}
+{const _bw=bossWin;bossWin=function(id){if(!ND[id]||!ND[id].boss)return _bw(id);
+  const d=ND[id];P.cl.push(id);P.hp=mhp();P.g+=d.gold;save();TW.n=TW.n.filter(o=>!(o.t=='B'&&o.id==id));
+  cs(d.win,()=>{mode='t';tdraw();ui(`✨ HPが全回復した。${d.gold}Gを手に入れた!<br>ダンジョンの出口をめざして、自分の足で戻ろう。`,[['進む',()=>tc()]])})}}
+/* ザコ敵 */
+{const _dn=denc;denc=function(){const D=TW&&TW.dg;if(!D||!ND[D.id])return _dn();
+  if(TW.bu&&Math.hypot(TW.x-TW.bu[0],TW.y-TW.bu[1])<7)return;
+  if(Math.random()<.03){HK.length=0;PD=null;const d=ND[D.id];fight(mk(d.tier),()=>{mode='t';ui('')},d.c)}}}
+/* 戦闘の背景は、近いテーマのものを使う */
+{const _bd=bdraw;bdraw=function(){if(BS&&ND[BS.dg])BS.dg=ND[BS.dg].bg;_bd()}}
+/* 宝箱 */
+const LORE=[[4,'碑文','「ここに記す。初代王は、四つの紋章を作る前に、まず“知識の遺構”を築いた。」'],[4,'碑文','「知識は奪い合えば消え、分かち合えば増える。…王は、弟にそう伝えたかったのだ。」'],[4,'','魔王ガルバドスと初代王の、悲しい行き違いが、少しだけ見えた気がした。']];
+{const _dc=dchest;dchest=function(n){const D=TW&&TW.dg;if(!D||!ND[D.id])return _dc(n);
+  const k=`dg${D.id}-${D.fl}-${n.x}-${n.y}`;P.ch=P.ch||[];if(P.ch.includes(k))return ui('宝箱は空っぽだ。',[['閉じる',tc]]);P.ch.push(k);
+  const d=ND[D.id],r=R(8);let t;
+  if(r<3){const v=(d.tier+1)*55+R(60);P.g+=v;t=`${v}Gを手に入れた!`}
+  else if(r<5){const q=1+R(3);P.h+=q;t=`薬草を${q}個手に入れた!`}
+  else{const w=R(2)==0,cu=w?P.w:P.a;if(cu<d.cap){w?P.w=cu+1:P.a=cu+1;t=`${(w?WP:AR)[cu+1][0]}を手に入れて装備した!`}else{const v=(d.tier+1)*80;P.g+=v;t=`${v}Gを手に入れた!`}}
+  const show=()=>ui(`🎁 宝箱を開けた!<br>${t}`,[['閉じる',tc]]);
+  if(D.id==10&&D.fl==D.max&&!P.nlore){P.nlore=1;return cs(LORE,()=>{mode='t';tdraw();show()})}
+  show()}}
+ 
+/* ---------- 5) 紋章のダンジョンの「封印」:新ダンジョンで手に入れる品が必要になる ---------- */
+const GATE={
+ 1:{need:7,qs:['b1','b2','b3'],
+  first:(dr,nm)=>[[4,'','地理の塔は、渦巻く嵐の結界に閉ざされていた。風が刃のように吹きつけ、近づくこともできない。'],[4,'','そのとき、懐の「伝心の水晶」が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド','「王子、その結界は、風の守り神ストームの怒りそのもの。力ずくでは破れませぬ。」'],[4,'宮廷賢者ミルド',`「鎮めるには、海の民に伝わる“凪の宝珠”が要ります。宝珠は「${nm}」の奥、${dr}の方角にあると記録にございます。」`],[4,'宮廷賢者ミルド','「洞窟には主がおります。薬草をたっぷり持ってお向かいなされ。」']],
+  again:(dr,nm)=>`塔は嵐の結界に閉ざされている。<br>(凪の宝珠を求めて、「${nm}」へ。ここから${dr}の方角)`,
+  open:[[4,'','凪の宝珠が青く輝きだした。塔を包む嵐が、みるみる静まっていく…!'],[4,'','結界は消えた。いよいよ地理の塔へ挑める。']]},
+ 2:{need:8,qs:['c1','c2','c3'],
+  first:(dr,nm)=>[[4,'','歴史の遺跡があるはずの場所は、一面の砂に埋もれていた。入口らしきものは、どこにも見当たらない。'],[4,'','伝心の水晶が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド','「遺跡の入口は、星の位置を読める者にしか見えませぬ。」'],[4,'宮廷賢者ミルド',`「「${nm}」の主、魔導士ミザールが“星の羅針盤”を持つはず。${dr}の方角へ向かわれよ。」`]],
+  again:(dr,nm)=>`遺跡の入口は砂に埋もれて見えない。<br>(星の羅針盤を求めて、「${nm}」へ。ここから${dr}の方角)`,
+  open:[[4,'','星の羅針盤の針が、ぴたりと一点を指した。…砂の下から、巨大な石の扉が姿を現した!']]},
+ 3:{need:9,qs:['d1','d2','d3'],
+  first:(dr,nm)=>[[4,'','公民の神殿の大扉は固く閉ざされ、びくともしない。扉の中央には、鍵穴の形をした金の紋様が刻まれていた。'],[4,'','伝心の水晶が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド','「その神殿は、初代王が民のために築いた聖堂。扉は“王家の鍵”でしか開きませぬ。」'],[4,'宮廷賢者ミルド',`「鍵は、古の王墓「${nm}」の番人が預かっているとか。${dr}の方角です。気をつけて!」`]],
+  again:(dr,nm)=>`神殿の扉は固く閉ざされている。<br>(王家の鍵を求めて、「${nm}」へ。ここから${dr}の方角)`,
+  open:[[4,'','王家の鍵を扉にかざすと、金の紋様が光り、大扉がゆっくりと開いていく…!']]}};
+{const _en=enter;enter=function(l){
+  if(P&&l&&l.k=='D'&&GATE[l.d]&&!(P.cl||[]).includes(l.d)){
+   const G=GATE[l.d],has=(P.cl||[]).includes(G.need),qd=G.qs.every(q=>(P.qs||[]).includes(q));
+   if(!has&&qd){const t=ND[G.need].loc,dr=dir({x:P.px,y:P.py},t),seen=(P.ngs=P.ngs||[]).includes(l.d);mode='p';
+    if(!seen){P.ngs.push(l.d);return cs(G.first(dr,t.n),()=>goMap())}
+    return ui(G.again(dr,t.n),[['引き返す',()=>goMap()]])}
+   if(has&&!(P.ngu=P.ngu||[]).includes(l.d)){P.ngu.push(l.d);return cs(G.open,()=>_en(l))}}
+  return _en.apply(this,arguments)}}
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
