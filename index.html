@@ -5938,7 +5938,486 @@ talkN=function(o){
    return ui(`${w}「${L[R(L.length)]}」`,[['閉じる',tc]])}}
  return _tnq(o)};
 }
+/* ===== v45 patch(v43・v44の改訂版): 紋章をめぐる“旅のストーリー”+ 新しい城4つ + 難易度アップ =====
+   ★v43・v44をすでに貼っている場合は、それを消して、このv45に差し替えてください(セーブデータはそのまま使えます)
+   ・【v45で追加】ダンジョン攻略のあとに「伝令が走ってきて次の行き先を伝える」場面を追加(洞窟・塔・遺跡・神殿・勇者の剣のあと)
+   ・【v45で追加】イベントの人が歩いて近づいてくる/敵が画面の外から歩いて(走って)登場してから戦闘/逃げる敵は走り去る
+   ・イベントの戦闘を「ザコ → ボス」の2連戦に変更(HPが回復しないまま連戦)。城のイベントには近衛隊長との手合わせも追加
+   ・なぞなぞは「2回まちがえたら最初からやり直し」に変更。イベントでも経験値が入る
+   ・イベントのボスの強さは、そのときのプレイヤーの能力に合わせて決まる(レベルが高すぎても低すぎても、ほどよい強さ)
+   ・紋章ダンジョン(洞窟・塔・遺跡・神殿・魔王城)のボスと、ザコ敵の攻撃力・HPをアップ。ただし一撃死しないよう上限あり
+   ・調整したいときは、パッチ先頭の「DF」「LR」の数字だけ変えればOK
+   ・各紋章ごとに「町や村や城を訪ねて、謎を解いたり、敵と戦ったりする」イベントを追加(全14イベント)
+   ・ダンジョン(洞窟・塔・遺跡・神殿・魔王城)は、そのイベントを終えるまで入れない
+   ・新しい城を4つ追加(海の王城ポセイドニア / 砂の王宮サハラード / 北の古城ヴァルハラ / 大平原の王城カラコルム)。1F・2Fの城内つき
+   ・目的地の矢印・世界地図・ステータス画面・国王/賢者/物知りNPCの案内が、イベントの順番に合わせて変わる
+   ・古いセーブデータでも続けられる(すでに取った紋章の分のイベントは、終わった扱いになる)
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(v42のパッチより後ろ) */
+{
+/* ---------- 0) 難易度の調整用の数字(ここを変えれば強さが変わる) ---------- */
+const DF={
+ /* 「1ターンあたりに受けるダメージの平均」を最大HPの何割にするか(スキルも含めた平均)。実際のプレイヤーの能力から計算するので、装備が良くても悪くても同じくらい手ごたえがある */
+ bossF:[.13,.14,.14,.14,.10],   /* ゴブリン王・ストーム・ゴーレム・賢者・魔王 */
+ bossHp:1.1,bossCap:.40,        /* ボスのHP倍率 / 通常攻撃で受けるダメージの上限(最大HPの何割+守備の半分。一撃死の防止) */
+ mobF:[0,.06,.075,.09,.10],mobHp:1.15,mobCap:.20,   /* ザコ敵(ランク1〜4)。もとの強さより弱くはならない */
+ expMul:.8,                     /* ザコ敵・ボスの経験値の倍率(下げるとレベルが上がりにくくなる) */
+ evElite:[.09,5],evBoss:[.15,13],   /* イベントのザコ/ボス:[1ターンの平均ダメージの割合, 倒すのに必要な通常攻撃の回数] */
+ over:.03,                      /* 目安レベルより1つ高いごとに、敵の攻撃を何%弱くするか(低いときは強くなる) */
+ mistakes:2};                   /* なぞなぞで許される失敗の回数(これを超えると最初から) */
+const LR=[4,10,16,22,30];         /* 各章のイベントを受ける想定レベル(イベントの敵はこのレベルを基準に、実際のレベルに合わせて強さが変わる) */
+const RECLV=[5,12,18,24,30];      /* 各ダンジョン(洞窟・塔・遺跡・神殿・魔王城)に挑む目安のレベル */
  
+/* ---------- 1) 新しい城を世界に置く ---------- */
+const NCS=[
+ {n:'海の王城ポセイドニア',tx:58,ty:102,th:'sea'},
+ {n:'砂の王宮サハラード',tx:62,ty:122,th:'sand'},
+ {n:'北の古城ヴァルハラ',tx:95,ty:35,th:'north'},
+ {n:'大平原の王城カラコルム',tx:125,ty:118,th:'plain'}];
+{const av=[...LS];if(typeof URAL!=='undefined'&&URAL)av.push(URAL);
+ for(const c of NCS){let bx=-1,by=-1,b=1e9;
+  for(const i of RE){const x=i%W,y=i/W|0,t=M[y][x];if(t==4||t==5||av.some(l=>Math.hypot(l.x-x,l.y-y)<8))continue;
+   const dd=Math.hypot(x-c.tx,y-c.ty);if(dd<b){b=dd;bx=x;by=y}}
+  if(bx<0)continue;
+  const l={k:'C',n:c.n,x:bx,y:by,cv:c.th,nc:1};LS.push(l);LC[by*W+bx]=l;av.push(l);TTY[c.n]='c'}}
+ 
+/* ---------- 2) 見た目(ドット絵の服の色)と、城下町の人々のセリフ ---------- */
+SP['🧑‍🏫']={sk:'#f3cfa8',ha:'#5a3a2a',sh:'#3a7a8a',pa:'#2a3a4a',be:'#ffd166'};
+SP['🧑‍🔧']={sk:'#e8c39a',ha:'#2a2a2a',sh:'#8a6a3a',pa:'#4a4a3a',be:'#444'};
+SP['🧑‍✈️']={sk:'#f3cfa8',ha:'#222',sh:'#2a4a8a',pa:'#222a4a',be:'#ffd166',hb:'#fff'};
+SP['🧝']={sk:'#f6d5b5',ha:'#d9d0ff',sh:'#4a8a6a',pa:'#2a5a4a',be:'#ffd166',lh:1};
+SP['🫅']={sk:'#f3cfa8',ha:'#e8e8e8',sh:'#1a5a9a',pa:'#2a3a5a',be:'#ffd166',hb:'#ffd166'};
+SP['👳']={sk:'#d9a77a',ha:'#f2f2f2',sh:'#c08a30',pa:'#8a5a2a',be:'#a02030',hb:'#f2f2f2'};
+SP['🤺']={sk:'#f3cfa8',ha:'#c97a2a',sh:'#5a6a7a',pa:'#3a3a4a',be:'#ffd166',hb:'#c0c8d8'};
+SP['🥸']={sk:'#e2b98a',ha:'#2a1a12',sh:'#2f7a5a',pa:'#5a3a2a',be:'#ffd166',hb:'#d63a3a'};
+Object.assign(LN,{
+ '海の王城ポセイドニア':['この城下町は港と一体なんだ。魚も香辛料も、船でここに集まってくるよ。','海王陛下は、海の安全を守るために灯台をたくさん建てなさったんだ。'],
+ '砂の王宮サハラード':['砂漠の昼は暑く、夜は冷える。だから厚い壁と小さな窓の家が多いのさ。','オアシスの水は王宮が公平に分けている。水は砂漠の命だからね。'],
+ '北の古城ヴァルハラ':['冬は長いが、暖炉を囲んで語り合う夜が、私は好きでね。','この城の王様は、昔ながらの“話し合い”を大事にしておられる。'],
+ '大平原の王城カラコルム':['草原の民は、馬と羊とともに生きてきた。この城下町は、その交易の中心地さ。','ゲルという移動式の家は、組み立ても片付けも早いんだよ。']});
+ 
+/* ---------- 3) 新しい城の見た目と、城の中の人々 ---------- */
+const CTH={
+ sea:{g:'#8fb0c4',c1:'#a9c4d0',c2:'#b8d0dc',w:'🐚',e:'🔱',mir:0,L:[
+  ['ここは海の王城ポセイドニア。海に囲まれた国では、船が道で、港が玄関なんだ。','玉座の間は2階だ。海王陛下は、旅人にも気さくにお会いになる。'],
+  ['季節風は、季節によって向きが変わる風のことだ。昔の船乗りは、この風を読んで海を渡った。','海流には暖流と寒流がある。日本の近くなら、暖かい黒潮(日本海流)が有名だね。'],
+  ['陛下は海図を集めるのがご趣味でな。世界中の海岸線を描いた地図が、書庫にあるぞ。','地図の縮尺は、分母が大きいほど、広い範囲を小さく描いた地図になる。旅の前に必ず確認することだ。']]},
+ sand:{g:'#d2bd84',c1:'#d8c690',c2:'#e2d3a2',w:'🏺',e:'🌵',mir:1,L:[
+  ['ここは砂の王宮サハラード。砂漠の旅は、水と地図が命だ。','王の間は2階だ。ハーリド陛下は、歴史に詳しい旅人を好まれる。'],
+  ['砂漠の中にもオアシスがあって、そこに町ができる。水のある場所に人が集まるのは、いつの時代も同じだ。','古代文明は、大きな川の流域で生まれた。エジプトはナイル川、メソポタミアはチグリス・ユーフラテス川だ。'],
+  ['この宮殿の壁画には、王朝の歴史が描かれている。絵も立派な“歴史の史料”なのだ。','史料には、文字で書かれたものと、絵や道具などの物がある。どちらも大切に読み解かねばならん。']]},
+ north:{g:'#cfd8e6',c1:'#c0c8d6',c2:'#ccd4e0',w:'🛡️',e:'🪓',mir:0,L:[
+  ['ここは北の古城ヴァルハラ。冬が長く、夜も長い。だが民は焚き火を囲んで語り合うのだ。','王の間は2階。ハーラル陛下は、国の“決まり”に誰より厳しいお方だ。'],
+  ['高緯度の地方では、夏は太陽が沈まない“白夜”が起こる。冬はその反対で、ほとんど昼が来ない“極夜”だ。','寒い地方の家は、熱を逃がさないよう、壁が厚く、窓が小さい。暮らしの知恵だな。'],
+  ['陛下は、決まりごとは皆で話し合って決めよと仰る。昔の北欧には、人々が集まって話し合う“民会”があったのだ。','今の国でも、国民が選挙で代表を選び、その代表が法律を作る。これを議会制民主主義という。']]},
+ plain:{g:'#8faa5c',c1:'#b9b08a',c2:'#c6bd98',w:'🏹',e:'🐎',mir:1,L:[
+  ['ここは大平原の王城カラコルム。馬に乗り、家畜とともに草原を移動する民の都だ。','玉座の間は2階。ハーン陛下は、公平な話し合いを何より重んじておられる。'],
+  ['草原の民は、羊や馬を連れて季節ごとに移動する“遊牧”を営んできた。ゲルという移動式の家に住むのだ。','かつてこの地から興った大帝国は、ユーラシア大陸をつなぎ、東西の交易を盛んにした。'],
+  ['国を治めるには、法律と、人々の信頼と、その二つが必要です。','誰かが勝手に決めるのではなく、みんなで決める。その積み重ねが、国を強くするのです。']]}};
+ 
+function cfNew(fl,via,out){
+ const l=out.l,th=CTH[l.cv]||CTH.sea,mir=th.mir,Wd=28,Ht=20,
+  m=Array.from({length:Ht},()=>Array(Wd).fill(11)),n=[],
+  Rc=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m[j][i]=v||0},
+  O=(x,y,e,t,o)=>n.push(Object.assign({x,y,e,t:t||'f'},o||{})),
+  SAY=(x,y,e,who,L)=>O(x,y,e,'qn',{who,say:L});
+ let p;
+ if(fl==1){
+  Rc(9,1,10,12);Rc(1,13,26,5);Rc(1,1,7,8);Rc(20,1,7,8);Rc(8,5,1,1);Rc(19,5,1,1);Rc(13,1,2,17,1);m[18][14]=7;
+  const ux=mir?10:17;m[2][ux]=12;
+  for(let i=1;i<8;i++)O(i,1,th.w);for(let i=21;i<26;i++)O(i,1,th.e);
+  [[10,4],[17,4],[10,9],[17,9]].forEach(([a,b])=>O(a,b,'🏛️'));O(11,1,'🚩');O(16,1,'🚩');
+  SAY(3,3,'🧑‍🏫','城の学者',th.L[1]);SAY(22,4,'💂','城の兵士',th.L[0]);SAY(6,15,'💂','城の兵士',th.L[0]);
+  O(6,7,'🎁','c');O(23,7,'🎁','c');
+  p=via==0?[14,17]:[ux,3]}
+ else{
+  Rc(7,1,14,15);Rc(1,1,5,8);Rc(22,1,5,8);Rc(6,5,1,1);Rc(21,5,1,1);Rc(13,1,2,14,1);
+  const dx=mir?19:8;m[15][dx]=13;
+  O(13,1,'🪑');O(14,1,'🪑');
+  const s=QS.find(s=>s.at==l.n&&s.cast);
+  if(s)O(13,3,s.e,'qn',{qn:s.id,who:s.who});
+  [[8,3],[19,3],[8,8],[19,8],[8,12],[19,12]].forEach(([a,b])=>O(a,b,'🏛️'));O(10,1,'🚩');O(17,1,'🚩');
+  SAY(10,5,'🧙','大臣',th.L[2]);
+  O(1,1,'🛏️');O(2,1,'🛏️');O(4,1,'🪞');O(24,1,'🗺️');O(25,1,'📚');O(23,4,'🧪');O(4,6,'🎁','c');O(24,6,'🎁','c');
+  p=[dx,14]}
+ TW={l,m,n,sd:100+fl,x:p[0],y:p[1],fx:0,fy:-1,fl:fl==1?th.c1:th.c2,st:1,cf:fl,out,nm:l.n+' '+fl+'F',t0:Date.now()};
+ HK.length=0;PD=null;MV=null;mode='t';ui('')}
+const _cf=cfLoad;
+cfLoad=function(fl,via,out){if(out&&out.l&&out.l.nc){cfNew(fl,via,out);FD=24;if(fl==2)greetSoon();return}_cf(fl,via,out)};
+ 
+/* ---------- 4) ストーリーのイベント一覧 ----------
+   id:イベント番号 ch:章(0=大地 1=風 2=時 3=理 4=魔王城) at:場所 who:相手 title:ステータス画面に出る名前
+   pre:最初の会話 tr:[分野,問題数](なぞなぞ) / fi:[敵のランク,敵の名前,HP倍率,分野](戦闘) post:成功後の会話 g:お金 h:薬草
+   after:終わったあとのセリフ k:国王の案内 m:賢者の案内 rumor:物知りな人のうわさ話 cast:城のイベント */
+const GA='長老ガイア',SO='学者ソクラ',MA='商人マルコ',LU='元老院議員ルキウス',NE='海王ネレウス',AL='職人アリ',NF='学者ネフェル',KH='砂王ハーリド',EI='戦士エイリーク',HA='北王ハーラル',HE='語り部ヘルガ',UR='大ハーン・ウルグ',OR='予言者オルレイ',WI='巫女ウィラ';
+const QS=[
+/* ---- 第1章:大地の紋章(目覚めの洞窟)---- */
+{id:'a1',ch:0,at:'ヒノモト村',who:GA,e:'👴',title:'石碑のなぞ',
+ pre:[[GA,'「おお…その胸の輝き、王家の者じゃな。{nm}と言ったか。」'],[GA,'「目覚めの洞窟の入口には、初代王が張った“石の封印”がある。じゃが魔王に知識を奪われて以来、あの封印を読める者は、もうこの世におらん。」'],[GA,'「この村の石碑にも、封印の言葉の一部が刻まれておる。まずは、石碑のなぞを解いてみなされ。」'],['','長老が石碑に手をかざすと、淡い文字が浮かび上がった…。']],
+ tr:['地理',2],
+ post:[[GA,'「見事じゃ! 石碑が光りおった…。封印を解く言葉は、世界のあちこちに散らばって伝わっておるそうな。」'],[GA,'「まずは北東の学びの町ソシアの学者を訪ねなされ。古い文献を読み解く力を持っておる。」']],
+ g:40,h:2,after:'「ソシアの学者を訪ねなされ。あの町の本は、魔王の闇からも守られておる。」',
+ rumor:'ヒノモト村の長老が、洞窟の封印について何か知っているらしいぞ。',
+ k:'洞窟の封印のことは、ヒノモト村の長老が言い伝えを知っておる。話を聞いてまいれ。',
+ m:'ヒノモト村の長老ガイアは、石碑の守り人ですじゃ。謎かけが好きな老人ですが、答えられれば必ず力になってくれましょう。'},
+{id:'a2',ch:0,at:'学びの町ソシア',who:SO,e:'🧑‍🏫',title:'古文書の解読',
+ pre:[[SO,'「ヒノモト村から来たのかい? 封印の話なら、私の書庫が一番くわしいよ。」'],[SO,'「ただ、封印の文献は古代の文字で書かれていてね。読むには、社会のしくみについての知識が必要なんだ。」'],[SO,'「失礼だけど、私の問題に答えてくれるかい?」']],
+ tr:['公民',2],
+ post:[[SO,'「正解だ! 君なら読める。…ふむ、文献によると、封印を解く“大地の鍵石”は、港町ベネツィアの商人が預かっているようだ。」'],[SO,'「ベネツィアは、ここから西の海辺にある。商人マルコを訪ねなさい。」']],
+ g:50,after:'「ベネツィアの商人マルコを訪ねなさい。西の海辺の町だよ。」',
+ rumor:'ソシアの学者なら、古い文献を読み解けるはずだ。',
+ k:'ソシアには、魔王の闇から守られた書庫がある。そこの学者を頼るとよい。',
+ m:'学びの町ソシアの学者ソクラは、わしの旧友ですじゃ。古代文字ならあの男に任せなされ。'},
+{id:'a3',ch:0,at:'港町ベネツィア',who:MA,e:'🧔',title:'奪われた鍵石',
+ pre:[[MA,'「おや、旅のお方。…まさか“大地の鍵石”の話かい? 確かにうちの店で預かっていたんだが…」'],[MA,'「昨夜、野盗の一団に店ごと襲われてね。鍵石を奪われてしまったんだ。奴らは町はずれに潜んでいるはずだよ。」'],[MA,'「頼む、取り返してくれ! 港の商売は信用が命なんだ!」'],['','町はずれの路地に、野盗の一団が待ち構えていた!']],
+ fi:[{st:1,b:'野盗',n:'野盗',k:'e',c:'歴史'},{st:1,b:'盗賊団長',n:'野盗団の頭領',k:'b',pre:'奥から、野盗団の頭領が姿を現した!'}],x:.18,flee:1,
+ post:[['','野盗団は逃げ出し、地面に青緑色の石が転がった。(大地の鍵石を手に入れた!)'],[MA,'「ありがとう! 港は昔から、人とモノと“情報”が行き交う場所さ。その石は、君が持っていくべきだ。」'],[MA,'「さあ、目覚めの洞窟へ行ってくれ。封印はきっと開くはずだ!」']],
+ g:80,h:2,after:'「鍵石は無事に渡せてよかった。洞窟の封印を頼んだよ!」',
+ rumor:'港町ベネツィアの商人が、大事な石を預かっているという話だ。',
+ k:'ベネツィアは交易で栄える港町。そこの商人が、鍵となる石を持っておるそうだ。',
+ m:'港町ベネツィアの商人マルコが、大地の鍵石を預かっておりますぞ。野盗に狙われているとの噂もございます。'},
+/* ---- 第2章:風の紋章(地理の塔)---- */
+{id:'b1',ch:1,at:'古都ローマ',who:LU,e:'🧓',title:'帝国の記録',
+ pre:[[LU,'「ほう、風の塔を目指す旅人か。この古都は昔、地中海をぐるりと取り巻く大帝国の都じゃった。」'],[LU,'「帝国は、道路を整えて遠い属州まで軍と物を素早く送った。“すべての道はローマに通ず”という言葉を知っておるか?」'],[LU,'「さて、おぬしの知識を見せてもらおうか。」']],
+ tr:['歴史',2],
+ post:[[LU,'「見事じゃ。…風の塔の嵐は、魔王の闇が風の守り神を狂わせたせいじゃ。嵐を抜けるには“風の羅針盤”が要る。」'],[LU,'「あれは海の民の宝。西の海辺にそびえる海の王城ポセイドニアの王が持っておるはずじゃ。」']],
+ g:90,after:'「羅針盤は、西の海の王城ポセイドニアじゃ。気をつけて行くのじゃぞ。」',
+ rumor:'古都ローマの元老院議員が、塔の嵐について何か知っているらしい。',
+ k:'塔の嵐を越える方法は、古都ローマの賢者が知っておるという。',
+ m:'古都ローマの元老院議員ルキウス殿は、歴史の生き字引ですじゃ。昔話を聞かされる覚悟はなさいませ。'},
+{id:'b2',ch:1,at:'海の王城ポセイドニア',who:NE,e:'🫅',title:'海王の試練',cast:1,
+ idle:'「旅の者か。海の城へよく来た。ゆっくりしていくがよい。」',
+ pre:[[NE,'「よく来た、アテナイの王子よ。父君とは昔、海図を交換した仲じゃ。」'],[NE,'「“風の羅針盤”が欲しいと? あれは我が国の宝。海を渡る者にとって、風と海流を知ることは命じゃからな。」'],[NE,'「王として試させてもらうぞ。海と世界の地理について、答えてみよ!」']],
+ tr:['地理',3],fi:[{st:3,b:'石像兵',n:'海王の近衛隊長',k:'b',hum:'gua',c:'地理',pre:'「試練の仕上げじゃ。近衛隊長と手合わせしてもらおう!」'}],x:.25,
+ post:[[NE,'「見事! 世界の海を知る者に、羅針盤は応えるじゃろう。…じゃが実はこの羅針盤、先月の嵐で針が狂ってしもうた。」'],[NE,'「針を直せるのは、東西の技術が集まる交易都市シルクロードの職人だけじゃ。これを持っていくがよい。(壊れた風の羅針盤を受け取った)」']],
+ g:150,h:3,after:'「羅針盤の修理は、東の交易都市シルクロードの職人に頼むのじゃぞ。」',
+ rumor:'海の王城ポセイドニアの王様が、風の羅針盤という宝を持っているらしい。',
+ k:'海の王城ポセイドニアの海王ネレウスは、余の旧友。羅針盤のことを頼ってみよ。',
+ m:'海の王城ポセイドニアは、西の海辺の海洋王国。城の2階の玉座の間に、海王ネレウス陛下がおられます。'},
+{id:'b3',ch:1,at:'交易都市シルクロード',who:AL,e:'🧑‍🔧',title:'羅針盤の修理',
+ pre:[[AL,'「ほう、海王の羅針盤か! こりゃあ見事な品だ。…直せるが、部品の“磁鉄鉱”は倉庫に置いてある。」'],[AL,'「ところがその倉庫に、野盗どもが居座っちまってな。しかも用心棒に怪物まで連れてやがる。頼む、追い払ってくれ!」'],['','町はずれの倉庫に、野盗の群れが待ち構えていた!']],
+ fi:[{st:1,b:'山賊',n:'倉庫の山賊',k:'e',c:'公民'},{st:3,b:'ミノタウロス',n:'倉庫の主ミノタウロス',k:'b',pre:'倉庫の奥から、用心棒の怪物が現れた!'}],x:.18,flee:1,
+ post:[['','野盗を追い払った! 職人アリは、すぐに羅針盤を修理した。'],[AL,'「ほらよ、直ったぜ。針は“北”を指す。これも地理の基本さ。方位がわかれば、嵐の中でも進むべき道が見える。」'],[AL,'「風の塔は西の方角だ。気をつけてな!」']],
+ g:120,h:2,after:'「羅針盤の調子はどうだい? 風の塔は、ここから西の方角だぜ。」',
+ rumor:'シルクロードの職人なら、壊れた道具も直してくれるそうだ。',
+ k:'東西の技術が集まる交易都市シルクロードなら、羅針盤も直せるはずじゃ。',
+ m:'交易都市シルクロードは、東西の品物と技術が集まる町。腕のいい職人もおりますぞ。'},
+/* ---- 第3章:時の紋章(歴史の遺跡)---- */
+{id:'c1',ch:2,at:'砂塵の町カイロ',who:NF,e:'🧝',title:'砂時計の伝説',
+ pre:[[NF,'「歴史の遺跡を目指しているのですね。…王女様のこと、噂で聞きました。胸が痛みます。」'],[NF,'「遺跡の扉は“時の砂時計”でしか開きません。ナイル川の恵みで栄えた古代の人々は、その砂時計で暦を作ったと伝わります。」'],[NF,'「手がかりをお教えする前に、歴史の知識を見せてください。」']],
+ tr:['歴史',2],
+ post:[[NF,'「…ありがとう。砂時計は、砂漠の王国の王宮に代々伝わっています。近くの砂の王宮サハラードを訪ねてください。」'],['','(ネフェルは、魔将ヴェルザの手下らしき黒い影が、砂漠を北へ向かったとも話した。)']],
+ g:200,h:2,after:'「サハラードの王宮を訪ねてください。王女様が、無事でありますように…」',
+ rumor:'カイロの学者が、遺跡の扉を開く方法を知っているらしい。',
+ k:'歴史の遺跡の扉は、特別な道具がなければ開かぬ。砂塵の町カイロの学者を訪ねてみよ。',
+ m:'砂塵の町カイロには、古代文明に詳しい学者ネフェルがおります。遺跡の扉のことも知っているはずですじゃ。'},
+{id:'c2',ch:2,at:'砂の王宮サハラード',who:KH,e:'👳',title:'砂王の試練',cast:1,
+ idle:'「旅人か。砂漠の王宮へようこそ。水と日陰は自由に使うがよい。」',
+ pre:[[KH,'「アテナイの王子か。砂漠の王国に、よく来た。」'],[KH,'「時の砂時計を望むとな? あれは我が一族が千年守ってきた宝だ。簡単には渡せぬ。」'],[KH,'「歴史を知る者は、過去から学び、未来を誤らぬ。余の問いに答えてみせよ!」']],
+ tr:['歴史',3],fi:[{st:3,b:'ガーゴイル',n:'砂王の護衛長',k:'b',hum:'gua',c:'歴史',pre:'「最後の試練だ。余の護衛長を倒してみせよ!」'}],x:.25,
+ post:[[KH,'「見事だ! 歴史を知る者に、時の砂は応える。砂時計を授けよう。(時の砂時計を受け取った)」'],[KH,'「だが砂が足りぬ。最後の一握りの砂は、北の海の民ヴァイキングが、海の向こうへ持ち去ったのだ。東の港町を訪ねるがよい。」']],
+ g:250,h:3,after:'「砂の最後の一握りは、ヴァイキングの港町にある。東へ向かうがよい。」',
+ rumor:'砂の王宮サハラードには、時の砂時計という宝があると聞くよ。',
+ k:'砂時計は、砂の王宮サハラードの王が守っておる。試練があると聞くが、お前なら大丈夫じゃ。',
+ m:'砂の王宮サハラードの王、ハーリド陛下は歴史がお好き。城の2階の王の間へお進みなされ。'},
+{id:'c3',ch:2,at:'ヴァイキングの港町',who:EI,e:'🧑‍✈️',title:'ヴァイキングの腕試し',
+ pre:[[EI,'「砂の王国の砂時計だと? …ああ、あの砂なら、わが祖先が航海の守り札にしていた。」'],[EI,'「欲しけりゃ、力と知恵を見せてもらおう。ヴァイキングは、強い者に敬意を払うのさ!」'],['','まずは血気盛んな若者たちが、腕試しに立ちはだかった!']],
+ fi:[{st:3,b:'オーク',n:'ヴァイキングの腕自慢',k:'e',c:'歴史'},{st:3,b:'ダークナイト',n:'戦士エイリーク',k:'b',pre:'「なかなかやるな! 次は俺が相手だ!」エイリークが斧を構えた!'}],x:.18,
+ post:[[EI,'「ははは、いい腕だ! …約束だ、砂を持っていけ。ヴァイキングは略奪者と言われるが、海を渡って交易もした民なんだぜ。」'],[EI,'「歴史の遺跡は、ここから西の荒れ地だ。時の紋章、手に入れてこい!」']],
+ g:300,h:3,after:'「遺跡はここから西だ。しっかりやれよ、王子!」',
+ rumor:'ヴァイキングの港町に、砂時計の砂を持っている戦士がいるらしい。',
+ k:'砂の最後の一握りは、ヴァイキングの港町にあると聞く。腕に自信があるなら、行ってみよ。',
+ m:'ヴァイキングの港町の戦士エイリークは、気の荒い男ですが、約束は必ず守る者ですぞ。'},
+/* ---- 第4章:理の紋章(公民の神殿)---- */
+{id:'d1',ch:3,at:'北の古城ヴァルハラ',who:HA,e:'🤺',title:'北王の問い',cast:1,
+ idle:'「北の城へよく来た。暖炉の火にあたっていくがよい。」',
+ pre:[[HA,'「北の地へよく来た。ここはヴァルハラ城。厳しい寒さの中で、民は力を合わせて生きてきた。」'],[HA,'「理の神殿の扉は、“理の鍵”でしか開かん。鍵は二つに割れ、一つは我が城に、もう一つは氷の町ノルディアに伝わっておる。」'],[HA,'「理とは、ものごとのしくみと筋道のこと。国を治める“決まり”について、答えられるか?」']],
+ tr:['公民',3],fi:[{st:3,b:'ミノタウロス',n:'北王の戦士長',k:'b',hum:'nor',c:'公民',pre:'「知恵の次は力だ。我が戦士長と戦ってもらおう!」'}],x:.25,
+ post:[[HA,'「よかろう! 理の鍵の片割れを授ける。(理の鍵・上を受け取った)」'],[HA,'「もう片割れは、氷の町ノルディアの語り部が持っておる。…そうそう、神殿に籠もる偽りの賢者ガレンも、かつてはこの北の地で学んだ男だ。」']],
+ g:350,h:3,after:'「氷の町ノルディアの語り部を訪ねるがよい。もう半分の鍵がそこにある。」',
+ rumor:'北の古城ヴァルハラの王が、神殿の扉を開く鍵を持っているそうだ。',
+ k:'理の神殿の鍵は二つに割れておる。北の古城ヴァルハラの王に会ってこい。',
+ m:'北の古城ヴァルハラは、世界の北にある古い城。城の2階の玉座の間に、ハーラル陛下がおられます。'},
+{id:'d2',ch:3,at:'氷の町ノルディア',who:HE,e:'🧝',title:'氷の祠',
+ pre:[[HE,'「理の鍵のもう半分は、この町の氷の祠に祀られておるよ。」'],[HE,'「ところが祠に、魔王の手下の氷の精霊が住み着いてしまってね。あたしらの力じゃ、近づけないのさ。」'],['','祠の入口で、氷のオオカミたちが牙をむいた!']],
+ fi:[{st:3,b:'フロストウルフ',n:'氷の祠のフロストウルフ',k:'e',c:'公民'},{st:3,b:'氷の精霊',n:'氷の祠の精霊',k:'b',pre:'祠の奥から、冷たい風と共に氷の精霊が現れた!'}],x:.18,
+ post:[[HE,'「ありがとうよ! これが理の鍵の下半分だ。(理の鍵・下を受け取った)」'],[HE,'「二つの鍵は、話し合いで物事を決める国の王だけが、本当の形に戻せるらしい。東の大平原の王を訪ねな。」']],
+ g:400,h:3,after:'「東の大平原の王城カラコルムへ行きな。鍵をひとつにしてもらうんだよ。」',
+ rumor:'氷の町ノルディアの氷の祠に、鍵の片割れが祀られているらしい。',
+ k:'鍵のもう半分は、氷の町ノルディアの祠にある。魔物が住み着いたとの噂じゃ、気をつけよ。',
+ m:'氷の町ノルディアの氷の祠には、魔王の手下が棲みついているとか。薬草を多めにお持ちなされ。'},
+{id:'d3',ch:3,at:'大平原の王城カラコルム',who:UR,e:'🥸',title:'大ハーンの鍵',cast:1,
+ idle:'「大平原の城へようこそ。馬の乳酒でも飲んで、くつろぐがよい。」',
+ pre:[[UR,'「ほう、二つの鍵を携えた者か。我らの草原の民は、部族の長が集まって話し合い、物事を決める。」'],[UR,'「鍵をひとつにするのは、人々の声を聞く者の務め。王子よ、国のしくみについて答えてみよ!」']],
+ tr:['公民',3],fi:[{st:3,b:'サイクロプス',n:'大ハーンの親衛隊長',k:'b',hum:'gua',c:'公民',pre:'「最後に、我が親衛隊長の力も見せてもらおうか!」'}],x:.25,
+ post:[[UR,'「見事だ。二つの鍵が重なり合い、ひとつの鍵となった!(理の鍵を手に入れた!)」'],[UR,'「公民の神殿は、ここから南西だ。…神殿の賢者ガレンには、話し合う心を思い出させてやってくれ。」']],
+ g:450,h:3,after:'「公民の神殿は南西だ。ガレンに、話し合う心を思い出させてやってくれ。」',
+ rumor:'大平原の王城カラコルムの王が、割れた鍵を元に戻せるらしいぞ。',
+ k:'割れた鍵をひとつにできるのは、大平原の王城カラコルムの大ハーンだけだという。',
+ m:'大平原の王城カラコルムは、遊牧の民の都。城の2階で、大ハーンがお待ちのはずですじゃ。'},
+/* ---- 終章:魔王城の結界(勇者の剣をよみがえらせたあと)---- */
+{id:'e1',ch:4,at:'サバンナの村マサイ',who:OR,e:'👴',title:'東の祈りの灯火',
+ pre:[[OR,'「勇者の剣の輝きが、遠くからでも見えたぞ。…おぬしが、{nm}じゃな。」'],[OR,'「魔王城は、黒い結界におおわれておる。結界を弱めるには、東西の祈りの地で“灯火”をともさねばならん。」'],[OR,'「東のマサイの祭壇にも灯火を捧げたいのじゃが、祭壇を翼竜が占拠してしまってのう…。」'],['','祭壇のまわりを飛びまわる魔物が、襲いかかってきた!']],
+ fi:[{st:3,b:'ハルピュイア',n:'祭壇のハルピュイア',k:'e',c:'地理'},{st:3,b:'ワイバーン',n:'祭壇を占拠する翼竜',k:'b',pre:'祭壇の上空から、巨大な翼竜が舞い降りた!'}],x:.2,
+ post:[[OR,'「おお、祭壇が解放された! …東の灯火がともったぞ。」'],[OR,'「あとは西のアンデス高地、天空の祭壇じゃ。そこの民が、最後の灯火を守っておる。」']],
+ g:500,h:4,after:'「西のアンデス高地へ行くのじゃ。最後の灯火が、おぬしを待っておる。」',
+ rumor:'サバンナの村マサイの予言者が、魔王城の結界について知っているらしい。',
+ k:'魔王城の結界を弱める方法は、サバンナの村マサイの予言者が知っておるという。',
+ m:'魔王城の結界は強力です。サバンナの村マサイの予言者オルレイ殿の知恵をお借りなされ。'},
+{id:'e2',ch:4,at:'アンデス高地の村',who:WI,e:'🧝',title:'西の祈りの灯火',
+ pre:[[WI,'「…東の灯火がともったのですね。感じます。」'],[WI,'「最後の灯火は、空に近いこの村の祭壇に。ですが、魔王の手下が祭壇を荒らしています。」'],['','祭壇の方から、禍々しい気配が近づいてくる…!']],
+ fi:[{st:4,b:'レッサーデーモン',n:'祭壇のレッサーデーモン',k:'e',c:'歴史'},{st:4,b:'デーモンキング',n:'魔王の手下・デーモンの将',k:'b',pre:'「ここから先へは通さぬ…」デーモンの将が姿を現した!'}],x:.2,
+ post:[[WI,'「二つの灯火が、世界を結びました。魔王城の結界は、もう長くはもたないでしょう。」'],[WI,'「どうか、ガルバドスにも伝えてください。知識は、奪うものではなく、分かち合うものだと。」']],
+ g:700,h:5,after:'「あなたの旅に、天空の風の加護がありますように。」',
+ rumor:'アンデス高地の村の巫女が、最後の灯火を守っているという。',
+ k:'最後の灯火は、西のアンデス高地の村にあるそうじゃ。険しい道だが、頼んだぞ。',
+ m:'アンデス高地の村は空に近い土地。そこの巫女ウィラ殿が、天空の祭壇を守っておりますぞ。'}];
+for(let i=QS.length-1;i>=0;i--){const l=LS.find(l=>l.n==QS[i].at);if(l)QS[i].l=l;else QS.splice(i,1)}  /* 万一、城が置けなかったときは、その分のイベントを飛ばす */
+ 
+/* ---------- 5) 進行のしくみ ---------- */
+const qdone=id=>(P.qs||[]).includes(id),
+ qmark=id=>{P.qs=P.qs||[];if(!P.qs.includes(id))P.qs.push(id);save()},
+ stepsOf=ch=>QS.filter(s=>s.ch==ch),
+ chDone=ch=>{if(ch<=3&&((P.em||[]).length>ch||(P.cl||[]).includes(ch)))return true;if(ch==4&&(P.fin||(P.cl||[]).includes(4)))return true;return stepsOf(ch).every(s=>qdone(s.id))},
+ obj=()=>{const k=Math.min((P.em||[]).length,4);
+  if(k<4){const s=stepsOf(k).find(s=>!qdone(s.id));return s?{t:s.l,s}:{t:LS[8+k],d:k}}
+  if(!P.fg&&!P.fin)return{t:LS[7],forge:1};
+  if(!chDone(4)){const s=stepsOf(4).find(s=>!qdone(s.id));if(s)return{t:s.l,s}}
+  return{t:LS[12],d:4}},
+ T2=t=>t.replace(/\{nm\}/g,P.nm),pg=a=>a.map(([w,t])=>[w,T2(t)]);
+ 
+/* なぞなぞ(全問正解で成功。DF.mistakes回をこえてまちがえると、最初からやり直し) */
+const qzRun=(cat,n,ok)=>{let c=0,ng=0;
+ const ask=()=>{const z=qz(cat);tdraw();ui(`【${cat}】${z[1]}<br>(あと${n-c}問 / まちがい ${ng}/${DF.mistakes+1})`,[...z.o.map(o=>[o,()=>{
+   if(o==z[2]){c++;if(c>=n)return ui(`正解!<br>${z[4]}`,[['次へ',()=>ok()]]);ui(`正解!<br>${z[4]}`,[['次の問題へ',ask]])}
+   else{ng++;if(ng>DF.mistakes){c=0;ng=0;return ui(`不正解…答えは「${z[2]}」。<br>${z[4]}<br>…試練は失敗だ。最初からやり直そう。`,[['もう一度',ask],['あとにする',tc]])}
+    ui(`不正解…答えは「${z[2]}」。<br>${z[4]}`,[['次の問題へ',ask]])}}]),['あとにする',tc]])};
+ ask()};
+/* 戦闘:ザコ→ボスの連戦。敵の強さは「そのときのプレイヤーの能力」に合わせて決まる(装備やレベルが高すぎても低すぎても、ほどよい強さ) */
+const gainExp=n=>{P.exp+=n;let t='';while(P.exp>=need()){P.exp-=need();P.lv++;P.hp=Math.min(mhp(),P.hp+25);t+=`<br>🎉 Lv${P.lv}に上がった! HP${mhp()} 攻${atk()} 守${def()}`}return t};
+const mkN=(st,name)=>{let e=mk(st);for(let i=0;i<80&&e.b!=name;i++)e=mk(st);return e};
+const adjL=(d,mn=.75,mx=1.35)=>Math.max(mn,Math.min(mx,1-DF.over*d));
+const evFoe=(w,ch)=>{const e=mkN(w.st,w.b),bo=w.k=='b',[F0,N0]=bo?DF.evBoss:DF.evElite,
+  d=P.lv-LR[ch],adj=adjL(d),mh=mhp(),pa=atk(),pd=def(),ed=Math.round(Math.max(2,(LR[ch]+Math.max(0,d)*.5)*1.4)),
+  F=(F0+.007*ch)*adj,N=Math.max(3,Math.round((N0+(bo?1:.7)*ch)*adj));
+ e.n=w.n||e.n;e.def=ed;e.atk=Math.max(5,Math.round((F*mh+pd/2)/(bo?1.25:1.1)));e.hp=Math.round(N*Math.max(6,pa-ed/2));
+ e.exp=Math.round(need()*(bo?.28:.09));e.g=Math.round((bo?150:60)*(ch+1));
+ e.ls=e.hs=e.ak=e.h2=e.d44=e.ev=1;                              /* 他の強化・弱体化の対象外にする(能力は上で決めたとおり) */
+ if(bo)e.sk=[...(e.sk||[]),{n:'力をためている',t:'chg'}];
+ return e};
+let LASTFOE=null;
+const fightRun=(ws,ok,ch,flee)=>{let i=0;
+ const next=()=>{if(i>=ws.length)return flee?fleeScene(LASTFOE,ok):ok();
+  const w=ws[i++],e=evFoe(w,ch);LASTFOE=[e,w];
+  stageFoe(e,w,()=>{const start=()=>{AC.length=0;mode='b';fight(e,()=>{mode='t';tdraw();if(i>=ws.length)flee?fleeScene(LASTFOE,ok):ok();else evs([['','まだ終わりではない…!']],next)},w.c||'歴史')};
+   if(w.pre)evs([['',w.pre]],start);else start()})};
+ next()};
+/* イベントを進める */
+const runStep=s=>{
+ const fin=()=>{const xp=Math.round(need()*(s.x||.15));P.g+=s.g||0;P.h+=s.h||0;const lv=gainExp(xp);qmark(s.id);
+  const q=obj(),nx=q.s?`次の目的地は「${q.t.n}」だ。`:q.d==4?`魔王城の結界が弱まった。いよいよ最後の戦いだ!(目安 Lv${RECLV[4]})`:q.d!=null?`準備は整った。「${q.t.n}」へ向かおう!(目安 Lv${RECLV[q.d]})`:'';
+  evs([['',`【報酬】${s.g||0}G${s.h?`と薬草${s.h}個`:''}、経験値${xp}を手に入れた!${lv}${nx?'<br>'+nx:''}`]],tc)};
+ const after=()=>evs(pg(s.post),fin),
+  fi=()=>s.fi?fightRun(s.fi,after,s.ch,s.flee):after();
+ evs(pg(s.pre),()=>{if(s.tr)return qzRun(s.tr[0],s.tr[1],fi);fi()})};
+const qtalk=o=>{
+ if(o.say){const L=o.say,i=o.si||0;o.si=(i+1)%L.length;return ui(`${o.who||''}「${L[i]}」`,[...(L.length>1?[['もう少し聞く',()=>qtalk(o)]]:[]),['閉じる',tc]])}
+ const s=QS.find(s=>s.id==o.qn);if(!s)return tc();
+ if(qdone(s.id))return ui(`${s.who}「${T2(s.after)}」`,[['閉じる',tc]]);
+ const q=obj();if(q.s&&q.s.id==s.id)return runStep(s);
+ ui(`${s.who}「${T2(s.idle||'いまは、まだ そのときではない…。')}」`,[['閉じる',tc]])};
+ 
+/* ---------- 6) 町や城にイベントの人を立たせる ---------- */
+const qSpot=()=>{const m=TW.m,w=m[0].length,h=m.length,cx=w>>1,K=(x,y)=>y*w+x,
+ occ=(x,y)=>TW.n.some(o=>o.x==x&&o.y==y)||(x==TW.x&&y==TW.y),
+ ok=(x,y)=>{const t=m[y]&&m[y][x];return t!=null&&(t<=1||t==3)&&!occ(x,y)};
+ /* 主人公の入ってくる場所から歩いて行ける場所を調べる */
+ const seen=new Set([K(TW.x,TW.y)]),q=[[TW.x,TW.y,0]],far=[];
+ while(q.length){const[x,y,d]=q.shift();if(d>=6&&d<=12&&ok(x,y)&&m[y][x]<=1&&x!=cx)far.push([x,y,d]);
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h||seen.has(K(nx,ny)))continue;if(m[ny][nx]>1||occ(nx,ny))continue;seen.add(K(nx,ny));q.push([nx,ny,d+1])}}
+ if(far.length){const p=far[(TW.sd*7)%far.length];return[p[0],p[1]]}
+ const c=[[cx-2,h-3],[cx+2,h-3],[cx-3,h-4],[cx+3,h-4],[cx-2,h-5],[cx+2,h-5],[cx-4,h-3],[cx+4,h-3]];
+ for(const[x,y]of c)if(ok(x,y)){if(m[y][x]==3)m[y][x]=0;return[x,y]}
+ return null};
+const _ti=townInit;
+townInit=function(l){_ti(l);if(!TW||TW.dg||!P)return;
+ if(l.nc){const th=CTH[l.cv];if(th)TW.fl=th.g;TW.n=TW.n.filter(o=>o.t!='uh')}   /* 新しい城の城下町:色を変え、王城アテナイ専用のうわさ話の人は置かない */
+ const s=QS.find(s=>s.at==l.n&&!s.cast&&(qdone(s.id)||(obj().s||{}).id==s.id));
+ if(s){const p=qSpot();if(p)TW.n.push({x:p[0],y:p[1],e:s.e,t:'qn',qn:s.id,who:s.who})}};
+const _tmq=tmv;
+tmv=function(dx,dy){
+ if(mode=='t'&&TW){const o=TW.n.find(o=>o.t=='qn'&&o.x==TW.x+dx&&o.y==TW.y+dy);
+  if(o){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return qtalk(o)}}
+ return _tmq(dx,dy)};
+/* イベントの人の頭の上に「!」を出す */
+const drawQMark=()=>{if(!P||!TW||TW.dg||TW.ura||(mode!='t'&&mode!='td'))return;
+ const cur=(obj().s||{}).id,a=TW.n.filter(o=>o.t=='qn'&&o.qn&&o.qn==cur&&!qdone(o.qn));if(!a.length)return;
+ const m=TW.m,w=m[0].length,h=m.length,mm=MV&&mode=='t',fx=TW.x+(mm?MV.dx*MV.p:0),fy=TW.y+(mm?MV.dy*MV.p:0),
+  cx=w<=VW?-(VW-w)/2:Math.max(0,Math.min(w-VW,fx-7)),cy=h<=VH?-(VH-h)/2:Math.max(0,Math.min(h-VH,fy-5));
+ g.save();g.textAlign='center';
+ a.forEach(o=>{const X=(o.x-cx)*T+16,Y=(o.y-cy)*T-4+Math.sin(Date.now()/200)*3;if(X<0||X>480||Y<-10||Y>352)return;
+  g.fillStyle='#000';g.beginPath();g.arc(X,Y,10,0,7);g.fill();g.fillStyle='#ffd166';g.beginPath();g.arc(X,Y,8.5,0,7);g.fill();
+  g.fillStyle='#000';g.font='bold 14px '+FN;g.fillText('!',X,Y+5)});
+ g.restore()};
+const _tdq=tdraw;tdraw=function(){_tdq();try{drawQMark();drawAC()}catch(e){}};
+ 
+/* ---------- 7) ダンジョンの入口:イベントが終わるまで入れない ---------- */
+const BLK=['洞窟の入口は、巨大な石の扉でふさがれている。扉には古代の文字が刻まれていて、今は誰にも読めない…。',
+ '地理の塔は、猛烈な嵐に包まれている。風にあおられて、塔に近づくことすらできない…。',
+ '歴史の遺跡の入口は、砂時計の形をした石の扉で閉ざされている。開く方法を探さなければ…。',
+ '公民の神殿の扉は、固く閉ざされている。扉の中央には、二つに割れた鍵穴のようなくぼみがある…。',
+ '魔王城は、黒い結界におおわれている。東西の“祈りの灯火”で結界を弱めなければ、中へ入れない…。'];
+const _di=dungeonIn;
+dungeonIn=function(l){
+ if(P&&!l.u&&l.d>=0&&l.d<=4&&!(P.cl||[]).includes(l.d)&&!chDone(l.d)){
+  const t=obj().t;mode='p';
+  return ui(`${BLK[l.d]}<br>(次の目的地: ${t.n} ${dir({x:P.px,y:P.py},t)} / このダンジョンの目安: Lv${RECLV[l.d]})`,[['引き返す',()=>goMap()]])}
+ return _di(l)};
+ 
+/* ---------- 8) 目的地の矢印・世界地図・ステータス画面 ---------- */
+tmark=function(cx,cy){const t=obj().t,X=(t.x-cx)*T+16,Y=(t.y-cy)*T,bb=Math.sin(Date.now()/200)*3;g.font='12px '+FN;g.textAlign='center';g.lineWidth=2;g.strokeStyle='#000';g.fillStyle='#ffd166';
+ if(X>8&&X<472&&Y>24&&Y<344){g.beginPath();g.moveTo(X,Y-2+bb);g.lineTo(X-7,Y-14+bb);g.lineTo(X+7,Y-14+bb);g.closePath();g.stroke();g.fill();g.strokeText(t.n,X,Y-20+bb);g.fillText(t.n,X,Y-20+bb)}
+ else{const a=Math.atan2(t.y-P.py,t.x-P.px),dx=Math.cos(a),dy=Math.sin(a),k=Math.min(205/(Math.abs(dx)||1e-9),150/(Math.abs(dy)||1e-9)),ex=240+dx*k,ey=176+dy*k;g.save();g.translate(ex,ey);g.rotate(a);g.beginPath();g.moveTo(10,0);g.lineTo(-6,-8);g.lineTo(-6,8);g.closePath();g.stroke();g.fill();g.restore();const lb=`${t.n} ${Math.round(Math.hypot(t.x-P.px,t.y-P.py))}歩`;g.strokeText(lb,ex-dx*45,ey-dy*24);g.fillText(lb,ex-dx*45,ey-dy*24)}g.textAlign='left'};
+wm=function(){const t=obj().t,x=80+t.x*2,y=16+t.y*2;g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();g.beginPath();g.arc(x,y,15,0,7);g.stroke();g.font='12px '+FN;g.fillStyle='#ffd166';g.fillText('目的地: '+t.n,86,348)};
+const _sdq=sdraw;
+sdraw=function(){_sdq();const q=obj(),t=q.t;
+ g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='14px '+FN;g.fillStyle='#9ef';
+ g.fillText(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})${q.s?' ― '+q.s.title:q.forge?' ― 勇者の剣をよみがえらせる':''}`,24,330)};
+ 
+/* ---------- 9) 国王・賢者・物知りな人の案内 ---------- */
+const _ryq=royal;
+royal=function(n){const q=obj();
+ if(q.s&&(n.w=='K'||n.w=='M')){const t=q.t,d=dir({x:P.px,y:P.py},t);
+  if(n.w=='K')return ui(`国王レグナス「${P.nm}よ、${q.s.k}<br>次は「${t.n}」。${d}の方角じゃ。」`,[['閉じる',tc]]);
+  return ui(`宮廷賢者ミルド「${q.s.m}」`,[['閉じる',tc]])}
+ return _ryq(n)};
+const _tnq=talkN;
+talkN=function(o){
+ if(o.h){const q=obj();
+  if(q.s||q.forge){const t=q.t,d=dir({x:TW.l.x,y:TW.l.y},t),w='物知りな'+SN[(o.q==null?TW.sd:o.q)%6];
+   const L=q.s?[`${t.n}は、ここから${d}の方角にあるそうだ。${q.s.rumor}`,`${q.s.rumor}${t.n}まで、ここから${d}へ行くといい。`]:[`勇者の剣は、四つの紋章を王城アテナイの国王に捧げるとよみがえるそうだ。ここから${t.n}は${d}の方角だよ。`];
+   return ui(`${w}「${L[R(L.length)]}」`,[['閉じる',tc]])}}
+ return _tnq(o)};
+ 
+/* ---------- 9.5) 登場の演出:人が歩いてくる / 敵が画面の外から歩いて登場 / 伝令の場面 ---------- */
+const AC=[];   /* 画面の上に重ねて動かす登場人物(いなくなったら消える) */
+const hxy=()=>{const m=TW.m,w=m[0].length,h=m.length,dg=!!TW.dg,
+  cx=(w<=VW&&!dg)?-(VW-w)/2:Math.max(0,Math.min(w-VW,TW.x-7)),cy=(h<=VH&&!dg)?-(VH-h)/2:Math.max(0,Math.min(h-VH,TW.y-5));
+ return[(TW.x-cx)*T,(TW.y-cy)*T]};                      /* 主人公が画面のどこにいるか */
+const mkA=o=>{const a=Object.assign({x:-40,y:200,f:3,mv:0,pal:null,mon:null,sz:56},o);AC.push(a);return a};
+const moveA=(a,tx,ty,spd,done)=>{a.mv=1;const go=()=>{if(!TW)return;const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
+  if(d<=spd){a.x=tx;a.y=ty;a.mv=0;tdraw();return done&&done()}
+  a.x+=dx/d*spd;a.y+=dy/d*spd;a.f=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);tdraw();requestAnimationFrame(go)};go()};
+const drawAC=()=>{if(!AC.length)return;g.save();
+ AC.forEach(a=>{const bob=a.mv?Math.abs(Math.sin(Date.now()/110))*5:Math.sin(Date.now()/320)*2;
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(a.x+16,a.y+29,a.mon?a.sz*.36:11,a.mon?6:4,0,0,7);g.fill();
+  if(a.mon){g.save();g.translate(a.x+16,a.y+4-bob);g.textAlign='center';g.font=a.sz+'px serif';g.fillStyle='#fff';
+   const sv={hp:BS.hp,e:BS.e,t:BS.t,fl:BS.fl};BS.hp=()=>a.mon.hp||1;BS.e=a.mon;BS.t=BS.t||0;BS.fl=0;   /* 戦闘用の絵の描画を、戦闘以外でも使えるようにする */
+   try{monDraw(a.mon,a.sz,0)}catch(err){g.fillText(a.mon.e||'👾',0,a.sz*.3)}finally{BS.hp=sv.hp;BS.e=sv.e;BS.t=sv.t;BS.fl=sv.fl}g.restore()}
+  else ch(a.x,a.y,a.f,a.mv?Date.now()/90:null,a.pal)});
+ g.restore()};
+const PAL={sol:{sk:'#f3cfa8',ha:'#3a2a1a',sh:'#8a96b4',pa:'#3a4a68',be:'#d8d8e8',hb:'#d8d8e8'},
+ gua:{sk:'#e8c39a',ha:'#1a1a22',sh:'#6a7088',pa:'#3a3f55',be:'#c0c4d8',hb:'#9aa0b8'},
+ nor:{sk:'#e8c39a',ha:'#c9a27a',sh:'#6a5a4a',pa:'#3a3a3a',be:'#8a8a9a',hb:'#c0c8d8'}};
+const faceHero=dx=>{TW.fx=dx;TW.fy=0};
+/* 敵が画面の外から歩いて(走って)きて、主人公の前で立ち止まる */
+const stageFoe=(e,w,done)=>{mode='td';HK.length=0;PD=null;MV=null;const[hx,hy]=hxy(),fr=hx<240,sz=w.k=='b'?78:58;
+ faceHero(fr?1:-1);
+ const a=w.hum?mkA({x:fr?520:-50,y:hy,f:fr?2:3,pal:PAL[w.hum]}):mkA({x:fr?540:-70,y:hy,mon:e,sz});
+ moveA(a,hx+(fr?1:-1)*T*(w.hum?1.3:1.7),hy,w.k=='b'?2.4:3.1,()=>{a.f=fr?2:3;done(a)})};
+/* 倒された敵が、画面の外へ走って逃げていく */
+const fleeScene=(L,ok)=>{const[e,w]=L;mode='td';const[hx,hy]=hxy(),fr=hx<240;
+ const a=mkA({x:hx+(fr?1:-1)*T*1.7,y:hy,mon:e,sz:w.k=='b'?78:58});
+ moveA(a,fr?580:-90,hy,5,()=>{AC.length=0;ok()})};
+/* 場面の台本:['in','人'](歩いて登場)['say','名前','セリフ']['out'](歩いて去る)。{to}は次の目的地、{dir}は方角 */
+const T3=t=>T2(t).replace(/\{to\}/g,()=>obj().t.n).replace(/\{dir\}/g,()=>dir({x:P.px,y:P.py},obj().t));
+const runScene=(steps,done)=>{let i=0,a=null,fromL=true;
+ const nx=()=>{if(i>=steps.length){AC.length=0;return done&&done()}
+  const s=steps[i++];
+  if(s[0]=='in'){mode='td';HK.length=0;PD=null;MV=null;const[hx,hy]=hxy();fromL=hx>200;faceHero(fromL?-1:1);
+   a=mkA({x:fromL?-40:520,y:hy,f:fromL?3:2,pal:PAL[s[1]]});
+   moveA(a,hx+(fromL?-1:1)*T*1.3,hy,3.4,()=>{a.f=fromL?3:2;nx()})}
+  else if(s[0]=='say'){tdraw();let used=0;ui((s[1]?`<b>${s[1]}</b><br>`:'')+T3(s[2]),[['次へ',()=>{if(used)return;used=1;nx()}]])}
+  else if(s[0]=='out'){const[hx,hy]=hxy();moveA(a,fromL?-60:540,hy,3.8,()=>{const k=AC.indexOf(a);if(k>=0)AC.splice(k,1);nx()})}
+  else nx()};
+ nx()};
+/* ダンジョンをクリアしたあとの「つなぎ」の場面(ボス部屋で起こる)。ボスが倒れた場面のあとに始まる */
+const INTER={
+ 0:[['in','sol'],['say','王国兵','「王子ーっ! はぁ、はぁ…やっと見つけました!」'],
+  ['say','王国兵','「宮廷賢者ミルド様より、急ぎの知らせです! 西の空に黒い嵐雲がわき、地理の塔が、嵐に包まれてしまいました!」'],
+  ['say','王国兵','「塔の守り神が、魔王の闇に狂わされたようです。ミルド様は『嵐を抜ける方法は、古都ローマの元老院議員が知っておろう』と…!」'],
+  ['say','','(次の目的地は「{to}」。ここから{dir}の方角だ。)'],
+  ['say','王国兵','「私は王城へ戻り、陛下にご報告します。王子、ご武運を!」'],['out']],
+ 1:[['in','sol'],['say','王国兵','「王子ーっ! 大変です! 王城が、魔将ヴェルザの軍に襲われました!」'],
+  ['say','王国兵','「陛下はご無事です。ですが…セレナ王女が、連れ去られてしまいました…!」'],
+  ['say','王国兵','「ミルド様が仰るには、『王女の行方は、遺跡の碑文が示すやもしれぬ。まずは砂塵の町カイロの学者を訪ねよ』と!」'],
+  ['say','','(セレナ…! 必ず助け出す。次の目的地は「{to}」、ここから{dir}の方角だ。)'],
+  ['say','王国兵','「私は王城に戻って、守りを固めます! 王子、どうかご無事で!」'],['out']],
+ 2:[['in','nor'],['say','北の使者','「…見つけたぞ。紋章の輝きを持つ者よ。」'],
+  ['say','北の使者','「遺跡から立ちのぼった光が、北の空にまで届いた。北の古城ヴァルハラのハーラル王が、そなたに会いたがっておられる。」'],
+  ['say','北の使者','「王は仰った。『理の神殿の扉を開く鍵の片割れを持つ者として、紋章を携えた者を待っていた』と。」'],
+  ['say','','(次の目的地は「{to}」。ここから{dir}の方角だ。)'],
+  ['say','北の使者','「城で待っている。急げ、旅の者!」'],['out']],
+ 3:[['in','sol'],['say','王国兵','「王子ーっ! 探しましたぞ! 国王陛下がお呼びです!」'],
+  ['say','王国兵','「四つの紋章が揃ったのなら、すぐに王城へ! 初代王の剣を甦らせるときが来たと、陛下が!」'],
+  ['say','','(次の目的地は「{to}」。ここから{dir}の方角だ。)'],
+  ['say','王国兵','「私は先に戻って、準備を整えておきます!」'],['out']],
+ f:[['in','sol'],['say','王国兵','「陛下! 王子! 大変です! 北の空に、黒い結界が広がっております!」'],
+  ['say','王国兵','「魔王城が、闇の結界におおわれました! 結界を破るには、東西の祈りの灯火が必要だと、ミルド様が!」'],
+  ['say','王国兵','「サバンナの村マサイの予言者オルレイ殿が、その方法をご存じだそうです!」'],
+  ['say','','(次の目的地は「{to}」。ここから{dir}の方角だ。)'],['out']]};
+const _bw=bossWin;
+bossWin=function(id){
+ if(id>=0&&id<=3&&INTER[id]&&!(P.il||[]).includes(id)){(P.il=P.il||[]).push(id);
+  const _cs=cs;cs=function(pg,done){cs=_cs;return _cs(pg,()=>runScene(INTER[id],done))}}
+ return _bw(id)};
+const _fgq=forge;
+forge=function(){
+ if(!(P.il||[]).includes('f')){(P.il=P.il||[]).push('f');
+  const _cs=cs;cs=function(pg,done){cs=_cs;return _cs(pg,()=>{done();setTimeout(()=>runScene(INTER.f,()=>tc()),200)})}}
+ return _fgq()};
+/* 町や城に入ると、イベントの人が歩いて近づいてきて、話しかけてくる(その町ではじめてのときだけ) */
+const walkTo=(o,tx,ty,done)=>{const m=TW.m,w=m[0].length,h=m.length,K=(x,y)=>y*w+x,
+  occ=(x,y)=>TW.n.some(q=>q!==o&&q.x==x&&q.y==y)||(x==TW.x&&y==TW.y),prev=new Map([[K(o.x,o.y),null]]),q=[[o.x,o.y]];let ok=0;
+ while(q.length){const[x,y]=q.shift();if(x==tx&&y==ty){ok=1;break}
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h||prev.has(K(nx,ny)))continue;if(m[ny][nx]>1||occ(nx,ny))continue;prev.set(K(nx,ny),[x,y]);q.push([nx,ny])}}
+ if(!ok)return done();
+ const path=[];let c=[tx,ty];while(c){path.unshift(c);c=prev.get(K(c[0],c[1]))}path.shift();
+ if(o.rx==null){o.rx=o.x;o.ry=o.y}
+ let last=0,i=0;const go=()=>{const now=Date.now();
+  if(i<path.length&&(now-last>190)){o.x=path[i][0];o.y=path[i][1];i++;last=now}
+  o.rx+=(o.x-o.rx)*.28;o.ry+=(o.y-o.ry)*.28;tdraw();
+  if(i>=path.length&&Math.abs(o.x-o.rx)<.05&&Math.abs(o.y-o.ry)<.05){o.rx=o.x;o.ry=o.y;return done()}
+  requestAnimationFrame(go)};go()};
+const greet=()=>{const cur=(obj().s||{}).id;if(!cur||qdone(cur))return;P.qg=P.qg||[];if(P.qg.includes(cur))return;
+ const o=TW.n.find(o=>o.t=='qn'&&o.qn==cur);if(!o)return;
+ const free=(x,y)=>TW.m[y]&&TW.m[y][x]<=1&&!TW.n.some(q=>q.x==x&&q.y==y),
+  cand=[[TW.x,TW.y+1],[TW.x-1,TW.y],[TW.x+1,TW.y],[TW.x,TW.y-1]].filter(p=>free(p[0],p[1]));if(!cand.length)return;
+ cand.sort((a,b)=>Math.abs(a[0]-o.x)+Math.abs(a[1]-o.y)-Math.abs(b[0]-o.x)-Math.abs(b[1]-o.y));
+ P.qg.push(cur);save();mode='td';HK.length=0;PD=null;MV=null;
+ walkTo(o,cand[0][0],cand[0][1],()=>qtalk(o))};
+const greetSoon=()=>{if(!TW||TW.dg||!P)return;const T0=TW;setTimeout(()=>{if(TW!==T0||mode!='t'||AC.length)return;try{greet()}catch(e){mode='t'}},900)};
+const _enq=enter;
+enter=function(l){const r=_enq.apply(this,arguments);try{greetSoon()}catch(e){}return r};
+ 
+/* ---------- 10) 紋章ダンジョンのボスとザコ敵を強くする ---------- */
+const BOSSN=['ゴブリン王','嵐の巨人ストーム','古代ゴーレム','偽りの賢者','魔王ガルバドス'],BREF4=[4,9,14,19,28],RLM=[1,5,10,16,24];
+const capAtk=(e,fr)=>{let v=e.atk;Object.defineProperty(e,'atk',{get(){return Math.min(v,Math.round(def()/2+mhp()*fr))},set(x){v=x},configurable:true,enumerable:true})};
+const cl=(a,b,x)=>Math.max(a,Math.min(b,x));
+const _f44=fight;
+fight=function(e,cb,cat){
+ if(e&&!e.d44&&!e.metal&&P){e.d44=1;const bi=BOSSN.indexOf(e.n),sec=TW&&TW.dg&&TW.dg.id>=5,L=P.lv;
+  if(bi>=0){ /* ストーリーのボス:目安レベルとの差に合わせて、攻撃力を決め直す */
+   const adj=adjL(L-RECLV[bi]),scA=cl(.85,1.6,1+(L-BREF4[bi])*.02);   /* scA:あとでレベル補正(v33)がかかる分 */
+   e.ak=1;e.hp=Math.round(e.hp*DF.bossHp);e.exp=Math.round(e.exp*DF.expMul);
+   e.atk=Math.max(5,Math.round((DF.bossF[bi]*adj*mhp()+def()/2)/1.25/scA));capAtk(e,DF.bossCap)}
+  else if(e.n=='魔将ヴェルザ'){e.hp=Math.round(e.hp*1.2);e.atk=Math.round(e.atk*1.2);capAtk(e,DF.bossCap)}
+  else if(!e.boss&&e.tier>=1&&!sec&&!e.ton&&!e.bomb&&e.b!='ひとくいばこ'){ /* ザコ敵 */
+   const tr=Math.min(4,e.tier),rl=RLM[tr],adj=adjL(L-rl),scA=cl(.85,2,1+(L-rl)*.03);
+   const now=e.atk*.7;     /* いままでの強さ(通常の敵は攻撃力×0.7) */
+   e.ak=1;e.hp=Math.round(e.hp*DF.mobHp);e.exp=Math.round(e.exp*DF.expMul);
+   e.atk=Math.max(1,Math.round(Math.max(now,(DF.mobF[tr]*adj*mhp()+def()/2)/1.1/scA)));capAtk(e,DF.mobCap)}}
+ return _f44(e,cb,cat)};
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
