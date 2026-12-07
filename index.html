@@ -6313,7 +6313,7 @@ const GATE={
 /* ===== v51 patch: 社会科の知識を使う新要素 ===== 
    ① 封印の謎かけ:紋章ダンジョンの封印(嵐の結界・砂の扉・王家の扉)を解くとき、謎(年表・組み合わせ・資料読み取り)に答える
    ② 知恵の石板:新ダンジョンの宝箱の一部に石板がはまっていて、謎を解くと開き、ごほうびが増える
-   ③ ボスの試問:新ダンジョンのボスは戦いの前に3問出題。正解するほどボスが弱くなる
+   ③ ボスの試問:新ダンジョンのボスは、戦闘中に3ターンごとに問題を出す。不正解だとプレイヤーにデバフ(攻撃力ダウンか知識封じ)
    貼る場所:最後の「requestAnimationFrame(tick);」の直前(v50パッチより後ろ) */
 {
 const sh=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=R(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
@@ -6357,12 +6357,6 @@ const readPz=(p,done,quit)=>{const os=sh(p.o.map((t,i)=>[t,i==0]));
 const runPz=(cat,done,quit)=>{const L=PZB.filter(p=>p.c==cat);P.pzs=P.pzs||[];
  let un=L.filter(p=>!P.pzs.includes(p.id));if(!un.length){P.pzs=P.pzs.filter(id=>!L.some(p=>p.id==id));un=L}
  const p=un[R(un.length)];P.pzs.push(p.id);(p.t=='ord'?ordPz:p.t=='mat'?matPz:readPz)(p,done,quit)};
-/* ボスの試問(ふつうの知識魔法と同じ問題集から3問) */
-const trial=(cat,done)=>{let n=0,ok=0;
- const ask=()=>{if(n>=3)return done(ok);n++;const z=qz(cat);
-  ui(`【試問 ${n}/3】${z[1]}`,z.o.map(o=>[o,()=>{const g=o==z[2];if(g)ok++;ui(g?'⭕ 正解!':`❌ 不正解… 正解は「${z[2]}」<br>${z[4]||''}`,[['次へ',ask]])}]))};
- ask()};
- 
 /* ---- ② 知恵の石板つきの宝箱(新ダンジョン) ---- */
 const CATS=['地理','歴史','公民'];
 {const _dc=dchest;dchest=function(n){const D=TW&&TW.dg;if(!D||D.id<7||D.id>10)return _dc(n);
@@ -6372,14 +6366,23 @@ const CATS=['地理','歴史','公民'];
   ui('🔒 宝箱のふたに、石板がはめ込まれている。<br>石板の謎を解けば、開きそうだ…',[['謎に挑む',()=>runPz(c,()=>{const b=60*(D.id-5)+R(60),xp=Math.round(need()*.08),t=gx(xp);P.g+=b;
     ui(`🗝️ 石板が砕け、ふたが開いた!<br>【知恵のごほうび】${b}G と 経験値${xp}${t}`,[['宝箱を開ける',()=>_dc(n)]])},tc)],['あとにする',tc]])}}
  
-/* ---- ③ ボスの試問 ---- */
+/* ---- ③ ボスの試問(戦闘中):3ターンごとにボスが問題を出す。不正解だとデバフ ---- */
 const BT={'大海蛇レヴィアタン':'地理','星読みの魔導士ミザール':'地理','王墓の番人アヌビス':'歴史'};
-{const _f=fight;fight=function(e,cb,cat){
-  if(e&&BT[e.n]&&!e.trd){e.trd=1;mode='t';if(TW)tdraw();
-   return ui(`${e.n}「戦う前に、そなたの知識を試させてもらおう。正しく答えるほど、私の力は弱まるぞ!」`,[['受けて立つ',()=>trial(BT[e.n],ok=>{
-     e.hp=Math.round(e.hp*(1-.12*ok));e.atk=Math.max(5,Math.round(e.atk*(1-.05*ok)));
-     ui(ok==3?'全問正解! ボスの力が大きく弱まった!':ok?`${ok}問正解! ボスの力が少し弱まった。`:'全問不正解…。ボスは余裕の笑みを浮かべている!',[['戦う',()=>{mode='b';_f(e,cb,cat)}]])})]])}
-  return _f.apply(this,arguments)}}
+{const u=$('ui');let skip=0,last=null,mc=0;
+ new MutationObserver(()=>{
+  if(skip||mode!='b'||typeof BS=='undefined'||!BS||!BS.e||!BT[BS.e.n]||BS.hp()<=0)return;
+  const L=UI.b.map(b=>b.textContent);if(!(L.includes('たたかう')&&L.includes('知識魔法')))return;
+  if(last!==BS.e){last=BS.e;mc=0}
+  if(++mc%3!=2)return;                       /* 2回目・5回目・8回目…の行動のまえに出題 */
+  const q=u.querySelector('p'),txt=q?q.innerHTML:'',bs=UI.b.map(b=>[b.textContent,b.onclick]),cat=BT[BS.e.n],nm=BS.e.n,z=qz(cat);
+  skip=1;
+  const back=()=>{skip=1;ui(txt,bs);setTimeout(()=>{skip=0},0)};
+  ui(`${nm}「ここで問おう! 答えをまちがえれば、そなたの力を乱してやる!」<br>【${cat}】${z[1]}`,z.o.map(o=>[o,()=>{
+   if(o==z[2]){ui(`⭕ 正解! ${nm}の術をはねのけた!`,[['つづける',back]])}
+   else{const w=R(2)==0;if(w)P.deb=3;else P.sil=3;
+    ui(`❌ 不正解… 正解は「${z[2]}」<br>${z[4]||''}<br>${w?'力が抜けていく…攻撃力が下がった!':'知識を封じられた! 数ターン知識魔法が使えない!'}`,[['つづける',back]])}
+  }]));
+  setTimeout(()=>{skip=0},0)}).observe(u,{childList:true})}
  
 /* ---- ① 封印の謎かけ(紋章ダンジョンの封印を解く最後の関門) ---- */
 const GP={
