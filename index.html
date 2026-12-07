@@ -3998,7 +3998,7 @@ monDraw = function (e, sz, off) {
   const rise = (1 - Math.min(cur, 1)) * sz * 0.16;          // 遠いほど地面の奥(上)に見える
   const fy = sz / 2;                                         // 足元を基準に拡大縮小
   g.save();
-  g.globalAlpha = 0.5 + 0.5 * near;                          // 遠いほど少し暗がりに
+  g.globalAlpha *= 0.5 + 0.5 * near;                         // 遠いほど少し暗がりに
   g.translate(0, fy - rise - hop);
   g.scale(cur, cur);
   g.translate(0, -fy);
@@ -6042,6 +6042,7 @@ const standPos=()=>{const m=TW.m,[cx,cy]=camXY();   /* 道すじが見つから�
 const chain=(a,pts,spd,done)=>{let i=0;const nx=()=>{if(i>=pts.length)return done&&done();const[x,y]=pts[i++];moveA(a,x,y,spd,nx)};nx()};
 /* 敵が、道すじをたどって歩いて(走って)きて、主人公のとなりで立ち止まる(道すじがないときは、壁をぬけずに光って現れる) */
 const stageFoe=(e,w,done)=>{mode='td';HK.length=0;PD=null;MV=null;ui('');   /* 会話ウィンドウを消して、敵がよく見えるようにする */
+  const npc=TW.n.find(o=>o.t=='qn'&&o.who&&o.who==w.n);if(npc){faceTo(Math.sign(npc.x-TW.x),Math.sign(npc.y-TW.y));return setTimeout(()=>done(null),500)}                            
  const rt=tilePath(),sz=w.k=='b'?78:58,spd=w.k=='b'?2.4:3.1;
  if(rt){const p0=rt.pts[0],a=w.hum?mkA({x:p0[0],y:p0[1],f:0,pal:PAL[w.hum]}):mkA({x:p0[0],y:p0[1],mon:e,sz});
   const sx=rt.stand[0]-TW.x,sy=rt.stand[1]-TW.y;faceTo(sx,sy);
@@ -6307,6 +6308,88 @@ const GATE={
     if(!seen){P.ngs.push(l.d);return cs(G.first(dr,t.n),()=>goMap())}
     return ui(G.again(dr,t.n),[['引き返す',()=>goMap()]])}
    if(has&&!(P.ngu=P.ngu||[]).includes(l.d)){P.ngu.push(l.d);return cs(G.open,()=>_en(l))}}
+  return _en.apply(this,arguments)}}
+}
+/* ===== v51 patch: 社会科の知識を使う新要素 ===== 
+   ① 封印の謎かけ:紋章ダンジョンの封印(嵐の結界・砂の扉・王家の扉)を解くとき、謎(年表・組み合わせ・資料読み取り)に答える
+   ② 知恵の石板:新ダンジョンの宝箱の一部に石板がはまっていて、謎を解くと開き、ごほうびが増える
+   ③ ボスの試問:新ダンジョンのボスは戦いの前に3問出題。正解するほどボスが弱くなる
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(v50パッチより後ろ) */
+{
+const sh=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=R(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
+const gx=n=>{P.exp+=n;let t='';while(P.exp>=need()){P.exp-=need();P.lv++;P.hp=Math.min(mhp(),P.hp+25);t+=`<br>🎉 Lv${P.lv}に上がった! HP${mhp()} 攻${atk()} 守${def()}`}return t};
+ 
+/* ---- 謎の問題集(t: ord=年表・順番ならべ / mat=組み合わせ / read=資料読み取り) ---- */
+const PZB=[
+ {id:1,c:'歴史',t:'ord',q:'時代の古い順に選ぼう。',it:['縄文時代','弥生時代','古墳時代','飛鳥時代'],x:'狩りと採集の縄文、稲作が広まった弥生、大きな古墳をつくった古墳時代、そして国づくりが進む飛鳥時代の順だ。'},
+ {id:2,c:'歴史',t:'ord',q:'幕府が開かれた順に選ぼう。',it:['鎌倉幕府','室町幕府','江戸幕府'],x:'源頼朝、足利尊氏、徳川家康の順に幕府を開いた。'},
+ {id:3,c:'歴史',t:'ord',q:'できごとの古い順に選ぼう。',it:['ペリー来航','大政奉還','廃藩置県','大日本帝国憲法の発布'],x:'1853年、1867年、1871年、1889年の順だ。'},
+ {id:4,c:'歴史',t:'ord',q:'できごとの古い順に選ぼう。',it:['第一次世界大戦','世界恐慌','第二次世界大戦','日本国憲法の公布'],x:'1914年、1929年、1939年、1946年の順だ。'},
+ {id:5,c:'歴史',t:'mat',q:'人物と、その人物に関係の深いことがらを結びつけよう。',pr:[['聖徳太子','十七条の憲法'],['源頼朝','鎌倉幕府'],['徳川家康','江戸幕府'],['織田信長','楽市・楽座']],x:'人物とできごとをセットで覚えると、年表がつながる。'},
+ {id:6,c:'歴史',t:'read',q:'この資料から読み取れることは?',d:'【資料】日本の人口(推計)<br>1600年ごろ … 約1200万人<br>1720年ごろ … 約3100万人',o:['約120年で、人口がおよそ2.5倍に増えた','人口は、ほとんど変わらなかった','人口は、半分に減った'],x:'江戸時代は新田開発や農業技術の進歩で人口が増えた。'},
+ {id:7,c:'地理',t:'ord',q:'赤道に近い(緯度が低い)順に選ぼう。',it:['シンガポール','カイロ','東京','ロンドン'],x:'緯度は、およそ1度・30度・36度・51度だ。'},
+ {id:8,c:'地理',t:'ord',q:'人口(2020年)が多い都道府県の順に選ぼう。',it:['東京都','神奈川県','大阪府','愛知県'],x:'東京、神奈川、大阪、愛知の順に人口が多い。'},
+ {id:9,c:'地理',t:'ord',q:'日本の地方を北から順に選ぼう。',it:['北海道','東北','関東','近畿','九州'],x:'北から南へ、北海道・東北・関東・近畿・九州の順だ。'},
+ {id:10,c:'地理',t:'mat',q:'国と首都を結びつけよう。',pr:[['フランス','パリ'],['エジプト','カイロ'],['ブラジル','ブラジリア'],['オーストラリア','キャンベラ']],x:'ブラジリアやキャンベラは、計画してつくられた首都だ。'},
+ {id:11,c:'地理',t:'mat',q:'山脈・河川と、それがある州を結びつけよう。',pr:[['アルプス山脈','ヨーロッパ'],['ナイル川','アフリカ'],['アマゾン川','南アメリカ'],['ヒマラヤ山脈','アジア']],x:'世界の大地形は、州ごとに整理しておくと覚えやすい。'},
+ {id:12,c:'地理',t:'read',q:'この資料から読み取れることは?',d:'【資料】A国の輸出額の内訳<br>原油 72% / 天然ガス 14% / 機械類 3% / その他 11%',o:['特定の資源の輸出に大きく頼っている','工業製品の輸出が中心である','農産物の輸出が中心である'],x:'少数の産物にたよる経済は、価格の変動の影響を受けやすい。'},
+ {id:13,c:'地理',t:'read',q:'この資料から読み取れることは?',d:'【資料】ある都市の月別降水量<br>1月 18mm / 4月 60mm / 7月 310mm / 10月 90mm',o:['夏に雨が多く、冬は少ない','一年中、ほとんど雨が降らない','冬に雨が多く、夏は少ない'],x:'季節風(モンスーン)の影響を受ける地域で見られる雨の降り方だ。'},
+ {id:14,c:'公民',t:'ord',q:'国会で法律ができるまでの、大まかな流れの順に選ぼう。',it:['法律案が提出される','委員会で審議する','本会議で議決する','天皇が公布する'],x:'国会で成立した法律は、天皇が国民のために公布する。'},
+ {id:15,c:'公民',t:'ord',q:'選挙の流れの順に選ぼう。',it:['公示・立候補の受け付け','選挙運動','投票','開票'],x:'選挙は、投票から開票まで公正に行われる。'},
+ {id:16,c:'公民',t:'ord',q:'裁判の三審制で、審理が進む順に選ぼう。',it:['地方裁判所(第一審)','高等裁判所(控訴)','最高裁判所(上告)'],x:'慎重に裁判を行うため、三回まで審理を受けられる。'},
+ {id:17,c:'公民',t:'mat',q:'三つの権力と、それを担当する機関を結びつけよう。',pr:[['立法権','国会'],['行政権','内閣'],['司法権','裁判所']],x:'権力を分けて互いに抑え合うのが、三権分立だ。'},
+ {id:18,c:'公民',t:'mat',q:'基本的人権と、その具体例を結びつけよう。',pr:[['平等権','法の下の平等'],['自由権','表現の自由'],['社会権','生存権'],['参政権','選挙権']],x:'日本国憲法は、さまざまな基本的人権を保障している。'},
+ {id:19,c:'公民',t:'read',q:'この資料から読み取れることは?',d:'【資料】ある選挙の年代別投票率<br>20代 36% / 40代 56% / 60代 72%',o:['年代が上がるほど、投票率が高い傾向にある','若い世代ほど、投票率が高い','どの年代も、投票率は同じ'],x:'若い世代の政治参加が、課題になっている。'},
+ {id:20,c:'公民',t:'read',q:'この資料から読み取れることは?',d:'【資料】日本の65歳以上人口の割合<br>1980年 9% / 2000年 17% / 2020年 29%',o:['高齢化が進んでいる','少子化が止まった','若者の割合が増え続けている'],x:'高齢化が進むと、社会保障にかかる費用が増える。'}];
+ 
+/* ---- 謎を解く仕組み ---- */
+const ordPz=(p,done,quit)=>{const pool=sh(p.it);let seq=[];
+ const draw=m=>ui(`【${p.c}】${p.q}<br>${seq.length?'選んだ順: '+seq.join(' → '):'(いちばん最初のものから選ぼう)'}${m?'<br>'+m:''}`,[...pool.filter(x=>!seq.includes(x)).map(it=>[it,()=>pick(it)]),['やめる',quit]]);
+ const pick=it=>{if(it==p.it[seq.length]){seq.push(it);if(seq.length==p.it.length)return ui(`✨ 正解!<br>${seq.join(' → ')}<br>${p.x}`,[['次へ',done]]);draw()}else{seq=[];draw('❌ ちがう…! もう一度、最初から考えよう。')}};
+ draw()};
+const matPz=(p,done,quit)=>{const rs=sh(p.pr.map(x=>x[1])),ok=[];let i=0;
+ const ask=m=>ui(`【${p.c}】${p.q}<br>${ok.map(s=>'✔ '+s).join('<br>')}${ok.length?'<br>':''}「${p.pr[i][0]}」に合うのは?${m?'<br>'+m:''}`,[...rs.filter(r=>!ok.some(s=>s.endsWith(' ー '+r))).map(r=>[r,()=>pick(r)]),['やめる',quit]]);
+ const pick=r=>{if(r==p.pr[i][1]){ok.push(p.pr[i][0]+' ー '+r);i++;if(i>=p.pr.length)return ui(`✨ 全部正解!<br>${ok.join('<br>')}<br>${p.x}`,[['次へ',done]]);ask()}else ask('❌ ちがうようだ。もう一度!')};
+ ask()};
+const readPz=(p,done,quit)=>{const os=sh(p.o.map((t,i)=>[t,i==0]));
+ const ask=m=>ui(`【${p.c}】<span style="display:block;margin:4px 0;padding:6px;border:1px solid #888;text-align:left">${p.d}</span>${p.q}${m?'<br>'+m:''}`,[...os.map(([t,ok])=>[t,()=>ok?ui(`✨ 正解!<br>${p.x}`,[['次へ',done]]):ask('❌ ちがう…。資料をもう一度よく見よう。')]),['やめる',quit]]);
+ ask()};
+const runPz=(cat,done,quit)=>{const L=PZB.filter(p=>p.c==cat);P.pzs=P.pzs||[];
+ let un=L.filter(p=>!P.pzs.includes(p.id));if(!un.length){P.pzs=P.pzs.filter(id=>!L.some(p=>p.id==id));un=L}
+ const p=un[R(un.length)];P.pzs.push(p.id);(p.t=='ord'?ordPz:p.t=='mat'?matPz:readPz)(p,done,quit)};
+/* ボスの試問(ふつうの知識魔法と同じ問題集から3問) */
+const trial=(cat,done)=>{let n=0,ok=0;
+ const ask=()=>{if(n>=3)return done(ok);n++;const z=qz(cat);
+  ui(`【試問 ${n}/3】${z[1]}`,z.o.map(o=>[o,()=>{const g=o==z[2];if(g)ok++;ui(g?'⭕ 正解!':`❌ 不正解… 正解は「${z[2]}」<br>${z[4]||''}`,[['次へ',ask]])}]))};
+ ask()};
+ 
+/* ---- ② 知恵の石板つきの宝箱(新ダンジョン) ---- */
+const CATS=['地理','歴史','公民'];
+{const _dc=dchest;dchest=function(n){const D=TW&&TW.dg;if(!D||D.id<7||D.id>10)return _dc(n);
+  const k=`dg${D.id}-${D.fl}-${n.x}-${n.y}`;
+  if((P.ch||[]).includes(k)||hs(n.x*3+D.id,n.y*5+D.fl)>=.5)return _dc(n);
+  const c=CATS[(n.x+n.y+D.id)%3];
+  ui('🔒 宝箱のふたに、石板がはめ込まれている。<br>石板の謎を解けば、開きそうだ…',[['謎に挑む',()=>runPz(c,()=>{const b=60*(D.id-5)+R(60),xp=Math.round(need()*.08),t=gx(xp);P.g+=b;
+    ui(`🗝️ 石板が砕け、ふたが開いた!<br>【知恵のごほうび】${b}G と 経験値${xp}${t}`,[['宝箱を開ける',()=>_dc(n)]])},tc)],['あとにする',tc]])}}
+ 
+/* ---- ③ ボスの試問 ---- */
+const BT={'大海蛇レヴィアタン':'地理','星読みの魔導士ミザール':'地理','王墓の番人アヌビス':'歴史'};
+{const _f=fight;fight=function(e,cb,cat){
+  if(e&&BT[e.n]&&!e.trd){e.trd=1;mode='t';if(TW)tdraw();
+   return ui(`${e.n}「戦う前に、そなたの知識を試させてもらおう。正しく答えるほど、私の力は弱まるぞ!」`,[['受けて立つ',()=>trial(BT[e.n],ok=>{
+     e.hp=Math.round(e.hp*(1-.12*ok));e.atk=Math.max(5,Math.round(e.atk*(1-.05*ok)));
+     ui(ok==3?'全問正解! ボスの力が大きく弱まった!':ok?`${ok}問正解! ボスの力が少し弱まった。`:'全問不正解…。ボスは余裕の笑みを浮かべている!',[['戦う',()=>{mode='b';_f(e,cb,cat)}]])})]])}
+  return _f.apply(this,arguments)}}
+ 
+/* ---- ① 封印の謎かけ(紋章ダンジョンの封印を解く最後の関門) ---- */
+const GP={
+ 1:{need:7,c:'地理',t:'凪の宝珠をかざすと、結界の中心に光の文字が浮かび上がった。<br>「風と大地を知る者よ、問いに答えよ。」'},
+ 2:{need:8,c:'歴史',t:'羅針盤の針が震え、砂の下の石扉に文字が浮かび上がった。<br>「時の流れを知る者よ、問いに答えよ。」'},
+ 3:{need:9,c:'公民',t:'王家の鍵をかざすと、扉の紋様が問いかけてきた。<br>「民のいとなみを知る者よ、問いに答えよ。」'}};
+{const _en=enter;enter=function(l){
+  if(P&&l&&l.k=='D'&&GP[l.d]&&!(P.cl||[]).includes(l.d)){const G=GP[l.d];
+   if((P.cl||[]).includes(G.need)&&!(P.ngu||[]).includes(l.d)&&!(P.ngp||[]).includes(l.d)){mode='p';
+    return ui(G.t,[['問いに挑む',()=>runPz(G.c,()=>{(P.ngp=P.ngp||[]).push(l.d);_en(l)},()=>goMap())],['引き返す',()=>goMap()]])}}
   return _en.apply(this,arguments)}}
 }
 requestAnimationFrame(tick);
