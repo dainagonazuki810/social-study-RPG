@@ -6466,6 +6466,132 @@ const p2intro=()=>{try{BGO=0}catch(e){}
  const _sd=sdraw;sdraw=function(){_sd();if(P&&P.p2){const o=P.orb||[];g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='14px '+FN;g.fillStyle='#d8b0ff';
   g.fillText(`第二部の目的: 四つのオーブを集める(${ORB.map(x=>(o.includes(x)?'●':'○')+x).join(' ')})`,24,330)}}}
 }
+/* ===== v53 patch: 第二部 四つのオーブ(炎・氷・雷・大地)の入手先と入手場面 =====
+   ・新ダンジョン4つ(灼熱の火口洞窟/氷結の宮殿/雷鳴の塔/大地の大空洞)。広げたマップの東・南の大地に置かれる
+   ・各ダンジョンの最深部に「守り手」がいて、戦闘中にときどき問題を出す(不正解でデバフ)。倒すとオーブを入手
+   ・守り手が、初代王やレーテの過去を少しずつ語る。オーブを手に入れるたび、ミルドが次のオーブの場所を伝心の水晶で教える
+   ・目的地の矢印が、次のオーブのダンジョンを指す
+   貼る場所:最後の「requestAnimationFrame(tick);」の直前(v52パッチより後ろ) */
+{
+const BIG=W>=240;
+const ORB=['炎','氷','雷','大地'];
+const sk=(a)=>a;
+const OD={
+ 11:{orb:'炎',n:'灼熱の火口洞窟',cfg:{k:'cave',f:4,w:46,h:36,r:0},th:{f:'#b0603c',w:'#3a1008',w2:'#8a3a1a',dk:.75},tier:3,c:'歴史',cap:6,gold:2400,bg:0,
+  at:BIG?[220,190]:[30,40],
+  boss:{n:'炎帝イグニス',b:'サラマンダー',e:'🔥',bl:32,F:.15,K:20,
+   sk:[{n:'業火の渦',t:'fire',m:1.6},{n:'灼熱の拳',t:'hit',m:1.8},{n:'炎の連撃',t:'dbl',m:.9},{n:'炎をまとっている',t:'chg'}]},
+  intro:[[4,'','火口の最深部。溶岩の海の中央に、炎をまとった巨人が立っていた。'],[4,'炎帝イグニス','「…来たか。初代王の血を引く者よ。炎のオーブが欲しいのだな。」'],[4,'炎帝イグニス','「我は、初代王とともに戦った炎の戦士の魂。オーブを託す相手が、知識を正しく使えるか、見極めさせてもらう!」']],
+  win:[[4,'炎帝イグニス','「…見事だ。知識とは炎のようなもの。分かち合えば世界を照らし、使い誤れば、すべてを焼き尽くす。」'],[4,'炎帝イグニス','「初代王は言っていた。“忘却の王”は、かつて一度この世界に現れたのだと。王は彼を退け、その力を四つのオーブに封じたのだ。」'],[4,'','炎帝は微笑み、赤く輝く宝玉を差し出した。']]},
+ 12:{orb:'氷',n:'氷結の宮殿',cfg:{k:'room',f:4,w:40,h:30,r:8},th:{f:'#a8d0e8',w:'#1a3a5a',w2:'#4a7a9a',dk:.45},tier:4,c:'地理',cap:6,gold:2800,bg:1,
+  at:BIG?[196,18]:[140,130],
+  boss:{n:'氷結の女王フリージア',b:'氷の精霊',e:'❄️',bl:36,F:.155,K:21,
+   sk:[{n:'吹雪の舞',t:'dbl',m:.95},{n:'氷の棘',t:'hit',m:1.8},{n:'凍てつく息',t:'stn'},{n:'冷気を集めている',t:'chg'}]},
+  intro:[[4,'','氷の宮殿の奥。凍りついた玉座に、氷の衣をまとった女性が座っていた。'],[4,'氷結の女王フリージア','「…ようこそ、王子。氷のオーブは、冷たい知識の番人である私が預かっています。」'],[4,'氷結の女王フリージア','「あなたの知識が、凍てついた心を溶かせるか…試させてもらいます!」']],
+  win:[[4,'氷結の女王フリージア','「…負けましたわ。あなたの知識は、あたたかい。」'],[4,'氷結の女王フリージア','「教えましょう。レーテはかつて、知識にあふれた世界の王でした。その世界は、ある日すべてを“忘れて”滅んだのです。」'],[4,'氷結の女王フリージア','「彼はそれを、知識のせいだと信じてしまった。…だから、すべての世界から知識を消そうとしているのです。」'],[4,'','女王は、青く澄んだ宝玉をそっと手渡した。']]},
+ 13:{orb:'雷',n:'雷鳴の塔',cfg:{k:'maze',f:4,w:41,h:31,r:0},th:{f:'#b8b8d8',w:'#1e1e40',w2:'#4a4a80',dk:.6},tier:4,c:'公民',cap:6,gold:3200,bg:2,
+  at:BIG?[58,222]:[30,130],
+  boss:{n:'雷帝ライガ',b:'サンダーバード',e:'⚡',bl:40,F:.16,K:22,
+   sk:[{n:'落雷',t:'fire',m:1.7},{n:'雷光の連撃',t:'dbl',m:.95},{n:'しびれる雷撃',t:'stn'},{n:'雷雲を呼んでいる',t:'chg'}]},
+  intro:[[4,'','雷鳴の塔の頂上。稲光のなか、雷をまとった鳥人が翼を広げた。'],[4,'雷帝ライガ','「ほう、ここまで来たか! 雷のオーブは、そう簡単には渡さんぞ!」'],[4,'雷帝ライガ','「ルールを守り、仲間と力を合わせる者だけが、雷を扱える。…その知識、見せてみろ!」']],
+  win:[[4,'雷帝ライガ','「ハハハ! 気に入った! 雷は、ひとりでは落とせん。分かち合う者のもとにだけ落ちるのだ。」'],[4,'雷帝ライガ','「ひとつ教えてやろう。魔王ガルバドスもまた、レーテに故郷を滅ぼされた男だ。…命令に逆らえず、この世界を支配しに来たのだ。」'],[4,'','王子は、魔王の最期の言葉を思い出した。「申し訳ございません、我が主よ」——。'],[4,'','雷帝は、金色にまたたく宝玉を投げてよこした。']]},
+ 14:{orb:'大地',n:'大地の大空洞',cfg:{k:'sym',f:5,w:44,h:32,r:6},th:{f:'#8a7a50',w:'#2e2410',w2:'#5a4a28',dk:.7},tier:4,c:'地理',cap:6,gold:3800,bg:3,
+  at:BIG?[230,75]:[120,20],
+  boss:{n:'地母の巨神ガイアス',b:'タイタンビースト',e:'⛰️',bl:44,F:.165,K:24,
+   sk:[{n:'大地の怒り',t:'hit',m:1.9},{n:'地割れ',t:'stn'},{n:'巨岩の連打',t:'dbl',m:.95},{n:'大地の力を集めている',t:'chg'}]},
+  intro:[[4,'','地の底に広がる大空洞。山のような巨神が、ゆっくりと目を開いた。'],[4,'地母の巨神ガイアス','「…小さき者よ。最後のオーブを求めて、ここまで来たか。」'],[4,'地母の巨神ガイアス','「大地は、すべての営みを支えてきた。その大地を知らぬ者に、オーブは渡せぬ!」']],
+  win:[[4,'地母の巨神ガイアス','「…見事。大地の声が、そなたに応えておる。」'],[4,'地母の巨神ガイアス','「四つのオーブが揃えば、次元の門は開く。だが、門を開くには、王家の血を引く者の力が要る。」'],[4,'地母の巨神ガイアス','「気をつけよ。門の向こうは“忘却界”。そこでは、知識は…名前さえも、薄れていくのだ。」'],[4,'','巨神は、大地の色をした宝玉を差し出した。']]}};
+const IDS=[11,12,13,14];
+IDS.forEach(id=>{const d=OD[id];DGC[id]=d.cfg;DTH[id]=d.th;DU[id]={n:d.boss.n,e:d.boss.e,em:'',c:d.c,bl:d.boss.bl};BI[id]=d.intro});
+ 
+/* ---- 世界に置く(新ダンジョンの入口アイコンは、地図を描くときだけ番号を差しかえる) ---- */
+let ICON2=0;
+{const _m0=mdraw0;mdraw0=function(){ICON2=1;try{_m0()}finally{ICON2=0}}}
+const placeNear=(tx,ty)=>{let bx=S.x,by=S.y,b=1e9;
+ for(const i of RE){const x=i%W,y=i/W|0,t=M[y][x];if(t==4||t==5||x<4||y<4||x>W-6||y>H-6||LS.some(l=>Math.hypot(l.x-x,l.y-y)<9))continue;const dd=Math.hypot(x-tx,y-ty);if(dd<b){b=dd;bx=x;by=y}}
+ return[bx,by]};
+IDS.forEach(id=>{const d=OD[id],[x,y]=placeNear(d.at[0],d.at[1]);
+ const l={k:'D',n:d.n,x,y,nd:id};
+ Object.defineProperty(l,'d',{enumerable:true,get:()=>ICON2?d.bg:id,set(){}});
+ LS.push(l);LC[y*W+x]=l;d.loc=l});
+ 
+/* ---- ボス戦・ザコ・宝箱・背景 ---- */
+const mkBoss=id=>{const d=OD[id],b=d.boss,e={n:b.n,b:b.b,e:b.e,boss:1,sk:b.sk,ak:1,d44:1};
+ e.def=Math.round(b.bl*1.5);e.atk=Math.max(5,Math.round((b.F*mhp()+def()/2)/1.25));
+ e.hp=Math.round(Math.max(150,(atk()-e.def/2+2)*b.K));e.exp=Math.round((b.bl*4+5)*8*.8);e.g=(b.bl*3+4)*10;return e};
+const missing=()=>ORB.find(o=>!(P.orb||[]).includes(o));
+const siteOf=name=>OD[11+ORB.indexOf(name)].loc;
+const giveOrb2=name=>{P.orb=P.orb||[];if(!P.orb.includes(name))P.orb.push(name);save();const n=P.orb.length;
+ const pg=[[4,'',`${name}のオーブを手に入れた!(${n}/4)`]];
+ if(n<4){const nx=missing(),t=siteOf(nx);
+  pg.push([4,'','懐の伝心の水晶が光り、宮廷賢者ミルドの声が響いた。'],[4,'宮廷賢者ミルド',`「見事じゃ、${P.nm}! 次は“${nx}のオーブ”。「${t.n}」の奥にある。ここから${dir({x:P.px,y:P.py},t)}の方角じゃ。」`])}
+ else pg.push([4,'','四つのオーブが共鳴をはじめた。——次元の門を開くときが、近づいている。'],[4,'宮廷賢者ミルド',`「四つのオーブ、すべて揃ったようじゃな。…まずは城へ戻るのじゃ、${P.nm}。」`]);
+ cs(pg,()=>{mode='map';goMap()})};
+{const _bs=bossStart;bossStart=function(id){if(!OD[id])return _bs(id);
+  cs(OD[id].intro,()=>{mode='b';fight(mkBoss(id),()=>bossWin(id),OD[id].c)})}}
+{const _bw=bossWin;bossWin=function(id){if(!OD[id])return _bw(id);
+  const d=OD[id];P.cl.push(id);P.hp=mhp();P.g+=d.gold;save();
+  cs(d.win,()=>{TW=null;giveOrb2(d.orb)})}}
+{const _dn=denc;denc=function(){const D=TW&&TW.dg;if(!D||!OD[D.id])return _dn();
+  if(TW.bu&&Math.hypot(TW.x-TW.bu[0],TW.y-TW.bu[1])<7)return;
+  if(Math.random()<.03){HK.length=0;PD=null;const d=OD[D.id];fight(mk(d.tier),()=>{mode='t';ui('')},d.c)}}}
+{const _bd=bdraw;bdraw=function(){if(BS&&OD[BS.dg])BS.dg=OD[BS.dg].bg;_bd()}}
+{const _dc=dchest;dchest=function(n){const D=TW&&TW.dg;if(!D||!OD[D.id])return _dc(n);
+  const k=`dg${D.id}-${D.fl}-${n.x}-${n.y}`;P.ch=P.ch||[];if(P.ch.includes(k))return ui('宝箱は空っぽだ。',[['閉じる',tc]]);P.ch.push(k);
+  const d=OD[D.id],r=R(8);let t;
+  if(r<3){const v=(d.tier+1)*70+R(80);P.g+=v;t=`${v}Gを手に入れた!`}
+  else if(r<5){const q=2+R(3);P.h+=q;t=`薬草を${q}個手に入れた!`}
+  else{const w=R(2)==0,cu=w?P.w:P.a;if(cu<d.cap){w?P.w=cu+1:P.a=cu+1;t=`${(w?WP:AR)[cu+1][0]}を手に入れて装備した!`}else{const v=(d.tier+1)*100;P.g+=v;t=`${v}Gを手に入れた!`}}
+  ui(`🎁 宝箱を開けた!<br>${t}`,[['閉じる',tc]])}}
+ 
+/* ---- 守り手の試問(戦闘中):3ターンごとに問題。不正解だとデバフ ---- */
+const BT2={};IDS.forEach(id=>BT2[OD[id].boss.n]=OD[id].c);
+{const u=$('ui');let skip=0,last=null,mc=0;
+ new MutationObserver(()=>{
+  if(skip||mode!='b'||typeof BS=='undefined'||!BS||!BS.e||!BT2[BS.e.n]||BS.hp()<=0)return;
+  const L=UI.b.map(b=>b.textContent);if(!(L.includes('たたかう')&&L.includes('知識魔法')))return;
+  if(last!==BS.e){last=BS.e;mc=0}
+  if(++mc%3!=2)return;
+  const q=u.querySelector('p'),txt=q?q.innerHTML:'',bs=UI.b.map(b=>[b.textContent,b.onclick]),cat=BT2[BS.e.n],nm=BS.e.n,z=qz(cat);
+  skip=1;
+  const back=()=>{skip=1;ui(txt,bs);setTimeout(()=>{skip=0},0)};
+  ui(`${nm}「試させてもらうぞ! 答えをまちがえれば、そなたの力を乱す!」<br>【${cat}】${z[1]}`,z.o.map(o=>[o,()=>{
+   if(o==z[2]){ui(`⭕ 正解! ${nm}の術をはねのけた!`,[['つづける',back]])}
+   else{const w=R(2)==0;if(w)P.deb=3;else P.sil=3;
+    ui(`❌ 不正解… 正解は「${z[2]}」<br>${z[4]||''}<br>${w?'力が抜けていく…攻撃力が下がった!':'知識を封じられた! 数ターン知識魔法が使えない!'}`,[['つづける',back]])}
+  }]));
+  setTimeout(()=>{skip=0},0)}).observe(u,{childList:true})}
+ 
+/* ---- 第二部のはじまり:ミルドが、最初のオーブの場所を伝える ---- */
+{const _g=goMap;goMap=function(t){
+  if(P&&P.p2&&!P.p2c&&(P.orb||[]).length<4){P.p2c=1;save();const nx=missing(),s=siteOf(nx);
+   return cs([[4,'','懐の伝心の水晶が光り、宮廷賢者ミルドの声が響いた。'],
+    [4,'宮廷賢者ミルド','「古文書の解読が終わったぞ。オーブは四つ、それぞれ“守り手”が預かっておるようじゃ。」'],
+    [4,'宮廷賢者ミルド',`「まずは“${nx}のオーブ”。「${s.n}」の奥にある。ここから${dir({x:P.px,y:P.py},s)}の方角じゃ。守り手は、知識を試してくるぞ。心して挑め!」`]],()=>_g(t))}
+  return _g.apply(this,arguments)}}
+ 
+/* ---- 目的地の矢印・世界地図・ステータスを、次のオーブのダンジョンに向ける ---- */
+const site=()=>{if(!P||!P.p2||!P.p2c||(P.orb||[]).length>=4)return null;return siteOf(missing())};
+{const _tm=tmark;tmark=function(cx,cy){if(!(P&&P.p2))return _tm.apply(this,arguments);const t=site();if(!t)return;
+  const X=(t.x-cx)*T+16,Y=(t.y-cy)*T,bb=Math.sin(Date.now()/200)*3;g.font='12px '+FN;g.textAlign='center';g.lineWidth=2;g.strokeStyle='#000';g.fillStyle='#d8b0ff';
+  if(X>8&&X<472&&Y>24&&Y<344){g.beginPath();g.moveTo(X,Y-2+bb);g.lineTo(X-7,Y-14+bb);g.lineTo(X+7,Y-14+bb);g.closePath();g.stroke();g.fill();g.strokeText(t.n,X,Y-20+bb);g.fillText(t.n,X,Y-20+bb)}
+  else{const a=Math.atan2(t.y-P.py,t.x-P.px),dx=Math.cos(a),dy=Math.sin(a),k=Math.min(205/(Math.abs(dx)||1e-9),150/(Math.abs(dy)||1e-9)),ex=240+dx*k,ey=176+dy*k;g.save();g.translate(ex,ey);g.rotate(a);g.beginPath();g.moveTo(10,0);g.lineTo(-6,-8);g.lineTo(-6,8);g.closePath();g.stroke();g.fill();g.restore();const lb=`${t.n} ${Math.round(Math.hypot(t.x-P.px,t.y-P.py))}歩`;g.strokeText(lb,ex-dx*45,ey-dy*24);g.fillText(lb,ex-dx*45,ey-dy*24)}
+  g.textAlign='left'}}
+{const _wm=wm;wm=function(){if(!(P&&P.p2))return _wm.apply(this,arguments);const t=site();if(!t)return;
+  let x,y;if(W>=240){const s=Math.min(456/W,300/H);x=(480-W*s)/2+t.x*s;y=22+t.y*s}else{x=80+t.x*2;y=16+t.y*2}
+  g.strokeStyle='#d8b0ff';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();g.beginPath();g.arc(x,y,15,0,7);g.stroke();
+  g.font='12px '+FN;g.fillStyle='#d8b0ff';g.fillText('目的地: '+t.n,300,344)}}
+{const _sd=sdraw;sdraw=function(){_sd();if(P&&P.p2){const t=site(),o=P.orb||[];g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='13px '+FN;g.fillStyle='#d8b0ff';
+  g.fillText(`オーブ ${ORB.map(x=>(o.includes(x)?'●':'○')+x).join(' ')}${t?' ― 次: '+t.n+'('+dir({x:P.px,y:P.py},t)+')':''}`,24,330)}}}
+ 
+/* ---- ミルド:次のオーブの場所/四つ揃ったあと ---- */
+{const _r=royal;royal=function(n){
+  if(P&&P.p2&&n&&n.w=='M'){const c=(P.orb||[]).length;
+   if(c<4){const nx=missing(),t=siteOf(nx);return ui(`宮廷賢者ミルド「次は“${nx}のオーブ”じゃ。「${t.n}」の奥にある。ここから${dir({x:P.px,y:P.py},t)}の方角。守り手は知識を試してくる。薬草と、聖水を忘れるでないぞ。」`,[['閉じる',tc]])}
+   if(!P.p2e){P.p2e=1;save();return cs([[2,'宮廷賢者ミルド','「四つのオーブ…確かに。次元の門を開く儀式の準備には、しばらく時間がかかる。」'],[2,'宮廷賢者ミルド','「門を開くには、オーブのほかに“王家の血”の力も要るという。…準備が整うまで、霧から人々を守り、力を蓄えておくのじゃ。」'],[3,'','——第二部・前半 完。次元の門の向こうへ、物語はつづく…']],()=>{mode='map';goMap()})}
+   return ui('宮廷賢者ミルド「準備が整うまで、もう少しかかる。力を蓄えておくのじゃ、'+P.nm+'。次元の門の向こうは、きっと過酷な世界じゃ。」',[['閉じる',tc]])}
+  return _r.apply(this,arguments)}}
+}
 requestAnimationFrame(tick);
 title();
 </script></body></html>
