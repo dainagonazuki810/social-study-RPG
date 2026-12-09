@@ -65,7 +65,7 @@ const Q=[
 ['公民','国連本部がある都市は?','ニューヨーク',['ジュネーブ','パリ'],'国際連合は1945年に発足した。']];
 const qz=cat=>{const p=Q.filter(x=>!cat||x[0]==cat),r=[...p[R(p.length)]];r.o=[r[2],...r[3]].sort(()=>Math.random()-.5);return r};
 /* ---- helpers ---- */
-const mhp=()=>30+P.lv*12,atk=()=>4+P.lv*3+WP[P.w][1],def=()=>2+P.lv*2+AR[P.a][1],need=()=>P.lv*P.lv*6+P.lv*8;
+let mhp=()=>30+P.lv*12,atk=()=>4+P.lv*3+WP[P.w][1],def=()=>2+P.lv*2+AR[P.a][1],need=()=>P.lv*P.lv*6+P.lv*8;
 const hud=()=>{$('hud').textContent=P?`${P.nm} Lv${P.lv}  HP ${P.hp}/${mhp()}  G ${P.g}  紋章 ${P.em.length}/4`:''};
 const UI={b:[],s:0},uis=()=>UI.b.forEach((b,i)=>b.classList.toggle('sel',i==UI.s)),uiOn=()=>UI.b.length>0&&$('ui').style.display!='none';const ui=(t,ch=[])=>{if(ch.length==1&&ch[0][0]=='町を出る'){t='';ch=[]}const u=$('ui');u.innerHTML=t?'<p>'+t+'</p>':'';UI.b=[];UI.s=0;UI.t=Date.now();ch.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;u.appendChild(b);UI.b.push(b)});u.style.display=t||ch.length?'block':'none';uis();const i=u.querySelector('input');if(i)i.focus();hud()};
 const save=()=>{try{localStorage.setItem('wsv1',JSON.stringify(P))}catch(e){}};
@@ -3103,7 +3103,7 @@ const SKL=[
  {id:'ken',n:'憲法の加護',lv:25,cat:'公民',t:'heal',f:1,cure:1,cd:8},
  {id:'tai',n:'大陸移動',lv:30,cat:'地理',t:'atk',m:6,pierce:1,cd:4},
  {id:'sag',n:'賢者の覚醒',lv:36,cat:'',t:'buff',turns:3,cd:8},
- {id:'sin',n:'歴史の審判',lv:42,cat:'歴史',t:'ult',m:8,hp:.08,pierce:1,cd:6}];
+ {id:'sin',n:'歴史の審判',lv:42,cat:'歴史',t:'ult',m:8,hp:.08,pierce:1,cd:6}];window.SKL=SKL;
 /* 特技の一覧は2列のコマンドパネルで見せる */
 const u35=$('ui');
 new MutationObserver(()=>{if((UI.b||[]).some(b=>b.classList.contains('sk'))){u35.classList.add('cmd','cmd2')}}).observe(u35,{childList:true});
@@ -6309,6 +6309,123 @@ const GATE={
     return ui(G.again(dr,t.n),[['引き返す',()=>goMap()]])}
    if(has&&!(P.ngu=P.ngu||[]).includes(l.d)){P.ngu.push(l.d);return cs(G.open,()=>_en(l))}}
   return _en.apply(this,arguments)}}
+(()=>{
+
+/* ===== v54 patch: マップのつなぎ目・海の縁 / 次元の門と忘却界 / 職業 ===== */
+/* ---------- 2) 忘却界(闇の世界) ---------- */
+const DK={on:false,L:null},TZ=(x,y,cx,cy)=>Math.hypot(x-cx,y-cy);
+const dM=[];for(let y=0;y<H;y++){dM[y]=[];for(let x=0;x<W;x++){const d=TZ(x,y,120,120)/104,e=vn(x/13+300,y/13+300)*.62+vn(x/5+80,y/5+10)*.38-d*d*.5;
+ dM[y][x]=e<.2?0:e>.7?5:e>.6?4:e<.25?1:vn(x/5+20,y/5)>.6?3:2}}
+const eb2=(x,y)=>Math.min(x,y,W-1-x,H-1-y);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(eb2(x,y)<6+(vn(x/4,y/4)*3|0))dM[y][x]=0;
+let dS={x:120,y:120},bd0=1e9;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(dM[y][x]==2){const d=TZ(x,y,120,120);if(d<bd0){bd0=d;dS={x,y}}}
+const dRE=new Set([dS.y*W+dS.x]);{const q=[[dS.x,dS.y]];while(q.length){const[x,y]=q.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H&&dM[Y][X]&&dM[Y][X]!=5&&!dRE.has(Y*W+X)){dRE.add(Y*W+X);q.push([X,Y])}}}}
+const dLS=[],dLC={};
+const pl=(tx,ty)=>{let b=1e9,bx=dS.x,by=dS.y;for(const i of dRE){const x=i%W,y=i/W|0;if(dM[y][x]!=2&&dM[y][x]!=1&&dM[y][x]!=3)continue;if(dLS.some(l=>Math.hypot(l.x-x,l.y-y)<13))continue;const d=Math.hypot(x-tx,y-ty);if(d<b){b=d;bx=x;by=y}}return[bx,by]};
+const add=(k,n,tx,ty,o)=>{const[x,y]=pl(tx,ty),l=Object.assign({k,n,x,y},o||{});dLS.push(l);dLC[y*W+x]=l;return l};
+const gate=add('G','次元の門(帰還)',dS.x,dS.y,{dg:1});
+/* 町・村・城 */
+const TW0=[['T','ノクス村',dS.x+12,dS.y+6,'v',1],['T','ヘイズ村',dS.x-34,dS.y+26,'v'],['T','エレボスの町',dS.x+40,dS.y-20],['T','ミアズマの町',dS.x-26,dS.y-44],['C','黒曜城',dS.x+52,dS.y+34,'c'],['C','星なき王城',dS.x-52,dS.y-4,'c']];
+TW0.forEach(([k,n,x,y,t,j])=>{const l=add(k,n,x,y,{jh:0});if(t)TTY[n]=t});
+/* ダンジョン(ND方式) */
+const DT=(f,w,w2,dk)=>({f,w,w2,dk});
+const mkB=(n,b,e,bl,F,K,sk,i,wn)=>({n,b,e,bl,F,K,sk,i,wn});
+const DD=[
+[21,'影這いの洞窟','room',[4,38,28,8],DT('#2a2a40','#0a0a18','#1c1c34',.3),4,'歴史',[dS.x+14,dS.y-40],mkB('影喰いのヴォイド','ヴォイド','🕳️',20,.15,18,[{n:'虚無の吸引',t:'drn',m:1.2},{n:'影の触手',t:'dbl',m:.9},{n:'記憶を喰らう',t:'sil'},{n:'闇をためている',t:'chg'}],'洞窟の最深部。壁も床もない暗闇が、ゆっくりと形を持ちはじめた。','「…ナ…マエ…ワスレタ…。オマエ…ノ…名モ…クワセロ…。」')],
+[22,'逆さの尖塔','maze',[3,41,31,0],DT('#35304a','#0c0818','#241c3c',.25),4,'地理',[dS.x-40,dS.y+46],mkB('無貌の司祭ノーフェイス','ノーフェイス','🎭',24,.16,20,[{n:'名無しの祝詞',t:'sil'},{n:'反転の光',t:'fire',m:1.5},{n:'顔なき連撃',t:'dbl',m:.95},{n:'祈りを歪めている',t:'chg'}],'塔の頂は地面の底。逆さに浮かぶ祭壇で、顔のない司祭が祈っていた。','「…あなたの顔も、声も、やがて忘れられます…。」')],
+[23,'忘却の墓所','sym',[4,40,30,6],DT('#40384a','#10081a','#30244a',.2),4,'公民',[dS.x+56,dS.y+8],mkB('骸の玉座ヴァニタス','ヴァニタス','💀',28,.17,22,[{n:'空虚の裁き',t:'hit',m:1.8},{n:'死者の合唱',t:'cur'},{n:'骨の嵐',t:'dbl',m:.9},{n:'魂を集めている',t:'chg'}],'幾千の骨で組まれた玉座。その主は、名も忘れられた王の亡骸だった。','「我が名は…何であった…。そなたの名を寄越せ…。」')],
+[24,'虚ろの深淵','room',[5,40,30,10],DT('#25203a','#06000e','#181030',.15),4,'歴史',[dS.x-10,dS.y+62],mkB('星墜としのカラミティ','カラミティ','☄️',32,.18,26,[{n:'星屑の雨',t:'fire',m:1.7},{n:'重力崩壊',t:'hit',m:2.1},{n:'光を呑む',t:'drn',m:1.3},{n:'星を落としている',t:'chg'},{n:'無明の呪縛',t:'stn'}],'深淵の底、星のない空から、巨大な何かが降りてきた。','「光は不要。記憶も不要。すべて、無へ。」')],
+[25,'忘却王の玉座','sym',[5,42,32,8],DT('#3a2850','#0a0014','#2a1844',.1),5,'歴史',[dS.x-4,dS.y-62],mkB('忘却の王レーテ','レーテ','👁️',40,.2,40,[{n:'忘却の波動',t:'sil'},{n:'存在の抹消',t:'hit',m:2.2},{n:'万象の闇',t:'fire',m:1.8},{n:'名を奪う',t:'cur'},{n:'記憶の吸収',t:'drn',m:1.4},{n:'虚無の連撃',t:'dbl',m:1},{n:'世界を忘れている',t:'chg'}],'玉座の間。王冠のような闇をいただく影が、ゆっくりと顔を上げた。','「ようやく来たか、継ぐ者よ。…だが、お前の名も、この世界も、もうすぐ私が忘れさせてやろう。」')]];
+DD.forEach(([id,n,k,[f,w,h,r],th,tier,c,at,b])=>{
+ ND[id]={n,cfg:{k,f,w,h,r},th,tier,c,cap:7,gold:id==25?0:2500+id*60,bg:id%4,dark:1,boss:b,
+  intro:[[4,'',b.i],[4,b.n,b.wn]],
+  win:id==25?[[4,'忘却の王レーテ','「…忘れ…られる…のか…私が…。…ふ、それも…よい…。」'],[4,'','闇がほどけ、忘却界に、はじめて淡い光が差しこんだ。'],[4,'','——だが、この世界の“名”を取り戻す旅は、まだ終わらない。']]:[[4,b.n,'「…忘れ…られる…のは…こちらか…。」'],[4,'','闇がほどけ、深い静寂が戻った。']]};
+ DGC[id]=ND[id].cfg;DTH[id]=th;DU[id]={n:b.n,e:b.e,em:'',c,bl:b.bl};BI[id]=ND[id].intro;
+ const[x,y]=pl(at[0],at[1]),l={k:'D',n,x,y,nd:id,jh:0};Object.defineProperty(l,'d',{enumerable:true,get:()=>ICON?ND[id].bg:id,set(){}});dLS.push(l);dLC[y*W+x]=l;
+ /* 敵モンスターの絵 */
+ MC[b.b]=dkSpr(b.b,(id*53)%360,32)});
+add('T','忘却の神殿',dS.x-8,dS.y+14,{tp:1});
+/* ---------- 3) 忘却界のモンスター(現世と全くちがう生き物) ---------- */
+function dkSpr(name,hue,N){let s=[...name].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const r=()=>((s=(s*1664525+1013904223)>>>0)/4294967296),
+ G=Array.from({length:N},()=>Array(N).fill(0)),hw=N>>1,cx=hw-1,y0=N*.15|0,y1=N*.88|0;
+ for(let y=y0;y<y1;y++){const t=(y-y0)/(y1-y0),w=Math.max(2,(hw*(.35+.65*Math.sin(Math.PI*Math.min(1,t*1.2+.08)))*(.75+r()*.5))|0);for(let k=0;k<w;k++)G[y][cx-k]=1}
+ for(let i=0,n=5+(r()*5|0);i<n;i++){let x=cx-((r()*hw*.9)|0),y=y0+((r()*(y1-y0))|0),dx=r()<.6?-1:0,dy=r()<.5?-1:1;for(let k=0,l=3+(r()*7|0);k<l;k++){x+=dx;y+=dy;if(x>=0&&y>=0&&y<N)G[y][x]=1;if(r()<.3)dx=r()<.5?-1:0}}
+ for(let y=0;y<N;y++)for(let x=0;x<hw;x++)G[y][N-1-x]=G[y][x];
+ const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');
+ for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(G[y][i]){const ed=!G[y-1]||!G[y-1][i]||!G[y][i-1]||!G[y][i+1]||!G[y+1]||!G[y+1][i];x.fillStyle=`hsl(${hue},${ed?55:35}%,${ed?42:10+((y/N)*18|0)}%)`;x.fillRect(i,y,1,1)}
+ const ey=y0+((y1-y0)*.32|0),ex=cx-1-(r()*3|0),eh=(hue+170)%360;x.fillStyle=`hsl(${eh},100%,75%)`;[ex,N-2-ex].forEach(a=>{x.fillRect(a,ey,2,2)});
+ if(r()<.5){x.fillRect(cx,ey-3,2,2)}x.fillStyle='#fff';[ex,N-2-ex].forEach(a=>x.fillRect(a,ey,1,1));return cv}
+const DEN=[[['影這い','🌑',260],['ささやく霧','🌫️',200],['むなしい目玉','👁️',300],['這いずる闇虫','🐛',280]],
+[['忘れられた兵','🪦',230],['逆さの亡者','🙃',310],['虚空のクラゲ','🪼',190],['名なしの鳥','🕊️',250]],
+[['無貌の信徒','🎭',330],['骨のざわめき','🦴',220],['ひずみの獣','🐺',270],['落ち星のかけら','☄️',40]],
+[['黒い太陽の使者','🌘',20],['記憶喰らいの顎','🦷',300],['深淵の抜け殻','🫥',240],['終わりの囁き','📜',280]]];
+DEN.forEach(t=>t.forEach(([n,e,h])=>{MC[n]=dkSpr(n,h,24+(h%2)*0)}));
+const DSK=[{n:'闇のひっかき',t:'dbl',m:.7},{n:'忘却の吐息',t:'sil'},{n:'虚無の牙',t:'hit',m:1.5},{n:'影の呪い',t:'cur'},{n:'魂のかじり取り',t:'drn',m:1.1},{n:'闇をためている',t:'chg'}];
+const dTier=()=>{if(TW&&TW.dg&&ND[TW.dg.id]&&ND[TW.dg.id].dark)return Math.min(3,Math.max(0,ND[TW.dg.id].tier-3+(TW.dg.fl>2?1:0)));const d=Math.hypot(P.px-dS.x,P.py-dS.y);return d<40?0:d<65?1:d<85?2:3};
+const _mkD=mk;mk=function(t){if(!DK.on)return _mkD(t);const T=dTier(),[n,e]=DEN[T][R(4)],a=Math.round(mhp()*(.08+.025*T)+def()/3),df=6+T*5+P.lv/3|0;
+ return{n,b:n,e,atk:a,def:df,hp:Math.round(Math.max(60,(atk()-df/2+2)*(3+T*1.6))),exp:Math.round(60+T*45+P.lv*3),g:60+T*50,sk:DSK.slice(0,3+T)}};
+/* ---------- 4) 世界の切り替え・次元の門 ---------- */
+const LW={M,LS,LC,S},dReal=dLS.slice();
+const setW=on=>{if(on===DK.on)return;DK.on=on;if(on){dLS.length=0;LW.LS.forEach(l=>dLS.push(Object.assign({},l,{x:-99,y:-99})));dReal.forEach(l=>dLS.push(l));M=dM;LS=dLS;LC=dLC;S=dS}else{M=LW.M;LS=LW.LS;LC=LW.LC;S=LW.S}};
+const ens=()=>{if(P)setW(!!P.dk)};
+{const _d=draw;draw=function(){ens();_d()}}
+setInterval(ens,200);
+/* 現世側の門(第二部・四つのオーブのあと、王城のそば) */
+let gx=S.x+9,gy=S.y+5,bg=1e9;for(const i of RE){const x=i%W,y=i/W|0;if(M[y][x]!=2||LS.some(l=>Math.hypot(l.x-x,l.y-y)<6))continue;const d=Math.hypot(x-S.x-9,y-S.y-5);if(d<bg){bg=d;gx=x;gy=y}}
+const lg={k:'G',n:'次元の門',x:gx,y:gy,dg:0};LS.push(lg);LC[gy*W+gx]=lg;
+const JN=()=>JOBS.find(j=>j.id==P.job);
+const go=()=>{P.lx=P.px;P.ly=P.py;P.dk=1;setW(true);P.px=dS.x;P.py=dS.y;P.hp=mhp();save();
+ cs([[4,'','四つのオーブが輝き、門が開いた。——光が、音が、色が、反転していく。'],[4,'','気がつくと、そこは、一筋の光もない闇の世界だった。'],[4,'','ここが、忘却界。知識も、名前も、記憶さえも「忘れられた」者たちの世界。'],[4,'宮廷賢者ミルド','「聞こえるか、王子。……この先は、わしの声も届かぬ。…お主自身の知識で、進め。」'],[4,'','(足もとの小さな灯りだけが頼りだ。まずは、近くの村を探そう。「ノクス村」で、新しい力──“職業”に目覚められるという。)']],()=>goMap('【忘却界】町や城、ダンジョンを巡り、忘却の王レーテを倒そう。(職業は町や村の神殿で変更できる)'))};
+{const _e=enter;enter=function(l){
+ if(l.k=='G'){mode='p';if(l.dg){return ui('次元の門。帰りの扉が、かすかに光っている。',[['現世へ戻る',()=>{P.dk=0;setW(false);P.px=P.lx;P.py=P.ly;save();goMap('現世に戻ってきた。')}],['引き返す',()=>goMap()]])}
+  if((P.orb||[]).length<4||!P.p2)return ui('巨大な石の門が立っている。表面に、四つの窪みがある。…四つのオーブが必要だ。',[['引き返す',()=>goMap()]]);
+  return ui('四つのオーブが、門の窪みに共鳴している。<br>門の向こうは、完全な闇の世界“忘却界”。薬草と装備を整えてから行くのがよい。',[['門を開く',go],['引き返す',()=>goMap()]])}
+ if(DK.on&&l.jh&&l.k!='D'&&mode=='map'){mode='p';return ui(`${l.n}に着いた。`,[['町に入る',()=>{mode='map';_e(l)}],['転職の神殿',()=>jobMenu(l)],['引き返す',()=>goMap()]])}
+ return _e(l)}}
+{const _di=dungeonIn;dungeonIn=function(l){if(l.nd==25&&![21,22,23,24].every(i=>P.cl.includes(i))){mode='p';return ui('玉座の間への扉は、四つの闇の守護者の力で封じられている。…四つのダンジョンの主を倒さねば、開かない。',[['引き返す',()=>goMap()]])}return _di(l)}}
+/* ---------- 5) 職業 ---------- */
+const SK=(id,n,L,cat,o)=>Object.assign({id,n,cat,get lv(){const J=id.slice(0,2),Lv=P&&P.jl?P.jl[J]:1;return P&&((P.job==J&&Lv>=L)||(P.jp&&P.jp[J]>=180))?0:999},jl:L},o);
+const JOBS=[
+{id:'kn',n:'騎士',em:'🛡️',s:'中世ヨーロッパ・封建社会',d:'主君に誓いを立て土地を守った戦士。守りと体力に優れる。',a:1.05,f:1.3,h:1.2,
+ sk:[['誓約の剣',1,'歴史',{t:'atk',m:3.4,cd:2}],['封建の盾',2,'歴史',{t:'guard',turns:3,cd:4}],['十字軍の突撃',4,'歴史',{t:'atk',m:5,st:.4,cd:4}],['聖騎士の祈り',6,'歴史',{t:'heal',f:.6,cure:1,cd:5}],['円卓の誓い',8,'歴史',{t:'ult',m:9,hp:.07,pierce:1,cd:6}]]},
+{id:'bu',n:'武士',em:'⚔️',s:'日本史・鎌倉〜戦国',d:'一撃に全てをかける日本の侍。攻撃力が高く、命中力に優れる。',a:1.25,f:.95,h:1.0,
+ sk:[['居合斬り',1,'歴史',{t:'atk',m:3.7,cd:2}],['武士の一分',2,'歴史',{t:'buff',turns:3,cd:6}],['元寇の神風',4,'歴史',{t:'atk',m:4.6,st:.5,cd:4}],['御恩と奉公',6,'歴史',{t:'heal',f:.5,cd:4}],['関ヶ原の大号令',8,'歴史',{t:'ult',m:9.5,hp:.08,pierce:1,cd:6}]]},
+{id:'ph',n:'哲学者',em:'📜',s:'古代ギリシャ・ローマ',d:'ポリスの広場で問いを重ねた賢者。回復と補助に優れ、体力は低い。',a:.9,f:1.0,h:1.05,
+ sk:[['ソクラテスの問い',1,'公民',{t:'atk',m:3.2,st:.6,cd:2}],['イデアの癒し',2,'公民',{t:'heal',f:.5,cure:1,cd:3}],['ローマ法の盾',4,'公民',{t:'guard',turns:4,cd:5}],['ポリスの叡智',6,'公民',{t:'buff',turns:4,cd:7}],['アテネの審判',8,'歴史',{t:'ult',m:9,hp:.07,pierce:1,cd:6}]]},
+{id:'st',n:'軍師',em:'🪭',s:'中国史・三国時代',d:'策で戦を動かす参謀。大技の威力が高く、守りは薄い。',a:1.15,f:.9,h:.95,
+ sk:[['火計',1,'歴史',{t:'atk',m:3.5,cd:2}],['空城の計',2,'歴史',{t:'guard',turns:4,cd:5}],['赤壁の業火',4,'歴史',{t:'atk',m:3,hits:2,cd:4}],['八陣図',6,'歴史',{t:'buff',turns:4,cd:7}],['天下三分の計',8,'歴史',{t:'ult',m:10,hp:.09,pierce:1,cd:7}]]},
+{id:'sa',n:'航海者',em:'🧭',s:'大航海時代・地理',d:'羅針盤を手に海を渡った冒険家。連続攻撃と運に優れる。',a:1.1,f:1.0,h:1.1,
+ sk:[['羅針盤の導き',1,'地理',{t:'atk',m:3.4,cd:2}],['季節風の連撃',2,'地理',{t:'atk',m:2.5,hits:2,cd:3}],['新大陸の発見',4,'地理',{t:'heal',f:.55,cd:4}],['喜望峰の風',6,'地理',{t:'buff',turns:3,cd:6}],['世界周航',8,'地理',{t:'ult',m:9,hp:.07,pierce:1,cd:6}]]},
+{id:'rv',n:'革命家',em:'🔥',s:'市民革命・公民',d:'自由と平等を掲げた市民。守りと回復に優れ、逆境に強い。',a:1.0,f:1.25,h:1.15,
+ sk:[['バスティーユの鬨',1,'公民',{t:'atk',m:3.5,cd:2}],['人権宣言の盾',2,'公民',{t:'guard',turns:3,cd:4}],['自由の癒し',4,'公民',{t:'heal',f:.55,cure:1,cd:4}],['ナポレオン法典',6,'公民',{t:'buff',turns:3,cd:6}],['三権分立の裁き',8,'公民',{t:'ult',m:9,hp:.07,pierce:1,cd:6}]]}];
+
+/* 忘却界でのしぬ・会話・目的地矢印(現世の物語とは切り離す) */
+{const _die=die;die=function(){if(!DK.on)return _die();P.g=P.g/2|0;P.hp=mhp();TW=null;P.px=dS.x;P.py=dS.y;goMap('気がつくと、次元の門のそばに倒れていた。所持金が半分になった…')}}
+{const _tm=tmark,_wm=wm;tmark=function(...a){if(!DK.on)return _tm(...a)};wm=function(...a){if(!DK.on)return _wm(...a)}}
+const dloc=id=>dReal.find(x=>x.nd==id);
+const dHint=l=>{const r=[21,22,23,24].filter(i=>!P.cl.includes(i));if(!r.length)return `玉座の間の封印は解けたようだ。「${ND[25].n}」は、ここから${dir({x:l.x,y:l.y},dloc(25))}の方角。…あの王は、すべてを忘れさせる気だ。`;const i=r[R(r.length)];return `「${ND[i].n}」は、ここから${dir({x:l.x,y:l.y},dloc(i))}の方角にあるそうだ。奥には、闇の守護者が待っているらしい。目安はLv${Math.round(ND[i].boss.bl*1.1)}だ。`};
+const DL=['ここでは、みんな自分の名前を少しずつ忘れていく。…あんたは、自分の名前を言えるか?','空に太陽はない。昔はあった気がするんだが…どんな色だったかな。','足もとの灯りを絶やすなよ。闇の中で灯りを忘れた者は、帰ってこない。','現世から来たのか? そこには「歴史」という物語が、まだ残っていると聞く。…うらやましい話だ。','忘れられたものは、闇の中で形を変えて、魔物になるんだとよ。','神殿で職業につくといい。人は役割を持つと、少しだけ記憶が強くなる。','レーテ王は、人々の知識を一つずつ食べているんだ。だから、ここの者は何も覚えていない。'];
+{const _tn=talkN;talkN=function(o){if(!DK.on)return _tn(o);const l=TW.l,w=SN[(o.q==null?TW.sd:o.q)%6];ui(`${w}「${o.h?dHint(l):DL[R(DL.length)]}」`,[['閉じる',tc]])}}
+{const _ry=royal;royal=function(n){if(!DK.on)return _ry(n);ui('名を忘れた王「…余の名は…何であったか。国の名も…思い出せぬ。そなたは、覚えておるか…?」<br>(王は、闇に呑まれかけている。)',[['閉じる',tc]])}}
+{const _st=story;story=function(l){if(!DK.on)return _st(l);ui('古い賢者「…ここでは、記憶こそが最大の財産じゃ。知識を示せば、闇は少しだけ後ずさる。」',[['閉じる',tc]])}}
+JOBS.forEach(j=>j.sk.forEach(([n,L,c,o],i)=>SKL.push(SK(j.id+i,n,L,c,o))));
+const JT=[0,6,16,32,55,85,125,180];   /* 職業レベルに必要な累計経験 */
+const jlv=j=>{const p=(P.jp||{})[j]||0;let l=1;JT.forEach((t,i)=>{if(p>=t)l=i+1});return Math.min(8,l)};
+const syncJ=()=>{P.jl=P.jl||{};JOBS.forEach(j=>P.jl[j.id]=jlv(j.id))};
+const mod=k=>()=>{const j=P&&P.job?JOBS.find(x=>x.id==P.job):null;return j?j[k]:1};
+{const a=atk,d=def,h=mhp;atk=function(){return Math.round(a()*mod('a')())};def=function(){return Math.round(d()*mod('f')())};mhp=function(){return Math.round(h()*mod('h')())}}
+function jobMenu(l){if(window.jobMenu2)return window.jobMenu2(l);mode='p';syncJ();const c=JN();
+ ui(`【転職の神殿】<br>${c?`いまの職業:${c.em}${c.n} 職業Lv${P.jl[c.id]}`:'まだ職業についていない。'}<br>どの職業につく?(職業ごとに経験は別々に貯まる)`,[...JOBS.map(j=>[`${j.em}${j.n} Lv${jlv(j.id)}${jlv(j.id)>=8?'★':''}`,()=>jobInfo(j,l)]),['戻る',()=>{mode='map';enter(l)}]])}
+function jobInfo(j,l){const lv=jlv(j.id);
+ ui(`${j.em}<b>${j.n}</b>(${j.s})<br>${j.d}<br>能力:攻×${j.a} 守×${j.f} HP×${j.h}<br>${j.sk.map(k=>`Lv${k[1]} ${lv>=k[1]?'●':'○'}${k[0]}`).join(' / ')}`,[[P.job==j.id?'すでにこの職業':'この職業につく',()=>{P.job=j.id;P.hp=Math.min(P.hp,mhp());syncJ();save();ui(`${P.nm}は ${j.n} になった!<br>戦闘で敵を倒すと職業経験が貯まり、新しい特技・呪文を覚える。<br>(Lv8までマスターした職業の特技は、転職しても使える)`,[['戻る',()=>jobMenu(l)]])}],['戻る',()=>jobMenu(l)]])}
+/* 職業経験:敵を倒すたびに増える(忘却界のみ) */
+let kc=0;setInterval(()=>{if(!P)return;if(!P.job){kc=P.kills;return}if(P.kills>kc){const n=P.kills-kc;kc=P.kills;P.jp=P.jp||{};const b=jlv(P.job);P.jp[P.job]=(P.jp[P.job]||0)+n*(1+(DK.on?dTier():0));syncJ();if(P.jl[P.job]>b){const j=JN(),k=j.sk.find(s=>s[1]==P.jl[P.job]);const t=document.createElement('div');t.textContent=`★ 職業Lv${P.jl[P.job]}!${k?`「${k[0]}」を覚えた`:''}`;t.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#2a1050;color:#ffd166;border:2px solid #fff;padding:8px 14px;z-index:99;font-size:15px';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}}},400);
+/* ステータス画面:職業の表示(職業の特技は一覧から隠す) */
+{const _s=sdraw;sdraw=function(){const J=SKL.splice(9);try{_s()}finally{SKL.push(...J)}if(P&&P.job){const j=JN();syncJ();g.textAlign='left';g.font='13px '+FN;g.fillStyle='#d8b0ff';void 0}}}
+window.__JB={JOBS,syncJ,jlv};
+
+})();
+
 }
 /* ===== v51 patch: 社会科の知識を使う新要素 ===== 
    ① 封印の謎かけ:紋章ダンジョンの封印(嵐の結界・砂の扉・王家の扉)を解くとき、謎(年表・組み合わせ・資料読み取り)に答える
@@ -6588,10 +6705,414 @@ const site=()=>{if(!P||!P.p2||!P.p2c||(P.orb||[]).length>=4)return null;return s
 {const _r=royal;royal=function(n){
   if(P&&P.p2&&n&&n.w=='M'){const c=(P.orb||[]).length;
    if(c<4){const nx=missing(),t=siteOf(nx);return ui(`宮廷賢者ミルド「次は“${nx}のオーブ”じゃ。「${t.n}」の奥にある。ここから${dir({x:P.px,y:P.py},t)}の方角。守り手は知識を試してくる。薬草と、聖水を忘れるでないぞ。」`,[['閉じる',tc]])}
-   if(!P.p2e){P.p2e=1;save();return cs([[2,'宮廷賢者ミルド','「四つのオーブ…確かに。次元の門を開く儀式の準備には、しばらく時間がかかる。」'],[2,'宮廷賢者ミルド','「門を開くには、オーブのほかに“王家の血”の力も要るという。…準備が整うまで、霧から人々を守り、力を蓄えておくのじゃ。」'],[3,'','——第二部・前半 完。次元の門の向こうへ、物語はつづく…']],()=>{mode='map';goMap()})}
+   if(!P.p2){P.p2e=1;save();return cs([[2,'宮廷賢者ミルド','「四つのオーブ…確かに。次元の門を開く儀式の準備には、しばらく時間がかかる。」'],[2,'宮廷賢者ミルド','「門を開くには、オーブのほかに“王家の血”の力も要るという。…準備が整うまで、霧から人々を守り、力を蓄えておくのじゃ。」'],[3,'','——第二部・前半 完。次元の門の向こうへ、物語はつづく…']],()=>{mode='map';goMap()})}
    return ui('宮廷賢者ミルド「準備が整うまで、もう少しかかる。力を蓄えておくのじゃ、'+P.nm+'。次元の門の向こうは、きっと過酷な世界じゃ。」',[['閉じる',tc]])}
   return _r.apply(this,arguments)}}
 }
+
+/* ===== v54b: 地図のつなぎ目・海の縁・闇の霧(魔王を倒すまで最初の島だけ) ===== */
+(()=>{
+const prot=new Set(),pr=(x,y,r)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)prot.add((y+j)*W+x+i)};
+LS.forEach(l=>pr(l.x,l.y,2));pr(S.x,S.y,2);
+/* 闇の霧の範囲(最初の島の外:あとから広げた大地)。境目はゆるく波うたせる */
+const zx=y=>150+(vn(y/7+3,5)*5|0),zy=x=>150+(vn(x/7+8,2)*5|0),inZ=(x,y)=>x>=zx(y)||y>=zy(x);
+const BL2=[[200,62,50],[196,172,52],[78,204,48]];
+const eN=(x,y)=>{let b=-9;for(const[cx,cy,r]of BL2){const d=Math.hypot(x-cx,y-cy)/r,e=vn(x/12+31,y/12+17)*.65+vn(x/5+9,y/5+3)*.35-d*d*.45;if(e>b)b=e}return b};
+const eO=(x,y)=>{const d=Math.hypot(x-80,y-80)/80;return vn(x/12,y/12)*.65+vn(x/5,y/5)*.35-d*d*.45};
+/* 0) まっすぐで太い古い橋を、もとの海にもどす */
+const sea0=(x,y)=>x>=W-3||y>=H-3||((x<152&&y<152)?eO(x,y):eN(x,y))<.17;
+[[128,90,176,78],[88,138,82,176],[200,92,198,140],[112,194,150,182]].forEach(([x0,y0,x1,y1])=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);
+ for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const X=Math.round(x+a),Y=Math.round(y+b);if(X>1&&Y>1&&X<W-3&&Y<H-3&&!prot.has(Y*W+X)&&sea0(X,Y))M[Y][X]=0}}});
+/* 1) 継ぎ目の海岸線がまっすぐにならないよう、両側の海岸線を境目をまたいで少しずつ伸ばす */
+{const N=M.map(r=>r.slice());
+ for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(M[y][x]||prot.has(y*W+x))continue;
+  const o=x<152&&y<152;let ds=o?Math.min(152-x,152-y):(x>=152&&y<152)?x-151:(y>=152&&x<152)?y-151:99;if(ds>10)continue;
+  const e=(o?eN(x,y):eO(x,y))-ds/10*.35;if(e>.17)N[y][x]=e<.22?1:(vn(x/6+50,y/6)>.58?3:2)}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)M[y][x]=N[y][x]}
+/* 最初の島の東・南の端が、まっすぐな崖にならないよう、くずす */
+for(let y=2;y<152;y++)for(let x=2;x<152;x++){const ds=Math.min(152-x,152-y);if(ds>6||!M[y][x]||prot.has(y*W+x))continue;if(vn(x/2.5+11,y/2.5+4)<(7-ds)/9)M[y][x]=ds<4?0:1}
+for(let p=0;p<4;p++){const N=M.map(r=>r.slice());
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(!(Math.abs(x-152)<=10||Math.abs(y-152)<=10)||prot.has(y*W+x))continue;
+  const c={};for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(i||j){const v=M[y+j][x+i];c[v]=(c[v]||0)+1}
+  let b=M[y][x],bn=c[b]||0;for(const k in c)if(c[k]>bn+1){b=+k;bn=c[k]}N[y][x]=b}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)M[y][x]=N[y][x]}
+/* 2) 島と島のつなぎ目:くねくねと曲がる、細めの砂の道に作りなおす */
+const wb=(x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2),nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;
+ for(let i=0;i<=n;i++){const t=i/n,am=Math.sin(t*Math.PI)*6,off=Math.sin(t*8+x0)*am*.6+Math.sin(t*21+y0)*am*.25,
+  x=x0+(x1-x0)*t+nx/L*off,y=y0+(y1-y0)*t+ny/L*off,w=hs(i,x0+y0)<.45?1:1.6;
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(Math.hypot(a,b)>w)continue;const X=Math.round(x+a),Y=Math.round(y+b);if(X>1&&Y>1&&X<W-3&&Y<H-3&&M[Y][X]==0)M[Y][X]=hs(X,Y)<.55?1:2}}};
+[[128,90,176,78],[88,138,82,176],[200,92,198,140],[112,194,150,182]].forEach(a=>wb(...a));
+/* 3) 端はかならず海(海岸線は波うたせる)。端の山・丘は砂浜にする */
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.min(x,y,W-1-x,H-1-y),lim=4+(vn(x/4+90,y/4+40)*4|0);
+ if(e<lim&&!prot.has(y*W+x))M[y][x]=0;else if(e<12&&(M[y][x]==4||M[y][x]==5)&&!prot.has(y*W+x)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>M[y+b]&&M[y+b][x+a]==0))M[y][x]=1}
+LS.forEach(l=>{if(M[l.y][l.x]==0||M[l.y][l.x]==5)M[l.y][l.x]=2});
+/* 4) 魔王を倒すまでに必要な町・ダンジョン(第二部のオーブの地以外)は、すべて最初の島にもってくる */
+{const fb=new Set([S.y*W+S.x]),q=[[S.x,S.y]];while(q.length){const[x,y]=q.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H&&M[Y][X]&&!inZ(X,Y)&&!fb.has(Y*W+X)){fb.add(Y*W+X);q.push([X,Y])}}}
+ const cand=[...fb].map(i=>[i%W,i/W|0]).filter(([x,y])=>M[y][x]==2&&x>=14&&y>=14&&!inZ(x+7,y)&&!inZ(x,y+7)&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].every(([a,b])=>M[y+b][x+a]));
+ const mv=LS.filter(l=>inZ(l.x,l.y)&&!(l.nd>=11&&l.nd<=14)&&l.k!='G');
+ const fix=LS.filter(l=>!mv.includes(l)&&!inZ(l.x,l.y));
+ mv.forEach(l=>{let best=null,bs=-1;for(const[x,y]of cand){if(Math.hypot(x-S.x,y-S.y)<5)continue;let m=1e9;for(const o of fix)m=Math.min(m,Math.hypot(o.x-x,o.y-y));if(m>bs){bs=m;best=[x,y]}}
+  if(best){delete LC[l.y*W+l.x];l.x=best[0];l.y=best[1];LC[l.y*W+l.x]=l;fix.push(l)}})}
+const reach=()=>{RE.clear();RE.add(S.y*W+S.x);const q=[[S.x,S.y]];while(q.length){const[x,y]=q.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H&&M[Y][X]&&!RE.has(Y*W+X)){RE.add(Y*W+X);q.push([X,Y])}}}};
+reach();
+LS.forEach(l=>{if(RE.has(l.y*W+l.x))return;let bx=S.x,by=S.y,bd=1e9;for(const i of RE){const x=i%W,y=i/W|0,d=Math.abs(x-l.x)+Math.abs(y-l.y);if(d<bd){bd=d;bx=x;by=y}}
+ let x=l.x,y=l.y;while(x!=bx||y!=by){if(M[y][x]==0||M[y][x]==5)M[y][x]=hs(x,y)<.4?1:2;if(Math.abs(bx-x)>Math.abs(by-y)||(x!=bx&&hs(x,y)<.3))x+=Math.sign(bx-x);else y+=Math.sign(by-y)}});
+reach();
+window.__ZONE=inZ;
+/* ---------- 5) 魔王を倒すまでは、最初の島の外へ出られない(濃い黒い霧) ---------- */
+const open=()=>!!(P&&(P.p2||(P.cl||[]).includes(4)));
+const lk=(x,y)=>!DK_on()&&!open()&&inZ(x,y);
+const DK_on=()=>!!(P&&P.dk);
+let tt0=0;const toast=m=>{if(Date.now()-tt0<1800)return;tt0=Date.now();const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0a0610;color:#cfc4e0;border:2px solid #5a4a70;padding:8px 14px;z-index:99;font-size:14px';document.body.appendChild(t);setTimeout(()=>t.remove(),2200)};
+{const _m=mvm;mvm=function(dx,dy){if(mode=='map'&&P&&lk(P.px+dx,P.py+dy)&&P.px+dx>=0){toast('濃く黒い霧が立ちこめている…。魔王を倒すまでは、先へ進めない。');return}return _m(dx,dy)}}
+setInterval(()=>{if(P&&mode=='map'&&lk(P.px,P.py)){P.px=S.x;P.py=S.y}},300);
+const fog=(cx,cy)=>{const t=Date.now()/900;for(let y=Math.floor(cy);y<=cy+VH+1;y++)for(let x=Math.floor(cx);x<=cx+VW+1;x++){if(x<0||y<0||x>=W||y>=H||!inZ(x,y))continue;
+  const sx=(x-cx)*T,sy=(y-cy)*T;g.fillStyle='rgba(4,2,8,.95)';g.fillRect(sx,sy,T+1,T+1)}
+ for(let y=Math.floor(cy)-1;y<=cy+VH+1;y++)for(let x=Math.floor(cx)-1;x<=cx+VW+1;x++){if(x<0||y<0||x>=W||y>=H||!inZ(x,y))continue;
+  const h=hs(x,y),sx=(x-cx)*T+16+Math.sin(t+h*9)*7,sy=(y-cy)*T+16+Math.cos(t*.8+h*7)*6,r=20+6*Math.sin(t*1.3+h*11);
+  const gr=g.createRadialGradient(sx,sy,2,sx,sy,r);gr.addColorStop(0,'rgba(48,38,60,.55)');gr.addColorStop(1,'rgba(10,6,16,0)');g.fillStyle=gr;g.fillRect(sx-r,sy-r,r*2,r*2)}};
+
+{const _w=wmap;wmap=function(){_w();if(P&&!DK_on()&&!open()){const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22;g.fillStyle='rgba(4,2,8,.94)';for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inZ(x,y))g.fillRect(ox+x*s,oy+y*s,s+.6,s+.6)}}}
+})();
+
+/* ===== v55 patch: オーブのボスのドット絵 / 職業を10種追加(計16種) / 転職の神殿を霧の大陸に配置 ===== */
+(()=>{
+const{JOBS,syncJ,jlv}=window.__JB;
+/* ---- オーブのボスのドット絵(64×64) ---- */
+const C64=f=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;f(x);Ol(x);return cv};
+const Px=(x,X,Y,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),1,1)},
+Rt=(x,X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),w,h)},
+El=(x,cx,cy,rx,ry,c)=>{x.fillStyle=c;for(let y=-ry;y<=ry;y++)for(let i=-rx;i<=rx;i++)if(i*i/(rx*rx||1)+y*y/(ry*ry||1)<=1)x.fillRect(Math.round(cx+i),Math.round(cy+y),1,1)},
+Ln=(x,x0,y0,x1,y1,c,w=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;x.fillStyle=c;for(let i=0;i<=n;i++)x.fillRect(Math.round(x0+(x1-x0)*i/n-(w>>1)),Math.round(y0+(y1-y0)*i/n-(w>>1)),w,w)},
+Sh=(x,cx,cy,rx,ry,dk,bs,lt)=>{El(x,cx,cy,rx,ry,dk);El(x,cx-1,cy-1,Math.max(1,rx-1),Math.max(1,ry-1),bs);El(x,cx-Math.round(rx*.3),cy-Math.round(ry*.3),Math.max(1,rx*.5|0),Math.max(1,ry*.5|0),lt)};
+function Ol(x){const d=x.getImageData(0,0,64,64),a=d.data,o=new Uint8ClampedArray(a),A=(i,j)=>i<0||j<0||i>63||j>63?0:a[(j*64+i)*4+3];
+ for(let j=0;j<64;j++)for(let i=0;i<64;i++)if(!A(i,j)&&(A(i-1,j)||A(i+1,j)||A(i,j-1)||A(i,j+1))){const k=(j*64+i)*4;o[k]=14;o[k+1]=6;o[k+2]=14;o[k+3]=255}
+ x.putImageData(new ImageData(o,64,64),0,0)}
+const RN=s=>()=>(s=(s*9301+49297)%233280)/233280;
+const OB={
+'サラマンダー':()=>C64(x=>{const rk='#3a140c',rl='#6a2a16',rh='#94462a',lv='#ff7a14',hot='#ffd23a',r=RN(5);
+ for(let i=-3;i<=3;i++){const bx=32+i*4,h=9+(Math.abs(i)%2)*4+(i==0?5:0);for(let j=0;j<h;j++){const w=Math.max(0,2-(j/4|0));Rt(x,bx-w,17-j,2*w+1,1,j<h*.35?'#c8280c':j<h*.7?lv:hot)}}
+ [-1,1].forEach(s=>{Ln(x,32+s*17,37,32+s*24,50,rk,6);Ln(x,32+s*17,36,32+s*23,49,rl,3);El(x,32+s*25,54,6,6,rk);El(x,32+s*25,53,4,4,lv);El(x,32+s*25,52,2,3,hot);
+  for(let i=0;i<3;i++)Ln(x,32+s*(22+i*3),48,32+s*(21+i*4),41-i*2,i==1?hot:lv,2);
+  Rt(x,32+s*8-5,51,10,11,rk);Rt(x,32+s*8-4,51,3,10,rl);Rt(x,32+s*8-5,60,10,3,lv)});
+ Sh(x,32,43,16,14,rk,rl,rh);
+ [-1,1].forEach(s=>{Sh(x,32+s*17,35,7,6,rk,rl,rh);Rt(x,32+s*17-3,38,7,1,lv);for(let i=0;i<3;i++)Rt(x,32+s*(15+i*3)-1,29-i*2,2,6+i,i%2?lv:rk)});
+ for(let k=0;k<8;k++){let cx=32+(r()-.5)*26,cy=33+r()*20;for(let j=0;j<6;j++){const nx=cx+(r()-.5)*7,ny=cy+r()*4;Ln(x,cx,cy,nx,ny,lv);if(j%2)Px(x,nx,ny,hot);cx=nx;cy=ny}}
+ El(x,32,46,6,6,'#c8280c');El(x,32,46,4,4,lv);El(x,32,46,2,2,hot);Px(x,31,45,'#fff6c8');
+ Ln(x,26,17,19,8,rk,4);Ln(x,38,17,45,8,rk,4);Px(x,19,7,lv);Px(x,45,7,lv);
+ Sh(x,32,24,9,9,rk,rl,rh);Rt(x,26,22,5,3,hot);Rt(x,33,22,5,3,hot);Rt(x,27,23,3,1,'#fff');Rt(x,34,23,3,1,'#fff');Rt(x,27,29,10,2,lv);Px(x,28,31,'#fff');Px(x,35,31,'#fff');Rt(x,30,26,4,1,rk)}),
+'氷の精霊':()=>C64(x=>{const d0='#16406c',d1='#2f7ab8',d2='#6cc0ec',d3='#c4eeff',wh='#fff',r=RN(9);
+ El(x,32,24,12,16,d1);El(x,32,26,9,17,d2);
+ for(let y=31;y<=62;y++){const w=Math.round(6+(y-31)*.6);Rt(x,32-w,y,2*w+1,1,d1);Rt(x,32-w,y,w,1,d2);Rt(x,32-w+1,y,2,1,d3);Rt(x,32+w-1,y,2,1,d0)}
+ for(let y=36;y<=60;y+=6){Ln(x,32,y,32-6-(y-31)*.5,y+5,d3);Ln(x,32,y,32+6+(y-31)*.5,y+5,d0)}
+ Rt(x,26,31,13,7,d3);Rt(x,27,32,11,1,wh);Rt(x,29,34,7,3,d1);Px(x,32,35,wh);
+ Ln(x,40,32,47,26,d3,3);Ln(x,24,32,18,38,d2,3);Ln(x,47,13,47,58,'#9ad2f0',2);El(x,47,12,3,5,d3);Px(x,47,10,wh);Px(x,47,12,wh);
+ El(x,32,22,6,7,'#eaf8ff');Rt(x,28,21,3,2,'#1fd8ff');Rt(x,34,21,3,2,'#1fd8ff');Px(x,29,21,wh);Px(x,35,21,wh);Rt(x,30,26,4,1,'#9a6a90');
+ for(let i=-3;i<=3;i++){const h=8-Math.abs(i)*2;Rt(x,32+i*3-1,14-h,3,h,i%2?d3:d2);Px(x,32+i*3,14-h,wh)}
+ [[10,18,3],[54,22,2],[8,44,2],[56,48,3],[14,56,2],[52,8,2]].forEach(([a,b,s])=>{Ln(x,a,b-s,a,b+s,d3);Ln(x,a-s,b,a+s,b,d2);Px(x,a,b,wh)});
+ [-1,1].forEach(s=>{for(let k=0;k<4;k++)Ln(x,32+s*7,18+k*3,32+s*(11+k*2),30+k*7,k%2?d3:d2,2)})}),
+'サンダーバード':()=>C64(x=>{const b0='#14143e',b1='#2c3698',b2='#5a6af0',y0='#ffe040',w0='#fffbd0',r=RN(7);
+ [-1,1].forEach(s=>{for(let k=0;k<7;k++){const a=-1.35+k*.27,L=29-k*1.2,x0=32+s*5,y0_=33,x1=x0+s*Math.cos(a)*L,y1=y0_+Math.sin(a)*L;Ln(x,x0,y0_,x1,y1,k%2?b1:b0,5);Ln(x,x0,y0_,x1,y1,b2,2);Ln(x,x0+s*Math.cos(a)*L*.7,y0_+Math.sin(a)*L*.7,x1,y1,y0,3);Px(x,x1,y1,w0)}});
+ Ln(x,28,46,24,60,b1,4);Ln(x,32,48,32,62,b2,4);Ln(x,36,46,40,60,b1,4);Rt(x,23,60,3,2,y0);Rt(x,31,62,3,2,y0);Rt(x,39,60,3,2,y0);
+ Sh(x,32,38,9,14,b0,b1,b2);Rt(x,28,36,9,10,b2);Rt(x,29,37,7,8,'#8a9aff');
+ Sh(x,32,21,7,7,b0,b1,b2);Rt(x,28,19,3,3,y0);Rt(x,34,19,3,3,y0);Px(x,29,20,'#fff');Px(x,35,20,'#fff');Rt(x,31,24,3,2,'#f0a020');Rt(x,30,24,5,1,'#f0a020');Px(x,32,26,'#f0a020');
+ Ln(x,28,14,26,4,y0,2);Ln(x,32,14,32,2,y0,2);Ln(x,36,14,38,4,y0,2);Px(x,26,4,w0);Px(x,32,2,w0);Px(x,38,4,w0);
+ [[6,26],[56,30]].forEach(([a,b])=>{let cx=a,cy=b;for(let j=0;j<5;j++){const nx=cx+(j%2?-4:4),ny=cy+5;Ln(x,cx,cy,nx,ny,j%2?w0:y0,2);cx=nx;cy=ny}})}),
+'タイタンビースト':()=>C64(x=>{const r0='#2e2414',r1='#5a4a30',r2='#85714a',r3='#b09a68',mg='#4a8a2a',mg2='#78c040',am='#ffb830',r=RN(3);
+ [-1,1].forEach(s=>{Rt(x,32+s*9-5,50,10,12,r0);Rt(x,32+s*9-4,50,8,11,r1);Rt(x,32+s*9-4,50,3,10,r2)});
+ Sh(x,32,41,19,15,r0,r1,r2);for(let i=0;i<110;i++){const a=32+(r()-.5)*36,b=28+r()*26;if(((a-32)/19)**2+((b-41)/15)**2<.9)Px(x,a,b,r()<.45?r0:r()<.5?r3:r2)}
+ [-1,1].forEach(s=>{Ln(x,32+s*18,36,32+s*25,52,r0,9);Ln(x,32+s*18,35,32+s*24,51,r1,5);Sh(x,32+s*26,55,8,7,r0,r1,r2);Rt(x,32+s*26-3,51,2,3,r0);Rt(x,32+s*26+1,51,2,3,r0);
+  Sh(x,32+s*18,33,9,8,r0,r1,r2);for(let i=0;i<14;i++)Px(x,32+s*18+(r()-.5)*14,26+r()*5,r()<.6?mg:mg2);
+  Rt(x,32+s*18-1,16,3,11,'#4a2e14');El(x,32+s*18,13,6-(s>0?2:0),5-(s>0?1:0),'#2e7a2a');El(x,32+s*18-1,12,3,3,mg2)});
+ for(let i=0;i<5;i++)Ln(x,24+i*4,18,24+i*4+(i-2)*2,8+Math.abs(i-2)*2,am,3);for(let i=0;i<5;i++)Px(x,24+i*4+(i-2)*2,8+Math.abs(i-2)*2,'#fff0a0');
+ Sh(x,32,22,9,8,r0,r1,r2);Rt(x,24,19,16,3,r0);Rt(x,26,21,4,3,'#7dff5a');Rt(x,34,21,4,3,'#7dff5a');Px(x,27,22,'#fff');Px(x,35,22,'#fff');Ln(x,27,27,36,28,r0,2);Ln(x,32,30,32,36,'#7dff5a');Ln(x,28,36,24,40,'#7dff5a');Ln(x,36,38,41,43,'#7dff5a');
+ [[8,60,3],[54,60,2],[16,62,2]].forEach(([a,b,s])=>El(x,a,b,s,s-1,r1))})};
+/* 描画への組み込み(ボスだけに適用。同じ名前のふつうの敵には影響しない) */
+const OBN={'炎帝イグニス':'サラマンダー','氷結の女王フリージア':'氷の精霊','雷帝ライガ':'サンダーバード','地母の巨神ガイアス':'タイタンビースト'},OBC={};let ob=null;
+{const _md=monDraw;monDraw=function(e,sz,off){ob=e&&e.boss&&OBN[e.n]||null;try{return _md(e,sz,off)}finally{ob=null}}}
+{const _mc=monCv;monCv=function(n){return ob?(OBC[ob]||(OBC[ob]=OB[ob]())):_mc(n)}}
+
+/* ---- 職業の追加 ---- */
+const SKn=(j,i,n,L,cat,o)=>Object.assign({id:j+i,n,cat,get lv(){const Lv=P&&P.jl?P.jl[j]:1;return P&&((P.job==j&&Lv>=L)||(P.jp&&P.jp[j]>=180))?0:999},jl:L},o);
+const U=(m)=>({t:'ult',m,hp:.07,pierce:1,cd:6});
+const NJ=[
+{id:'mk',n:'僧侶',em:'🙏',s:'宗教史・仏教とキリスト教',d:'祈りで仲間を癒やす聖職者。回復と守りが得意。',a:.9,f:1.1,h:1.1,
+ sk:[['読経の響き',1,'歴史',{t:'atk',m:3.2,st:.5,cd:2}],['聖水の祈り',2,'歴史',{t:'heal',f:.55,cure:1,cd:3}],['五戒の結界',4,'歴史',{t:'guard',turns:4,cd:5}],['菩提の悟り',6,'歴史',{t:'buff',turns:4,cd:7}],['天上の福音',8,'歴史',U(8.5)]]},
+{id:'ni',n:'忍者',em:'🥷',s:'日本史・戦国〜江戸',d:'影に生きる諜報者。連続攻撃に優れるが、守りは薄い。',a:1.2,f:.85,h:.95,
+ sk:[['手裏剣',1,'歴史',{t:'atk',m:2.3,hits:2,cd:2}],['隠れ身の術',2,'歴史',{t:'guard',turns:2,cd:3}],['火遁の術',4,'歴史',{t:'atk',m:4.4,cd:4}],['影分身',6,'歴史',{t:'buff',turns:3,cd:6}],['伊賀の秘奥義',8,'歴史',U(9.5)]]},
+{id:'gl',n:'剣闘士',em:'🏛️',s:'古代ローマ・コロッセオ',d:'闘技場で戦う戦士。攻撃力が高く、体力もある。',a:1.3,f:1.0,h:1.05,
+ sk:[['コロッセオの一撃',1,'歴史',{t:'atk',m:3.8,cd:2}],['盾打ち',2,'歴史',{t:'atk',m:3,st:.6,cd:3}],['皇帝の親指',4,'公民',{t:'heal',f:.4,cd:4}],['闘技場の咆哮',6,'歴史',{t:'buff',turns:3,cd:6}],['パンとサーカス',8,'公民',U(10)]]},
+{id:'fa',n:'ファラオ',em:'🏺',s:'古代エジプト・王国',d:'太陽神の化身とされた王。守りと回復に優れる。',a:1.0,f:1.2,h:1.2,
+ sk:[['ナイルの恵み',1,'地理',{t:'heal',f:.5,cure:1,cd:3}],['ピラミッドの守り',2,'歴史',{t:'guard',turns:4,cd:5}],['太陽神ラーの光',4,'歴史',{t:'atk',m:4,cd:3}],['ミイラの呪い',6,'歴史',{t:'atk',m:3.4,st:.6,cd:4}],['王家の復活',8,'歴史',{t:'ult',m:8.5,hp:.1,pierce:1,cd:7}]]},
+{id:'mo',n:'騎馬遊牧民',em:'🐎',s:'モンゴル帝国・ユーラシア',d:'草原を駆ける騎馬の民。速攻に優れる。',a:1.2,f:.9,h:1.0,
+ sk:[['騎射',1,'歴史',{t:'atk',m:2.4,hits:2,cd:2}],['草原の疾走',2,'地理',{t:'buff',turns:3,cd:5}],['包囲殲滅',4,'歴史',{t:'atk',m:4.6,st:.4,cd:4}],['駅伝制の補給',6,'歴史',{t:'heal',f:.5,cd:4}],['世界帝国の進軍',8,'歴史',U(10)]]},
+{id:'al',n:'錬金術師',em:'⚗️',s:'中世〜ルネサンス・科学',d:'賢者の石を求めた探究者。多彩な薬と術を使いこなす。',a:1.1,f:.9,h:1.0,
+ sk:[['爆薬の調合',1,'歴史',{t:'atk',m:3.5,cd:2}],['万能薬',2,'歴史',{t:'heal',f:.4,cure:1,cd:2}],['金属変成',4,'歴史',{t:'buff',turns:3,cd:6}],['賢者の石',6,'歴史',{t:'heal',f:.65,cure:1,cd:5}],['大いなる業',8,'歴史',U(9.5)]]},
+{id:'iv',n:'発明家',em:'⚙️',s:'産業革命・技術の発展',d:'機械で世界を変えた技術者。連続攻撃と大技が得意。',a:1.15,f:1.0,h:1.0,
+ sk:[['蒸気機関',1,'歴史',{t:'atk',m:3.6,cd:2}],['紡績機の連打',2,'歴史',{t:'atk',m:1.9,hits:3,cd:3}],['鉄道の突進',4,'歴史',{t:'atk',m:5,st:.4,cd:4}],['電信の速報',6,'歴史',{t:'buff',turns:3,cd:6}],['万国博覧会',8,'歴史',U(10)]]},
+{id:'di',n:'外交官',em:'🕊️',s:'ウィーン会議・近代外交',d:'言葉と交渉で戦う使節。守りと補助が得意。',a:.85,f:1.2,h:1.1,
+ sk:[['勢力均衡',1,'公民',{t:'guard',turns:4,cd:5}],['同盟の締結',2,'歴史',{t:'buff',turns:4,cd:7}],['条約の調停',4,'公民',{t:'heal',f:.55,cure:1,cd:4}],['最後通牒',6,'歴史',{t:'atk',m:4,st:.5,cd:3}],['会議は踊る',8,'歴史',U(8.5)]]},
+{id:'on',n:'陰陽師',em:'☯️',s:'日本史・平安時代',d:'式神と呪術を操る術者。術の威力が高い。',a:1.0,f:.95,h:1.0,
+ sk:[['式神招来',1,'歴史',{t:'atk',m:3.6,cd:2}],['五芒星の結界',2,'歴史',{t:'guard',turns:3,cd:4}],['祓いの舞',4,'歴史',{t:'heal',f:.5,cure:1,cd:4}],['天文の予見',6,'歴史',{t:'buff',turns:4,cd:7}],['百鬼夜行',8,'歴史',U(9.5)]]},
+{id:'pi',n:'海賊',em:'🏴‍☠️',s:'大航海時代・私掠船',d:'海を荒らす自由な略奪者。攻撃力が高く、体力は低め。',a:1.25,f:.9,h:1.05,
+ sk:[['カトラスの乱舞',1,'地理',{t:'atk',m:2.6,hits:2,cd:2}],['砲撃',2,'地理',{t:'atk',m:4.4,cd:3}],['略奪',4,'地理',{t:'atk',m:3.4,st:.3,cd:3}],['酒盛り',6,'歴史',{t:'heal',f:.45,cd:3}],['財宝の呪い',8,'地理',U(9.5)]]}];
+NJ.forEach(j=>{JOBS.push(j);j.sk.forEach(([n,L,c,o],i)=>SKL.push(SKn(j.id,i,n,L,c,o)))});
+
+/* ---- 転職メニュー(職業が増えたのでページ分け) ---- */
+const JN=()=>JOBS.find(j=>j.id==P.job);let pg=0;
+window.jobMenu2=function(l,p){mode='p';syncJ();if(p!=null)pg=p;const per=6,pages=Math.ceil(JOBS.length/per);pg=(pg+pages)%pages;const c=JN(),
+ back=()=>{if(l&&l.tp)goMap();else{mode='map';enter(l)}};
+ ui(`【転職の神殿】<br>${c?`いまの職業:${c.em}${c.n} 職業Lv${P.jl[c.id]}`:'まだ職業についていない。'}<br>どの職業につく?(職業ごとに経験は別々に貯まる)  ${pg+1}/${pages}ページ`,
+  [...JOBS.slice(pg*per,pg*per+per).map(j=>[`${j.em}${j.n} Lv${jlv(j.id)}${jlv(j.id)>=8?'★':''}`,()=>jobInfo2(j,l)]),['次のページ',()=>jobMenu2(l,pg+1)],['戻る',back]])};
+function jobInfo2(j,l){const lv=jlv(j.id);
+ ui(`${j.em}<b>${j.n}</b>(${j.s})<br>${j.d}<br>能力:攻×${j.a} 守×${j.f} HP×${j.h}<br>${j.sk.map(k=>`Lv${k[1]} ${lv>=k[1]?'●':'○'}${k[0]}`).join(' / ')}`,
+  [[P.job==j.id?'すでにこの職業':'この職業につく',()=>{P.job=j.id;P.hp=Math.min(P.hp,mhp());syncJ();save();ui(`${P.nm}は ${j.n} になった!<br>敵を倒すと職業経験が貯まり、新しい特技・呪文を覚える。<br>(Lv8までマスターした職業の特技は、転職しても使える)`,[['戻る',()=>jobMenu2(l)]])}],['戻る',()=>jobMenu2(l)]])}
+{const _e=enter;enter=function(l){if(l&&l.tp&&!(P&&P.dk)){mode='p';return jobMenu2(l)}return _e(l)}}
+
+/* ---- 転職の神殿を、霧が晴れた三つの大陸に置く ---- */
+[['クレイオの神殿',200,62]].forEach(([n,tx,ty])=>{let b=1e9,bx=0,by=0;
+ for(const i of RE){const x=i%W,y=i/W|0;if(M[y][x]!=2||!window.__ZONE(x,y)||LS.some(l=>Math.hypot(l.x-x,l.y-y)<9))continue;const d=Math.hypot(x-tx,y-ty);if(d<b){b=d;bx=x;by=y}}
+ if(b<1e9){const l={k:'T',n,x:bx,y:by,tp:1};LS.push(l);LC[by*W+bx]=l}});
+})();
+
+
+/* ===== v56 patch: 転職の神殿の内装(ダーマ神殿ふう) ===== */
+(()=>{
+const{JOBS,syncJ,jlv}=window.__JB,JN=()=>JOBS.find(j=>j.id==P.job);
+/* ---- 内装の絵(ステンドグラス・光の筋・祈りの円) ---- */
+const deco=()=>{const t=Date.now()/400;
+ [3,7,11].forEach(x=>{const X=x*32+6;g.fillStyle='#2a2036';g.fillRect(X-2,2,28,38);
+  ['#d84a4a','#e8b838','#4a90e0','#58c070'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(X+(i%2)*12,4+(i>>1)*17,11,16)});
+  g.fillStyle='#2a2036';g.fillRect(X+10,4,2,34);g.fillRect(X,20,24,2);
+  const gr=g.createLinearGradient(0,40,0,230);gr.addColorStop(0,'rgba(255,240,180,.24)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.moveTo(X,40);g.lineTo(X+24,40);g.lineTo(X+60,230);g.lineTo(X-36,230);g.fill()});
+ const cx=7*32+16,cy=4*32+22;g.save();g.lineWidth=2;g.strokeStyle=`rgba(120,220,255,${.55+.3*Math.sin(t)})`;
+ g.beginPath();g.ellipse(cx,cy,46,17,0,0,7);g.stroke();g.beginPath();g.ellipse(cx,cy,30,10,0,0,7);g.stroke();
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+t*.3;g.fillStyle='rgba(255,230,140,.9)';g.fillRect(cx+Math.cos(a)*46-1.5,cy+Math.sin(a)*17-1.5,3,3)}g.restore()};
+{const _td=tdraw;tdraw=function(){_td();if(TW&&TW.tp&&(mode=='t'||mode=='td'))deco()}}
+/* ---- 神殿の中 ---- */
+function templeIn(l){const w=15,h=11,m=[];for(let y=0;y<h;y++){m[y]=[];for(let x=0;x<w;x++)m[y][x]=(x==0||y==0||x==w-1||y==h-1)?11:0}
+ for(let y=2;y<h-1;y++)m[y][7]=1;[5,6,8,9].forEach(x=>m[2][x]=1);m[3][6]=1;m[3][8]=1;m[h-1][7]=7;
+ const n=[{x:7,y:3,e:'🧙',t:'J'},{x:4,y:5,e:'🧔',t:'jm',q:0},{x:10,y:5,e:'👴',t:'jm',q:1},{x:10,y:8,e:'👴',t:'jm',q:2},{x:7,y:1,e:'🗿',t:'f'}];
+ [[5,2],[9,2],[6,9],[8,9]].forEach(([x,y])=>n.push({x,y,e:'🕯️',t:'f'}));
+ [[3,3],[11,3],[3,6],[11,6]].forEach(([x,y])=>n.push({x,y,e:'🏛️',t:'f'}));
+ [[2,2,'📚'],[12,2,'📚'],[2,8,'📜'],[12,8,'📜']].forEach(([x,y,e])=>n.push({x,y,e,t:'f'}));
+ try{HK.length=0}catch(e){}try{PD=null;MV=null}catch(e){}
+ TW={l,m,n,sd:3,x:7,y:9,fx:0,fy:-1,fl:'#8a8cac',nm:l.n,tp:1};mode='t';try{FD=24}catch(e){}tc()}
+const ML=[['騎士は、封建の世に主君へ誓いを立てた。守りの職業じゃよ。','武士の「一所懸命」…。土地をかけて戦った者の一撃は重い。','哲学者はポリスの広場で問い続けた。問いこそ、最強の呪文じゃ。'],
+['航海者と海賊は同じ海を行く。違うのは、法の内か外かだけじゃ。','錬金術師は金を作れなんだが、化学の礎を築いた。失敗も歴史の財産じゃ。','発明家の蒸気機関が世界を変えた。産業革命は「職業」そのものを変えたのだ。'],
+['僧侶の祈りは人々の心を支えた。回復の力は、ただの魔法ではないぞ。','ファラオは神の化身。ナイルの恵みを治める王じゃった。','外交官の武器は言葉。ウィーン会議では、戦わずに国境が引かれたのだ。']];
+const monk=o=>{const L=ML[o.q];ui(`${o.p||'🧔'}修道士「${L[R(L.length)]}」`,[['閉じる',tc]])};
+const talkJ=()=>{const L=['職業は全部で16種ある。どれも歴史に名を残した「役割」じゃ。','敵を倒すと、いま就いている職業の経験が貯まる。職業レベルが上がると、新しい特技や呪文を覚えるぞ。','Lv2・4・6・8で新しい技を覚える。最後の技は、とてつもない大技じゃ。','別の職業に変わっても、これまでの職業レベルは消えぬ。さらに、職業をLv8までマスターすれば、その職業の特技は転職しても使えるぞ。','おぬしの能力(攻・守・HP)も、職業によって少しずつ変わる。好きなものを選ぶがよい。'];let i=0;
+ const nx=()=>{if(i>=L.length)return priest();ui(`🧙神官長「${L[i++]}」`,[['つづき',nx]])};nx()};
+function priest(){syncJ();const c=JN();ui(`🧙神官長「ようこそ、転職の神殿へ。<br>ここでは、歴史に名を残した者たちの『役割』を授けておる。<br>${c?`いまの${P.nm}は ${c.n}(職業Lv${P.jl[c.id]})じゃな。`:`${P.nm}よ、まだ何者でもないようじゃな。`}」`,
+ [['職業を変える',()=>jobMenu2(TW.l)],['職業について聞く',talkJ],['やめる',tc]])}
+const flash=done=>{let k=0;mode='td';const iv=setInterval(()=>{tdraw();const a=k<10?k/10:Math.max(0,(20-k)/10);g.fillStyle=`rgba(255,255,235,${a*.95})`;g.fillRect(0,0,480,352);if(++k>20){clearInterval(iv);done()}},40)};
+/* ---- 転職メニュー(神殿のなかでは、儀式つき) ---- */
+let pg=0;
+window.jobMenu2=function(l,p){mode='p';syncJ();if(p!=null)pg=p;const per=6,pages=Math.ceil(JOBS.length/per);pg=(pg+pages)%pages;const c=JN(),
+ back=()=>{if(TW&&TW.tp)tc();else if(l&&l.tp)goMap();else{mode='map';enter(l)}};
+ ui(`【転職の神殿】<br>${c?`いまの職業:${c.em}${c.n} 職業Lv${P.jl[c.id]}`:'まだ職業についていない。'}<br>どの職業につく?(職業ごとに経験は別々に貯まる)  ${pg+1}/${pages}ページ`,
+  [...JOBS.slice(pg*per,pg*per+per).map(j=>[`${j.em}${j.n} Lv${jlv(j.id)}${jlv(j.id)>=8?'★':''}`,()=>info(j,l)]),['次のページ',()=>jobMenu2(l,pg+1)],['戻る',back]])};
+function info(j,l){const lv=jlv(j.id),inT=TW&&TW.tp;
+ ui(`${j.em}<b>${j.n}</b>(${j.s})<br>${j.d}<br>能力:攻×${j.a} 守×${j.f} HP×${j.h}<br>${j.sk.map(k=>`Lv${k[1]} ${lv>=k[1]?'●':'○'}${k[0]}`).join(' / ')}`,
+  [[P.job==j.id?'すでにこの職業':'この職業につく',()=>{if(P.job==j.id)return jobMenu2(l);
+   const fin=()=>{P.job=j.id;P.hp=Math.min(P.hp,mhp());syncJ();save();ui(`🙏 まばゆい光が${P.nm}を包んだ…<br>${P.nm}は <b>${j.n}</b> になった!<br>敵を倒すと職業経験が貯まり、新しい特技・呪文を覚える。<br>(Lv8までマスターした職業の特技は、転職しても使える)`,[['戻る',()=>jobMenu2(l)]])};
+   if(!inT)return fin();
+   ui(`🧙神官長「よろしい。祈りの円の中で、目を閉じなさい。…${j.n}の魂が、おぬしに宿るであろう。」`,[['祈る',()=>flash(()=>{mode='t';fin()})],['やめる',()=>jobMenu2(l)]])}],['戻る',()=>jobMenu2(l)]])}
+/* ---- 動きの処理・入口 ---- */
+{const _t=tmv;tmv=function(dx,dy){if(mode=='t'&&TW&&TW.tp){const x=TW.x+dx,y=TW.y+dy,o=TW.n.find(o=>o.x==x&&o.y==y);
+ if(o&&(o.t=='J'||o.t=='jm')){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return o.t=='J'?priest():monk(o)}
+ if(TW.m[y]&&TW.m[y][x]==7){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return ui('神殿を出ますか?',[['やめる',tc],['神殿を出る',()=>goMap()]])}}
+ return _t(dx,dy)}}
+{const _e=enter;enter=function(l){if(l&&l.tp)return templeIn(l);return _e(l)}}
+window.__TI=templeIn;
+})();
+
+
+/* ===== v57 patch: ミルドの台詞(四つのオーブがそろったあと)を「門が開いた」に変更 ===== */
+{const _r=royal;royal=function(n){
+ if(P&&P.p2&&n&&n.w=='M'&&(P.orb||[]).length>=4){
+  if(!P.mgate){P.mgate=1;save();return cs([[2,'宮廷賢者ミルド','「四つのオーブ…確かに。これで、次元の門が開いたぞ!」'],[2,'宮廷賢者ミルド','「門は、この城のすぐそば、東南に現れた。四つのオーブに共鳴して、光を放っておるはずじゃ。」'],[2,'宮廷賢者ミルド','「門の向こうは、光も名前も忘れられた闇の世界じゃ。薬草と装備を整え、心して進むのじゃぞ、'+P.nm+'。」']],()=>{mode='map';goMap()})}
+  return ui('宮廷賢者ミルド「次元の門は開いておる。この城の東南じゃ。向こうは闇の世界、薬草と装備を整えてから行くのじゃぞ。」',[['閉じる',tc]])}
+ return _r.apply(this,arguments)}}
+
+
+/* ===== v58 patch: 次元の門の場所を地図に表示(世界地図の印+フィールドの矢印)/ミルドの台詞に反映 ===== */
+(()=>{
+const gate=()=>LS.find(l=>l.k=='G'&&!l.dg),on=()=>P&&!P.dk&&P.p2&&(P.orb||[]).length>=4&&gate();
+/* 世界地図:紫のひし形と「次元の門」の文字 */
+{const _w=wmap;wmap=function(){_w();const l=on();if(l){const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22,x=ox+(l.x+.5)*s,y=oy+(l.y+.5)*s;
+ g.save();g.strokeStyle='rgba(216,176,255,.95)';g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.stroke();
+ g.fillStyle='#b070ff';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+4,y);g.lineTo(x,y+5);g.lineTo(x-4,y);g.fill();
+ g.font='bold 12px '+FN;g.textAlign='left';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('次元の門',x+11,y+4);g.fillStyle='#fff';g.fillText('次元の門',x+11,y+4);g.restore()}}}
+/* フィールド:画面内なら光る輪、画面の外なら方角の矢印と距離 */
+
+/* ミルドの台詞:地図に印がついたことを伝える */
+{const _r=royal;royal=function(n){
+ if(P&&P.p2&&n&&n.w=='M'&&(P.orb||[]).length>=4){
+  if(!P.mgate){P.mgate=1;save();return cs([[2,'宮廷賢者ミルド','「四つのオーブ…確かに。これで、次元の門が開いたぞ!」'],[2,'宮廷賢者ミルド','「門は、この城のすぐそば、東南に現れた。世界地図に印をつけておいた。紫に光るのが、そうじゃ。」'],[2,'宮廷賢者ミルド','「門の向こうは、光も名前も忘れられた闇の世界じゃ。薬草と装備を整え、心して進むのじゃぞ、'+P.nm+'。」']],()=>{mode='map';goMap()})}
+  return ui('宮廷賢者ミルド「次元の門は開いておる。世界地図で紫に光っておるのが、そうじゃ。向こうは闇の世界、薬草と装備を整えてから行くのじゃぞ。」',[['閉じる',tc]])}
+ return _r.apply(this,arguments)}}
+})();
+
+
+/* ===== v59 patch: 暗さ・霧・門の渦・神殿の建物(マップ描画の修正と追加)/ 忘却界のモンスター刷新 / 職業ポイント表示 ===== */
+(()=>{
+const{JOBS,jlv}=window.__JB,JT=[0,6,16,32,55,85,125,180],inZ=window.__ZONE;
+const open=()=>!!(P&&(P.p2||(P.cl||[]).includes(4))),dkw=()=>!!(P&&P.dk),opened=()=>!!(P&&P.p2&&(P.orb||[]).length>=4);
+const cam=()=>{const mm=typeof MV!='undefined'&&MV&&mode=='map',fx=P.px+(mm?MV.dx*MV.p:0),fy=P.py+(mm?MV.dy*MV.p:0);return{fx,fy,cx:Math.max(0,Math.min(W-VW,fx-7)),cy:Math.max(0,Math.min(H-VH,fy-5))}};
+/* ---- 次元の門: 大きな黒い渦(開く前は、オーブの窪みのある封印の輪) ---- */
+const vortex=(sx,sy,t,R)=>{g.save();g.translate(sx,sy+4);g.scale(1,.8);
+ const gr=g.createRadialGradient(0,0,2,0,0,R);gr.addColorStop(0,'#000');gr.addColorStop(.55,'#08030f');gr.addColorStop(.85,'#2a1050');gr.addColorStop(1,'rgba(110,50,200,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+ for(let k=0;k<4;k++){g.beginPath();for(let i=0;i<=40;i++){const a=k*Math.PI/2+i*.16-t*2.2,r=3+i*(R-6)/40,x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=k%2?'rgba(170,110,255,.75)':'rgba(90,40,160,.85)';g.lineWidth=3;g.stroke()}
+ g.strokeStyle='rgba(190,140,255,.6)';g.lineWidth=2;g.beginPath();g.arc(0,0,R-2,0,7);g.stroke();
+ for(let i=0;i<8;i++){const a=i*.8+t*1.5,r=R*(.35+.6*((t*.5+i*.13)%1));g.fillStyle='rgba(230,210,255,.85)';g.fillRect(Math.cos(a)*r,Math.sin(a)*r,2,2)}g.restore()};
+const sealed=(sx,sy)=>{g.save();g.translate(sx,sy);g.fillStyle='rgba(10,5,20,.9)';g.beginPath();g.arc(0,0,24,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#6a6a7a';g.beginPath();g.arc(0,0,26,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='#a8a8b8';g.stroke();
+ const oc={'炎':'#ff6a2a','氷':'#5ad8ff','雷':'#ffe040','大地':'#6ad850'},ON=P.orb||[];['炎','氷','雷','大地'].forEach((n,i)=>{const a=i*Math.PI/2-Math.PI/2,x=Math.cos(a)*26,y=Math.sin(a)*26;g.fillStyle=ON.includes(n)?oc[n]:'#2a2a34';g.beginPath();g.arc(x,y,5,0,7);g.fill();g.lineWidth=1;g.strokeStyle='#ddd';g.stroke()});g.restore()};
+/* ---- 転職の神殿: 一つの建物(横3マス×縦2マス。入口は下の中央) ---- */
+let TB=null;const tbuild=()=>{if(TB)return TB;const c=document.createElement('canvas');c.width=96;c.height=64;const x=c.getContext('2d'),R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)};
+ R(2,54,92,9,'#a8a090');R(4,54,88,3,'#e0d8c8');R(8,49,80,5,'#d0c8b8');R(8,49,80,1,'#f0e8d8');
+ [8,22,36,56,70,84].forEach(a=>{R(a,23,6,26,'#ece8dc');R(a+4,23,2,26,'#b8b2a2');R(a,22,6,2,'#f4f0e4');R(a-1,48,8,2,'#d0c8b8');for(let y=26;y<48;y+=5)R(a+1,y,1,3,'#d0cabc')});
+ R(2,15,92,8,'#d8d0c0');R(2,15,92,2,'#f0e8d8');R(2,21,92,2,'#a89870');for(let a=6;a<92;a+=8)R(a,17,4,3,'#c0b090');
+ x.fillStyle='#e8e4d8';x.beginPath();x.moveTo(0,15);x.lineTo(48,0);x.lineTo(96,15);x.fill();x.fillStyle='#c8c0b0';x.beginPath();x.moveTo(8,14);x.lineTo(48,3);x.lineTo(88,14);x.fill();
+ x.fillStyle='#ffd23a';x.beginPath();x.arc(48,10,3.5,0,7);x.fill();x.strokeStyle='#ffd23a';x.lineWidth=1;for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.moveTo(48+Math.cos(a)*5,10+Math.sin(a)*5);x.lineTo(48+Math.cos(a)*7.5,10+Math.sin(a)*7.5);x.stroke()}
+ R(42,28,12,22,'#1a1030');x.fillStyle='#1a1030';x.beginPath();x.arc(48,28,6,Math.PI,0);x.fill();
+ const dg=x.createLinearGradient(0,26,0,50);dg.addColorStop(0,'#9a7aff');dg.addColorStop(1,'#e8d8ff');x.fillStyle=dg;R(44,31,8,19,dg);x.beginPath();x.arc(48,31,4,Math.PI,0);x.fill();
+ x.strokeStyle='#5a5448';x.lineWidth=1;x.strokeRect(.5,15.5,95,7);return TB=c};
+/* ---- 描画(毎フレームの地図描画に重ねる) ---- */
+const FOGTXT='';
+const fogDraw=(cx,cy)=>{const t=Date.now()/900;for(let y=Math.floor(cy);y<=cy+VH+1;y++)for(let x=Math.floor(cx);x<=cx+VW+1;x++){if(x<0||y<0||x>=W||y>=H||!inZ(x,y))continue;g.fillStyle='rgba(4,2,8,.95)';g.fillRect((x-cx)*T,(y-cy)*T,T+1,T+1)}
+ for(let y=Math.floor(cy)-1;y<=cy+VH+1;y++)for(let x=Math.floor(cx)-1;x<=cx+VW+1;x++){if(x<0||y<0||x>=W||y>=H||!inZ(x,y))continue;
+  const h=hs(x,y),sx=(x-cx)*T+16+Math.sin(t+h*9)*7,sy=(y-cy)*T+16+Math.cos(t*.8+h*7)*6,r=20+6*Math.sin(t*1.3+h*11);
+  const gr=g.createRadialGradient(sx,sy,2,sx,sy,r);gr.addColorStop(0,'rgba(48,38,60,.55)');gr.addColorStop(1,'rgba(10,6,16,0)');g.fillStyle=gr;g.fillRect(sx-r,sy-r,r*2,r*2)}};
+const jpPanel=()=>{const j=JOBS.find(j=>j.id==P.job);if(!j)return;const p=(P.jp||{})[j.id]||0,l=jlv(j.id),nx=l>=8?null:JT[l],pv=JT[l-1],w=l>=8?1:(p-pv)/(nx-pv);
+ g.save();g.fillStyle='rgba(10,6,24,.8)';g.fillRect(6,6,152,36);g.strokeStyle='#6a4aa8';g.lineWidth=1;g.strokeRect(6.5,6.5,151,35);g.textAlign='left';g.fillStyle='#fff';g.font='12px '+FN;g.fillText(`${j.em}${j.n}  Lv${l}`,12,21);
+ g.fillStyle='#2a2040';g.fillRect(12,28,92,7);g.fillStyle='#b070ff';g.fillRect(12,28,Math.round(92*Math.max(0,Math.min(1,w))),7);g.font='10px '+FN;g.fillStyle='#e8d0ff';g.fillText(l>=8?'MASTER':`${p}/${nx}`,108,35);g.restore()};
+{const _m=mdraw;mdraw=function(){_m();if(!P)return;const{cx,cy,fx,fy}=cam(),t=Date.now()/400;
+ /* 門・神殿 */
+ LS.forEach(l=>{if(l.x<0)return;const sx=(l.x-cx)*T+16,sy=(l.y-cy)*T+16;if(sx<-60||sx>540||sy<-60||sy>410)return;
+  if(l.k=='G'){if(l.dg||opened())vortex(sx,sy,t,46);else sealed(sx,sy)}
+  else if(l.tp&&open())window.__V60.templeIcon((l.x-cx)*T,(l.y-cy)*T,M[l.y][l.x])});
+ let hud=0;
+ if(dkw()){g.globalCompositeOperation='multiply';g.fillStyle='#7a5aa8';g.fillRect(0,0,480,352);g.globalCompositeOperation='source-over';
+  const gr=g.createRadialGradient(240,176,26,240,176,210);gr.addColorStop(0,'rgba(10,0,30,0)');gr.addColorStop(.3,'rgba(6,0,20,.6)');gr.addColorStop(1,'rgba(0,0,6,.98)');g.fillStyle=gr;g.fillRect(0,0,480,352);hud=1}
+ else if(!open()){fogDraw(cx,cy);hud=1}
+ else{/* 門の方角(開いたあと・現世) */const gt=LS.find(l=>l.k=='G'&&!l.dg);if(gt&&opened()&&!P.dk){const sx=(gt.x-cx)*T+16,sy=(gt.y-cy)*T+16,d=Math.round(Math.hypot(gt.x-fx,gt.y-fy));g.save();g.textAlign='center';g.font='bold 13px '+FN;g.lineWidth=3;
+  if(!(sx>0&&sx<480&&sy>0&&sy<352)){const px=(fx-cx)*T+16,py=(fy-cy)*T+16,a=Math.atan2(gt.y-fy,gt.x-fx),dx=Math.cos(a),dy=Math.sin(a);let k=1e9;
+   if(dx>0)k=Math.min(k,(450-px)/dx);else if(dx<0)k=Math.min(k,(30-px)/dx);if(dy>0)k=Math.min(k,(322-py)/dy);else if(dy<0)k=Math.min(k,(30-py)/dy);
+   const ax=px+dx*k,ay=py+dy*k;g.translate(ax,ay);g.rotate(a);g.fillStyle='#b070ff';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,0);g.lineTo(-8,-10);g.lineTo(-3,0);g.lineTo(-8,10);g.closePath();g.fill();g.stroke();g.rotate(-a);g.translate(-ax,-ay);
+   g.lineWidth=3;g.strokeStyle='#000';const tx=ax-dx*34,ty=ay-dy*24+4;g.strokeText(`次元の門 ${d}歩`,tx,ty);g.fillStyle='#e8d0ff';g.fillText(`次元の門 ${d}歩`,tx,ty)}
+  else{g.strokeStyle='#000';g.strokeText('次元の門',sx,sy-52);g.fillStyle='#e8d0ff';g.fillText('次元の門',sx,sy-52)}g.restore()}}
+ if(hud)try{hudDraw()}catch(e){}
+ jpPanel()}}
+/* 世界地図: 神殿のしるし */
+{const _w=wmap;wmap=function(){_w();if(P&&!P.dk&&open()){const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22;LS.forEach(l=>{if(!l.tp)return;const x=ox+(l.x+.5)*s,y=oy+(l.y+.5)*s;g.fillStyle='#fff6d0';g.beginPath();g.moveTo(x-5,y-1);g.lineTo(x,y-6);g.lineTo(x+5,y-1);g.fill();g.fillRect(x-4,y-1,8,5);g.fillStyle='#8a6a20';g.fillRect(x-1,y+1,2,3)})}}}
+/* ---- 忘却界のモンスター(名前も数も刷新) ---- */
+function sp(name,hue,N){let s=[...name].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,11);const r=()=>((s=(s*1664525+1013904223)>>>0)/4294967296),
+ G=Array.from({length:N},()=>Array(N).fill(0)),hw=N>>1,cx=hw-1,y0=N*.15|0,y1=N*.88|0;
+ for(let y=y0;y<y1;y++){const t=(y-y0)/(y1-y0),w=Math.max(2,(hw*(.35+.65*Math.sin(Math.PI*Math.min(1,t*1.2+.08)))*(.75+r()*.5))|0);for(let k=0;k<w;k++)G[y][cx-k]=1}
+ for(let i=0,n=5+(r()*5|0);i<n;i++){let x=cx-((r()*hw*.9)|0),y=y0+((r()*(y1-y0))|0),dx=r()<.6?-1:0,dy=r()<.5?-1:1;for(let k=0,l=3+(r()*7|0);k<l;k++){x+=dx;y+=dy;if(x>=0&&y>=0&&y<N)G[y][x]=1;if(r()<.3)dx=r()<.5?-1:0}}
+ for(let y=0;y<N;y++)for(let x=0;x<hw;x++)G[y][N-1-x]=G[y][x];
+ const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');
+ for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(G[y][i]){const ed=!G[y-1]||!G[y-1][i]||!G[y][i-1]||!G[y][i+1]||!G[y+1]||!G[y+1][i];x.fillStyle=`hsl(${hue},${ed?55:35}%,${ed?42:10+((y/N)*18|0)}%)`;x.fillRect(i,y,1,1)}
+ const ey=y0+((y1-y0)*.32|0),ex=cx-1-(r()*3|0),eh=(hue+170)%360;x.fillStyle=`hsl(${eh},100%,75%)`;[ex,N-2-ex].forEach(a=>{x.fillRect(a,ey,2,2)});if(r()<.5)x.fillRect(cx,ey-3,2,2);x.fillStyle='#fff';[ex,N-2-ex].forEach(a=>x.fillRect(a,ey,1,1));return cv}
+const SG=(n,t,m)=>({n,t,m});
+const DM=[
+[['シャドウ・ストーカー','🌑',270,SG('影縫いの刃','dbl',.8)],['ナイトメア・シェード','👻',250,SG('悪夢のささやき','sil')],['ヴォイド・クロウラー','🐛',200,SG('虚無の捕食','drn',1.1)],['ブラック・ウィスプ','🕯️',310,SG('黒炎の抱擁','fire',1.4)],['ネクロ・ドール','🧸',330,SG('呪詛の人形針','cur')],['グルーム・ハウンド','🐺',220,SG('絶望の咆哮','hit',1.5)],['ファントム・エッジ','🗡️',285,SG('幻影連斬','dbl',.9)],['ミスト・レイス','🌫️',190,SG('凍える霧','stn')]],
+[['グレイヴ・ウォーデン','🪦',350,SG('墓守の一撃','hit',1.7)],['ブラッド・トーラー','🔔',25,SG('弔いの鐘','stn')],['ディスペル・セイジ','🔮',160,SG('解呪の魔眼','sil')],['グリモワール・ブランク','📖',55,SG('白紙の書の呪い','cur')],['ペイル・ランタン','🏮',205,SG('蒼白の灯火','fire',1.5)],['カオス・アーカイブ','📚',35,SG('禁書の奔流','fire',1.6)],['クロノ・リーパー','🕰️',285,SG('刻の刈り取り','hit',1.8)],['サイレンス・クワイア','🎼',245,SG('沈黙の合唱','sil')]],
+[['ミラージュ・マスク','🎭',320,SG('虚像の舞踏','dbl',1)],['ストーン・センチネル','🗿',210,SG('石化の凝視','stn')],['ヴォイド・アポストル','🕴️',275,SG('虚無の祝福','drn',1.3)],['アビス・リヴァイアサン','🌊',190,SG('深海の大渦','fire',1.7)],['ブロークン・レガリア','👑',340,SG('王権の崩落','hit',1.9)],['アビス・ゲイザー','👁️',260,SG('深淵の邪眼','cur')],['ジャッジメント・スケール','⚖️',45,SG('断罪の天秤','hit',1.9)],['ブラックミラー・ナイト','🛡️',230,SG('鏡面反転斬','dbl',1.1)]],
+[['ラスト・ライブラリアン','📜',300,SG('終焉の蔵書','fire',1.8)],['ヴォイド・サーペント','🐍',150,SG('虚空の大蛇','drn',1.5)],['スター・イーター','🌌',265,SG('星喰らいの顎','hit',1.9)],['メモリー・リッチ','💀',15,SG('記憶の屍術','cur')],['エンド・テイラー','🗣️',235,SG('終わりの物語','sil')],['エクリプス・アイ','🌘',280,SG('日蝕の邪眼','stn')],['ネクロ・クロニクル','⚰️',120,SG('亡国年代記','fire',1.9)],['ブランク・プリンス','🤴',200,SG('白紙の王権','dbl',1.2)]]];
+DM.forEach(t=>t.forEach(([n,e,h],i)=>{MC[n]=sp(n,h,22+(i%3)*3)}));
+const DSK=[{n:'闇のひっかき',t:'dbl',m:.7},{n:'忘却の吐息',t:'sil'},{n:'虚無の牙',t:'hit',m:1.5},{n:'影の呪い',t:'cur'},{n:'魂のかじり取り',t:'drn',m:1.1},{n:'闇をためている',t:'chg'}];
+const dT=()=>{if(TW&&TW.dg&&TW.dg.id>=21){const id=TW.dg.id,f=TW.dg.fl>2?1:0;return Math.min(3,(id==25?2:1)+f)}const d=Math.hypot(P.px-S.x,P.py-S.y);return d<40?0:d<65?1:d<85?2:3};
+{const _k=mk;mk=function(t){if(!(P&&P.dk))return _k(t);const T=dT(),i=R(8),[n,e]=DM[T][i],a=Math.round(mhp()*(.08+.025*T)+def()/3),df=6+T*5+P.lv/3|0;
+ return{n,b:n,e,atk:a,def:df,hp:Math.round(Math.max(60,(atk()-df/2+2)*(3+T*1.6))),exp:Math.round(60+T*45+P.lv*3),g:60+T*50,sk:(()=>{const b=[DSK[i%5],DM[T][i][3]];if(T>=1)b.push(DSK[(i+2)%5]);if(T>=2)b.push(DSK[5]);if(T>=3)b.push(DSK[(i+3)%5]);return b.filter((s,k,A)=>A.indexOf(s)==k)})()}}}
+/* ---- 職業ポイント(JP): 敵を倒して得た量を表示する ---- */
+let lj=null,lp=0;setInterval(()=>{if(!P||!P.job){lj=null;return}const p=(P.jp||{})[P.job]||0;if(lj===P.job&&p>lp){const j=JOBS.find(j=>j.id==P.job),l=jlv(j.id),nx=l>=8?'MAX':`次のレベルまで あと${JT[l]-p}`,t=document.createElement('div');
+ t.textContent=`職業ポイント +${p-lp}  (${j.n} Lv${l} / ${nx})`;t.style.cssText='position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#1a1030;color:#e8d0ff;border:2px solid #8a5ad8;padding:6px 12px;z-index:98;font-size:14px';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+ lj=P.job;lp=p},400);
+})();
+
+/* ===== v60 patch: 職業表示の修正 / 神殿は各世界に1つ・マップ上のドット絵を町と同じ作りに / 忘却界の敵の名前と特殊攻撃 / マスター職の特技は転職後も使える / 魔王のドット絵 ===== */
+(()=>{
+const{JOBS}=window.__JB,JT6=[0,6,16,32,55,85,125,180],jl6=j=>{const p=((P&&P.jp)||{})[j]||0;let l=1;JT6.forEach((t,i)=>{if(p>=t)l=i+1});return Math.min(8,l)};
+/* ---- ステータス画面: 職業バッジ(名前の横の空き地に、重ならないように表示) ---- */
+{const _s=sdraw;sdraw=function(){_s();if(!(P&&P.job))return;const j=JOBS.find(j=>j.id==P.job);if(!j)return;const l=jl6(j.id),p=(P.jp||{})[j.id]||0,nx=l>=8?null:JT6[l],pv=JT6[l-1],w=l>=8?1:(p-pv)/(nx-pv);
+ g.save();g.textAlign='left';g.font='14px '+FN;g.fillStyle='#e8d0ff';g.fillText(`${j.em}${j.n} Lv${l}`,100,112);
+ g.fillStyle='#2a2040';g.fillRect(100,117,90,5);g.fillStyle='#b070ff';g.fillRect(100,117,Math.round(90*Math.max(0,Math.min(1,w))),5);
+ g.font='10px '+FN;g.fillStyle='#d8c8f0';g.fillText(l>=8?'MASTER':`${p}/${nx}`,194,122);
+ const ms=JOBS.filter(k=>((P.jp||{})[k.id]||0)>=180);if(ms.length){g.font='11px '+FN;g.fillStyle='#ffd166';g.fillText('★'+ms.slice(0,4).map(k=>k.em).join(''),198,110)}
+ g.restore()}}
+/* ---- 転職の神殿: 町・城と同じ「1マスの平面ドット」で描く ---- */
+const templeIcon=(X,Y,t)=>{const rr=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(X+a,Y+b,w,h)},pg=(c,pts)=>{g.fillStyle=c;g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(X+a,Y+b):g.moveTo(X+a,Y+b));g.closePath();g.fill()};
+ rr(t==1?'#e0c882':t==3?'#3b8a3b':'#4da34d',0,0,T+1,T+1);
+ rr('rgba(0,0,0,.25)',2,29,29,3);rr('#bdbace',2,26,28,4);rr('#d8d5e6',3,26,26,1);rr('#a8a5ba',5,23,22,3);
+ [6,11,17,22].forEach(a=>{rr('#ece8f4',a,12,4,11);rr('#a8a5ba',a+3,12,1,11);rr('#f8f4ff',a,12,4,1)});
+ rr('#bdbace',3,9,26,3);rr('#e4e0f0',3,9,26,1);rr('#8e8ba4',3,11,26,1);
+ pg('#d8d5e6',[[2,9],[16,0],[30,9]]);pg('#a8a5ba',[[7,8],[16,2],[25,8]]);pg('#bdbace',[[7,8],[16,2],[16,8]]);
+ rr('#ffd166',15,3,2,4);rr('#fff2b0',15,3,1,1);
+ rr('#2a1a3a',13,15,7,8);pg('#2a1a3a',[[13,16],[16.5,12],[20,16]]);rr('#b070ff',15,16,3,7);rr('#e8d0ff',16,17,1,5);
+ rr('#ffd166',10,22,2,2);rr('#ffd166',21,22,2,2)};
+/* ---- 忘却界のモンスターに、それぞれ固有の特殊攻撃 ---- */
+window.__V60={templeIcon,jl6};
+})();
+/* ---- 魔王ガルバドスのドット絵(96×96): 角・赤いスカーフ・トゲの肩当て・ギザギザの大剣を斜めに構える ---- */
+(()=>{
+let MAO=null;
+const maou=()=>{const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+ const PL=(col,pts)=>{x.fillStyle=col;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()},RC=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},MI=pts=>pts.map(([a,b])=>[N-a,b]),PM=(col,pts)=>{PL(col,pts);PL(col,MI(pts))};
+ /* マント */
+ PL('#4a0816',[[30,30],[9,56],[4,90],[30,86],[48,91],[66,86],[92,90],[87,56],[66,30]]);
+ for(let i=0;i<9;i++)PL('#4a0816',[[4+i*10,86],[9+i*10,95],[14+i*10,86]]);
+ PM('#701024',[[34,36],[21,62],[18,86],[34,82],[41,58]]);PM('#2a040c',[[27,44],[22,70]]);RC('#2a040c',46,70,4,18);
+ /* 脚・ブーツ */
+ PM('#1c1428',[[36,62],[47,62],[46,83],[34,83]]);PM('#2e2046',[[37,63],[41,63],[40,82],[36,82]]);
+ PM('#120c1c',[[31,81],[47,81],[48,91],[26,91]]);PM('#c8a040',[[26,91],[22,87],[30,88]]);PM('#c8a040',[[35,71],[30,74],[35,78]]);
+ /* 胴 */
+ PL('#241a38',[[32,32],[64,32],[62,50],[58,67],[38,67],[34,50]]);
+ PL('#3a2a58',[[34,34],[47,34],[46,49],[36,49]]);PL('#3a2a58',[[49,34],[62,34],[60,49],[50,49]]);
+ RC('#120c1c',37,52,22,2);RC('#120c1c',38,58,20,2);RC('#c02040',33,34,1,14);RC('#c02040',62,34,1,14);
+ PL('#f2c14e',[[48,39],[54,45],[48,52],[42,45]]);PL('#e02030',[[48,42],[51,45],[48,49],[45,45]]);RC('#ffd0c0',47,43,1,1);
+ RC('#7a0a1a',36,64,24,4);RC('#f2c14e',45,63,6,6);RC('#7a0a1a',47,65,2,2);
+ /* 赤いスカーフ */
+ PL('#d01838',[[37,30],[59,30],[62,37],[34,37]]);RC('#8a0a20',36,34,24,2);
+ PL('#d01838',[[58,31],[74,25],[91,29],[85,34],[94,43],[77,39],[61,39]]);PL('#8a0a20',[[62,35],[78,31],[88,32],[78,36]]);PL('#ff5068',[[60,32],[74,27],[82,28],[70,31]]);
+ /* 首・頭 */
+ RC('#3a2058',43,28,10,6);
+ PM('#d8c8a0',[[39,12],[30,8],[20,11],[13,22],[11,34],[17,26],[22,18],[32,17],[40,19]]);PM('#8a7a58',[[39,17],[32,17],[22,18],[17,26],[26,20],[38,22]]);
+ PM('#d8c8a0',[[42,11],[38,2],[46,9]]);
+ PL('#5a3380',[[38,11],[58,11],[61,21],[55,32],[48,36],[41,32],[35,21]]);PL('#3e2260',[[49,12],[58,11],[61,21],[55,32],[48,36]]);
+ PL('#2a1448',[[37,17],[48,21],[59,17],[59,22],[48,26],[37,22]]);
+ PM('#ff3a2a',[[40,20],[47,22],[40,25]]);RC('#fff2a0',43,22,2,1);RC('#2a1448',47,24,2,5);
+ RC('#12081c',42,30,12,3);RC('#f4f4f4',43,30,2,3);RC('#f4f4f4',51,30,2,3);RC('#f4f4f4',47,31,2,2);
+ /* 肩当て(トゲ) */
+ PM('#1a1226',[[20,31],[37,25],[41,41],[26,46]]);PM('#2e2046',[[24,31],[36,28],[38,38],[27,41]]);
+ PM('#c8a040',[[20,31],[7,22],[25,35]]);PM('#c8a040',[[22,42],[7,45],[26,47]]);PM('#c8a040',[[29,27],[22,11],[36,29]]);PM('#f2d070',[[7,22],[14,26],[12,28]]);
+ PM('#c02040',[[26,46],[41,41],[41,43],[27,48]]);
+ /* 腕 */
+ PL('#2e2046',[[62,34],[73,38],[75,58],[70,71],[63,68],[65,50]]);RC('#c8a040',63,66,12,8);
+ PL('#2e2046',[[31,36],[40,38],[58,56],[68,69],[63,74],[45,61],[33,49]]);PL('#3a2a58',[[34,38],[40,39],[56,56],[50,56]]);RC('#c8a040',60,69,10,7);
+ /* 大剣(ギザギザ・斜め) */
+ const B=[67,70],Tp=[14,10],dx=Tp[0]-B[0],dy=Tp[1]-B[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+ const L=[],Rr=[];for(let i=0;i<=14;i++){const t=.06+i*.0667,cx=B[0]+dx*t,cy=B[1]+dy*t,w=(7*(1-t)+1.5);L.push([cx+nx*w*(i%2?2:.7),cy+ny*w*(i%2?2:.7)]);Rr.push([cx-nx*w*(i%2?.7:1.9),cy-ny*w*(i%2?.7:1.9)])}
+ PL('#6a7694',[...L,Tp,...Rr.reverse()]);
+ const hl=[];for(let i=0;i<=14;i++){const t=.06+i*.0667,cx=B[0]+dx*t,cy=B[1]+dy*t,w=(7*(1-t)+1.5);hl.push([cx+nx*w*.8,cy+ny*w*.8])}
+ PL('#c4cee6',[...hl,Tp,[B[0]+dx*.06,B[1]+dy*.06]]);
+ x.strokeStyle='#f0f6ff';x.lineWidth=1.4;x.beginPath();x.moveTo(B[0]+dx*.1,B[1]+dy*.1);x.lineTo(B[0]+dx*.92,B[1]+dy*.92);x.stroke();
+ x.strokeStyle='#e04058';x.lineWidth=1;x.beginPath();for(let i=1;i<=13;i++){const t=.06+i*.0667,cx=B[0]+dx*t-nx*3*(1-t),cy=B[1]+dy*t-ny*3*(1-t);i==1?x.moveTo(cx,cy):x.lineTo(cx,cy)}x.stroke();
+ const gx=B[0]-ux*2,gy=B[1]-uy*2;PL('#f2c14e',[[gx+nx*12,gy+ny*12],[gx+nx*12+ux*4,gy+ny*12+uy*4],[gx-nx*12+ux*4,gy-ny*12+uy*4],[gx-nx*12,gy-ny*12]]);
+ PL('#2a1a1a',[[B[0]-ux*2+nx*2,B[1]-uy*2+ny*2],[B[0]-ux*12+nx*2,B[1]-uy*12+ny*2],[B[0]-ux*12-nx*2,B[1]-uy*12-ny*2],[B[0]-ux*2-nx*2,B[1]-uy*2-ny*2]]);
+ x.fillStyle='#f2c14e';x.beginPath();x.arc(B[0]-ux*13.5,B[1]-uy*13.5,3,0,7);x.fill();x.fillStyle='#e02030';x.fillRect(Math.round(B[0]-ux*13.5)-1,Math.round(B[1]-uy*13.5)-1,2,2);
+ /* 魔力の火花 */
+ [[8,50,'#c080ff'],[88,14,'#c080ff'],[12,76,'#ff6080'],[84,70,'#c080ff'],[78,8,'#fff'],[6,12,'#ff6080'],[90,52,'#fff'],[16,92,'#c080ff']].forEach(([a,b,col])=>{RC(col,a,b,2,2);RC(col,a-1,b+.5,4,1);RC(col,a+.5,b-1,1,4)});
+ /* ドット化: 半透明を無くし、黒いふち取りを付ける */
+ const id=x.getImageData(0,0,N,N),d=id.data,A=(i,j)=>i<0||j<0||i>=N||j>=N?0:d[(j*N+i)*4+3]>110,out=x.createImageData(N,N),o=out.data;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4;if(A(i,j)){o[k]=d[k];o[k+1]=d[k+1];o[k+2]=d[k+2];o[k+3]=255}else if(A(i-1,j)||A(i+1,j)||A(i,j-1)||A(i,j+1)){o[k]=11;o[k+1]=6;o[k+2]=18;o[k+3]=255}}
+ x.clearRect(0,0,N,N);x.putImageData(out,0,0);return c};
+{const _m=monCv;monCv=function(n){return n=='魔王ガルバドス'?(MAO||(MAO=maou())):_m(n)}}
+window.__V60.maou=maou;
+})();
+
 requestAnimationFrame(tick);
 title();
 </script></body></html>
