@@ -3117,13 +3117,13 @@ sdraw=function(){_sd35();g.textAlign='left';g.font='13px '+FN;g.fillStyle='#ffd1
 window.uFight=(e,cb,cat)=>{
  mode='b';let hp=e.hp,tk=0,arm=0,chg=0,hn=0,ph=0,skip=0,gT=0,ab=0;const mx=e.hp,cd={};
  Object.assign(BS,{e,hp:()=>hp,t:0,fl:0,sh:0,dd:0,lh:e.hp,lp:P.hp,dun:!!cb,dg:TW&&TW.dg?TW.dg.id:-1,at:0,ps:0});
- P.deb=0;P.sil=0;P.sl=0;P.gd=0;e.arm=0;e.boom=null;bloop();
+ window.JX&&JX.reset();P.deb=0;P.sil=0;P.sl=0;P.gd=0;e.arm=0;e.boom=null;bloop();
  const out=()=>cb?cb():goMap(),
  say=(t,fn,ms)=>{ui(t,[]);const my=++tk;setTimeout(()=>{if(my==tk&&mode=='b')fn()},ms||700)},
  known=()=>SKL.filter(s=>s.lv<=P.lv),
  menu=t=>{if(mode!='b')return;++tk;const b=[['たたかう',a],['知識魔法',m]];if(known().length)b.push(['特技',skm]);b.push(['ぼうぎょ',gd],['薬草',h],['にげる',f]);ui(t,b)},
- hit=(mul,pr)=>{let d=Math.max(1,(e.atk*(ph?1.25:1)*mul+R(5)-def()*(pr?.25:.5))|0);if(P.gd||gT>0)d=Math.max(1,d>>1);return d},
- after=t=>{P.gd=0;if(gT>0)gT--;if(ab>0)ab--;if(P.deb>0)P.deb--;if(P.sil>0)P.sil--;
+ hit=(mul,pr)=>{let d=Math.max(1,(e.atk*(ph?1.25:1)*mul+R(5)-def()*(pr?.25:.5))|0);if(P.gd||gT>0)d=Math.max(1,d>>1);return window.JX?JX.hit(d):d},
+ after=t=>{if(window.JX){hp=JX.end(hp,mx);t+=JX.take();if(P.hp<=0&&JX.rv())t+=JX.take()}P.gd=0;if(gT>0)gT--;if(ab>0)ab--;if(P.deb>0)P.deb--;if(P.sil>0)P.sil--;
   if(P.hp<=0)return ui(`${t}<br>${P.nm}は力尽きた…`,[['目を開ける',die]]);
   if(P.sl>0){P.sl--;return say(`${t}<br>体がしびれて動けない!`,eact,900)}menu(t)},
  win=()=>{const ol=P.lv;P.exp+=e.exp;P.g+=e.g;P.kills++;let s=`${e.n}を倒した! 経験値${e.exp} / ${e.g}G獲得!`;
@@ -3136,6 +3136,7 @@ window.uFight=(e,cb,cat)=>{
    say(t,()=>ui(`${e.n}は 消し飛んだ…<br>経験値は手に入らなかった。`,[['進む',out]]),1200)},600)},
  eact=()=>{if(hp<=0||mode!='b')return;
   for(const k in cd)if(cd[k]>0)cd[k]--;
+  if(window.JX){hp=JX.tick(e,hp);if(hp<=0)return say(`${e.n}は${JX.take().replace(/^<br>/,'')}<br>倒れた!`,win,1100)}
   if(skip>0){skip--;return after(`${e.n}は動けない!`)}
   if(arm)return explode();
   if(e.bomb&&Math.random()<.3){arm=1;e.arm=1;return say(`${e.n}は 体をふくらませている…!<br>(次の番に大爆発しそうだ! ぼうぎょで備えるか、倒してしまおう!)`,()=>menu('どうする?'),1100)}
@@ -3166,11 +3167,12 @@ window.uFight=(e,cb,cat)=>{
    else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  /* 特技:一覧→問題→正解で発動 */
  skm=()=>{if(P.sil>0)return say('知識を封じられていて、特技が使えない!',()=>menu('どうする?'),900);
-  const L=known();ui('どの特技を使う?<br>(問題に正解すると発動)',[...L.map(s=>[cd[s.id]>0?`${s.n}(あと${cd[s.id]})`:s.n,()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,skm,800):useSk(s)]),['もどる',()=>menu('どうする?')]]);
-  UI.b.forEach((b,i)=>{if(i<L.length)b.classList.add('sk')});u35.classList.add('cmd','cmd2')},
+  const L=known();ui('どの特技を使う?<br>(問題に正解すると発動)',[...L.map(s=>[`${s.n}\u2064${window.JX?JX.ds(s):''}\u2064${cd[s.id]>0?`あと${cd[s.id]}ターン`:'使える'}\u2064${cd[s.id]>0?'ng':''}`,()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,skm,800):useSk(s)]),['もどる',()=>menu('どうする?')]]);
+  },
  useSk=s=>{const z=qz(s.cat||cat);ui(`【${z[0]}】${z[1]}<br>(正解で「${s.n}」が発動!)`,z.o.map(o=>[o,()=>{
   if(o!=z[2])return say(`不正解…答えは「${z[2]}」。${z[4]}<br>「${s.n}」は不発に終わった…`,eact,1900);
   BS.ps=18;cd[s.id]=s.cd+1;
+   if(window.JX){const r=JX.use(s,e,hp,mx,pw(),cd);if(r){hp-=r.d;if(r.gT)gT=Math.max(gT,r.gT);if(r.ab)ab=Math.max(ab,r.ab);if(r.sk)skip=1;return hp<=0?say(r.m,win,1300):say(r.m,()=>phs(eact),1500)}}
   if(s.t=='heal'){const v=Math.min(mhp()-P.hp,(mhp()*s.f)|0);P.hp+=v;if(s.cure){P.deb=0;P.sil=0;P.sl=0}return say(`正解! 「${s.n}」! HPが${v}回復した!${s.cure?'<br>状態異常も治った!':''}`,eact,1400)}
   if(s.t=='guard'){gT=s.turns;return say(`正解! 「${s.n}」! ${s.turns}ターンのあいだ、受けるダメージが半分になる!`,eact,1400)}
   if(s.t=='buff'){ab=s.turns+1;return say(`正解! 「${s.n}」! ${s.turns}ターンのあいだ、攻撃力が1.5倍になる!`,eact,1400)}
@@ -5341,8 +5343,8 @@ fightUra=function(cb){
    ()=>say(`不正解…答えは「${z[1][0]}」。${z[2]}`,eact,1900))},
  /* 特技:一覧→世界史の問題→正解で発動 */
  skm=()=>{if(P.sil>0)return say('知識を封じられていて、特技が使えない!',()=>menu('どうする?'),900);
-  const L=known();ui('どの特技を使う?<br>(問題に正解すると発動)',[...L.map(s=>[cd[s.id]>0?`${s.n}(あと${cd[s.id]})`:s.n,()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,skm,800):useSk(s)]),['もどる',()=>menu('どうする?')]]);
-  UI.b.forEach((b,i)=>{if(i<L.length)b.classList.add('sk')});$('ui').classList.add('cmd','cmd2')},
+  const L=known();ui('どの特技を使う?<br>(問題に正解すると発動)',[...L.map(s=>[`${s.n}\u2064${window.JX?JX.ds(s):''}\u2064${cd[s.id]>0?`あと${cd[s.id]}ターン`:'使える'}\u2064${cd[s.id]>0?'ng':''}`,()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,skm,800):useSk(s)]),['もどる',()=>menu('どうする?')]]);
+  },
  useSk=s=>{const z=urQ(HQ.n);
   (ph?ask:cho)('世界史',z,()=>{
    BS.ps=18;cd[s.id]=s.cd+1;
@@ -5601,7 +5603,7 @@ const u=$('ui');
 let lsig='',lp=0;
 const sigOf=bs=>bs.length+'|'+bs.map(b=>b.textContent).join('/');
 /* リスト表示にするか(戦闘・タイトル・コマンド3列の画面は対象外) */
-const wantList=bs=>mode!='b'&&mode!='title'&&bs.length>=5&&!u.classList.contains('cmd')&&!u.querySelector('input')
+const wantList=bs=>(mode!='b'||bs.some(b=>b.classList.contains('rw')||b.textContent.includes('\u2064')))&&mode!='title'&&bs.length>=5&&!u.classList.contains('cmd')&&!u.querySelector('input')
  &&bs.every(b=>b.parentNode===u||(b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains('lst')&&b.parentNode.parentNode===u));
 const wrap=()=>{
  const bs=UI.b||[];
@@ -8099,15 +8101,16 @@ const nameOf=s=>{const it=eqAct(s);if(it)return it.n;if(s=='w')return WP[P.w][0]
 /* ---- ステータス画面:現在の装備を表示 ---- */
 {const _sd=sdraw;sdraw=function(){_sd();try{
   if(!P||!((P.xo&&P.xo.length)||(P.xe&&Object.values(P.xe).some(Boolean))))return;
-  const col=g.getImageData(257,82,1,40).data;for(let y=0;y<46;y++){const q=Math.min(y,39);g.fillStyle=`rgb(${col[q*4]},${col[q*4+1]},${col[q*4+2]})`;g.fillRect(258,82+y,222,1)}
+  const k=(g.getTransform?g.getTransform().a:1)||1,rows=Math.max(1,Math.round(40*k)),col=g.getImageData(Math.round(257*k),Math.round(82*k),1,rows).data;for(let y=0;y<46;y++){const q=Math.min(Math.round(Math.min(y,39)*k),rows-1)*4;g.fillStyle=`rgb(${col[q]},${col[q+1]},${col[q+2]})`;g.fillRect(258,82+y,208,1)}
   g.textAlign='left';g.fillStyle='#7fb0ff';g.font='15px '+FN;
   const w=eqAct('w'),a=eqAct('a');
-  g.fillText('武器 '+nameOf('w')+' (+'+(w?w.v:WP[P.w][1])+')',260,96);
-  g.fillText('防具 '+nameOf('a')+' (+'+(a?a.v:AR[P.a][1])+')',260,114);
+  const fit=(t,x,y,px)=>{let f=px;g.font=f+'px '+FN;while(f>9&&g.measureText(t).width>464-x){f--;g.font=f+'px '+FN}g.fillText(t,x,y)};
+  fit('武器 '+nameOf('w')+' (+'+(w?w.v:WP[P.w][1])+')',260,96,15);
+  fit('防具 '+nameOf('a')+' (+'+(a?a.v:AR[P.a][1])+')',260,114,15);
   const sh=s=>{const n=nameOf(s);return n=='なし'?'-':n.slice(0,5)};
-  g.font='11px '+FN;g.fillStyle='#9ec4ff';g.fillText('盾 '+sh('s')+'  兜 '+sh('h')+'  飾 '+sh('x'),260,129)}catch(e){}}}
+  g.fillStyle='#9ec4ff';fit('盾 '+sh('s')+'  兜 '+sh('h')+'  飾 '+sh('x'),260,129,11)}catch(e){}}}
 /* ---- ページ付きメニュー ---- */
-const PER=4;
+const PER=40;
 const pageMenu=(head,rows,page,again,back)=>{const pages=Math.max(1,Math.ceil(rows.length/PER));page=Math.max(0,Math.min(page,pages-1));
  const b=rows.slice(page*PER,page*PER+PER);
  if(pages>1){b.push([`次の${page+1<pages?'ページ':'ページ(最初へ)'} (${page+1}/${pages})`,()=>again((page+1)%pages)])}
@@ -8121,14 +8124,14 @@ const xqMenu=()=>{mode='s';sdraw();
 const xqList=(s,page)=>{
  const rows=[],cur=eqAct(s);
  if(s=='w'||s=='a'){eqList(s).forEach(i=>{const T=s=='w'?WP:AR,on=(s=='w'?P.w:P.a)==i&&!cur;
-  rows.push([`${on?'▶':''}${T[i][0]} ${s=='w'?'攻':'守'}+${T[i][1]}`,()=>{if(P.xe)P.xe[s]=null;if(s=='w'){if(P.w===8&&i!==8){}P.w=i}else P.a=i;try{save()}catch(e){}sdraw();xqList(s,page)}])})}
- else rows.push([`${cur?'':'▶'}はずす`,()=>{P.xe=P.xe||{};P.xe[s]=null;try{save()}catch(e){}sdraw();xqList(s,0)}]);
+  rows.push([`${T[i][0]}\u2063${s=='w'?'攻':'守'}+${T[i][1]}\u2063${on?'装備中':''}\u2063${on?'on':''}`,()=>{if(P.xe)P.xe[s]=null;if(s=='w'){if(P.w===8&&i!==8){}P.w=i}else P.a=i;try{save()}catch(e){}sdraw();xqList(s,page)}])})}
+ else rows.push([`はずす\u2063\u2063${cur?'':'いま'}\u2063${cur?'':'on'}`,()=>{P.xe=P.xe||{};P.xe[s]=null;try{save()}catch(e){}sdraw();xqList(s,0)}]);
  const mine=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&it.s==s).sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
  mine.forEach(it=>{const ok=can(it),on=cur&&cur.n==it.n;
-  rows.push([`${on?'▶':ok?'':'✕'}${it.n} ${statTxt(it)}${it.only?' 専用':''}`,()=>{
+  rows.push([`${it.n}\u2063${statTxt(it)}${it.only?' 専用':''} ／ ${it.t}\u2063${on?'装備中':ok?'':'装備不可'}\u2063${on?'on':ok?'':'ng'}`,()=>{
    if(!ok)return ui(`${it.n}は、いまの職業では装備できない。<br>装備できる職業: ${jobIcons(it)}`,[['もどる',()=>xqList(s,page)]]);
    equip(it);sdraw();xqList(s,page)}])});
- pageMenu(`【${SL[s]}を変える】 いま: ${nameOf(s)}<br>(✕=いまの職業では装備できない)`,rows,page,p=>xqList(s,p),xqMenu)};
+ pageMenu(`【${SL[s]}を変える】 いま: ${nameOf(s)}<br>(赤い表示=いまの職業では装備できない)`,rows,page,p=>xqList(s,p),xqMenu)};
 /* 「そうび」ボタンをステータス画面に追加 */
 new MutationObserver(()=>{if(mode!=='s'||!P)return;const bs=UI.b||[],u=$('ui');
  if(bs.some(b=>b.textContent==='武器◀')&&!bs.some(b=>b.textContent==='そうび')){const b=document.createElement('button');b.textContent='そうび';b.onclick=xqMenu;
@@ -8146,10 +8149,10 @@ const buy=(l,t,it,back)=>{
 const shopList=(l,t,slot,type,page)=>{
  let its=stock(slot,t,l);if(type=='JOB')its=its.filter(can);else if(type)its=its.filter(it=>it.t==type);
  its.sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
- const back=()=>(slot=='w'||slot=='a')?shopType(l,t,slot):xMenu(l,t),rows=its.map(it=>[`${own(it.n)?'(持)':''}${it.n} ${statTxt(it)} ${it.p}G ${can(it)?'◎':'×'}`,()=>
+ const back=()=>(slot=='w'||slot=='a')?shopType(l,t,slot):xMenu(l,t),rows=its.map(it=>[`${it.n}\u2063${statTxt(it)} ／ ${it.t}${it.only?'(専用)':''}${can(it)?'':' ／ 装備できない'}\u2063${own(it.n)?'持っている':it.p+'G'}\u2063${own(it.n)?'on':can(it)?'':'ng'}`,()=>
   ui(`${it.n}<br>種類: ${it.t}${it.only?'(専用)':''} / ${statTxt(it)}<br>装備できる職業: ${jobIcons(it)}<br>値段: ${it.p}G (所持金 ${P.g}G)${can(it)?'':'<br>※いまの職業では装備できない'}`,[['買う',()=>buy(l,t,it,()=>shopList(l,t,slot,type,page))],['やめる',()=>shopList(l,t,slot,type,page)]])]);
  if(!rows.length)return ui('いまは ここに その品がない。<br>町が変われば 品ぞろえも変わるぞ。',[['もどる',back]]);
- pageMenu(`${SL[slot]}${type=='JOB'?'(いまの職業で装備可)':type?`(${type})`:''} ${P.g}G<br>◎=装備できる ×=できない`,rows,page,p=>shopList(l,t,slot,type,p),back)};
+ pageMenu(`${SL[slot]}${type=='JOB'?'(いまの職業で装備可)':type?`(${type})`:''}  所持金 ${P.g}G<br>(赤い値段=いまの職業では装備できない)`,rows,page,p=>shopList(l,t,slot,type,p),back)};
 const shopType=(l,t,slot)=>{
  const kinds=slot=='w'?Object.keys(WT):slot=='a'?Object.keys(AT):[];
  if(!kinds.length)return shopList(l,t,slot,null,0);
@@ -8157,7 +8160,7 @@ const shopType=(l,t,slot)=>{
  ui(`${SL[slot]}をどうやって探す?<br>${jobLine()}`,[['いまの職業で装備できるもの',()=>shopList(l,t,slot,'JOB',0)],['ぜんぶ見る',()=>shopList(l,t,slot,null,0)],['種類から選ぶ',()=>typeMenu(0)],['もどる',()=>xMenu(l,t)]])};
 const xMenu=(l,t)=>{mode='p';ui('どの品を見るかね?<br>(職業によって装備できる種類が決まっている)',[['武器の種類を見る',()=>shopType(l,t,'w')],['防具の種類を見る',()=>shopType(l,t,'a')],['盾・兜・飾りを見る',()=>{ui('どれを見るかね?',[['盾',()=>shopList(l,t,'s',null,0)],['兜',()=>shopList(l,t,'h',null,0)],['飾り(アクセサリー)',()=>shopList(l,t,'x',null,0)],['もどる',()=>xMenu(l,t)]])}],['装備を売る',()=>sellMenu(l,t,0)],['もどる',()=>shop2(l,t)]])};
 const sellMenu=(l,t,page)=>{
- const eq=new Set(Object.values(P.xe||{}).filter(Boolean)),rows=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&!eq.has(it.n)).map(it=>[`${it.n} ${Math.floor(it.p/2)}G`,()=>{P.xo=P.xo.filter(x=>x!==it.n);P.g+=Math.floor(it.p/2);try{save()}catch(e){}sellMenu(l,t,page)}]);
+ const eq=new Set(Object.values(P.xe||{}).filter(Boolean)),rows=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&!eq.has(it.n)).map(it=>[`${it.n}\u2063${statTxt(it)}\u2063${Math.floor(it.p/2)}G\u2063`,()=>{P.xo=P.xo.filter(x=>x!==it.n);P.g+=Math.floor(it.p/2);try{save()}catch(e){}sellMenu(l,t,page)}]);
  if(!rows.length)return ui('売れる装備がない。<br>(いま装備中のものは売れない)',[['もどる',()=>shop2(l,t)]]);
  pageMenu(`装備を売る(買値の半分)<br>所持金 ${P.g}G`,rows,page,p=>sellMenu(l,t,p),()=>shop2(l,t))};
 {const _s2=shop2;shop2=function(l,t,c){
@@ -8170,25 +8173,144 @@ const sellMenu=(l,t,page)=>{
   return r}}
 /* ---- 宝箱:たまに装備(職業に合ったものが出やすい) ---- */
 const lvTier=()=>{const L=P.lv|0;return L<6?1:L<12?2:L<20?3:L<30?4:L<42?5:L<55?6:7};
-const roll=D=>{const tl=Math.min(7,lvTier()+(D&&D.max&&D.fl==D.max?1:0)),r=Math.random(),s=r<.3?'w':r<.55?'a':r<.67?'s':r<.8?'h':'x';
+const roll=(D,rn=Math.random)=>{const tl=Math.min(7,lvTier()+(D&&D.max&&D.fl==D.max?1:0)),r=rn(),s=r<.3?'w':r<.55?'a':r<.67?'s':r<.8?'h':'x';
  let pool=LIST.filter(it=>it.s==s&&it.tier>=Math.max(1,tl-1)&&it.tier<=tl&&!own(it.n));
  if(!pool.length)pool=LIST.filter(it=>it.s==s&&it.tier<=tl&&!own(it.n));
  if(!pool.length)return null;
- const ok=pool.filter(can);const use=P.job&&ok.length&&Math.random()<.8?ok:pool;return use[Math.floor(Math.random()*use.length)]};
-{const _dc=dchest;dchest=function(n){
+ const ok=pool.filter(can);const use=(rn===Math.random&&P.job&&ok.length&&Math.random()<.8)?ok:pool;return use[Math.floor(rn()*use.length)]};
+/* ---- 宝箱:中身はひとつだけ。どの宝箱に何が入っているかは固定(宝箱の場所で決まる) ---- */
+{const _dc=dchest;let pend=null;
+ const hash=q=>{let h=2166136261;for(const c of q){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const mkRn=h=>()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const snap=()=>({g:P.g,h:P.h,w:P.w,a:P.a});
+ const fix=q=>{const p=document.querySelector('#ui p');if(!p)return;const msg=p.textContent;
+  if(!/宝箱を開けた/.test(msg)||/出てきた|混沌|ミミック|ひとくい/.test(msg)||!/(Gを手に入れた|薬草を.個手に入れた|を手に入れて装備した)/.test(msg))return;
+  P.g=q.sn.g;P.h=q.sn.h;P.w=q.sn.w;P.a=q.sn.a;
+  const h=hash(q.k),kind=h%8;let m,it=null;
+  if(kind>=5)it=roll(q.D,mkRn(h));
+  if(it){give(it);m=`${it.t}「${it.n}」を手に入れた! (${statTxt(it)})`;
+   if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>すぐに装備した!'}else if(!can(it))m+=`<br>(装備できる職業: ${jobIcons(it)})`;else m+='<br>(ステータス画面の「そうび」で付けかえられる)'}
+  else if(kind>=3&&kind<5){const c=2+((h>>6)%3);P.h+=c;m=`薬草を${c}個手に入れた!`}
+  else{const v=Math.round((50+q.D.id*28+((h>>4)%60))/10)*10;P.g+=v;m=`${v}Gを手に入れた!`}
+  p.innerHTML=`🎁 宝箱を開けた!<br>${m}`;try{save()}catch(e){}};
+ dchest=function(n){
   const D=TW&&TW.dg,k=D&&`dg${D.id}-${D.fl}-${n.x}-${n.y}`,had=D&&P&&P.ch&&P.ch.includes(k);
+  pend=(!D||had||n.mi)?null:{D,k,sn:snap()};
   const r=_dc.apply(this,arguments);
-  try{if(D&&!had&&P.ch&&P.ch.includes(k)&&!n.mi){const p=document.querySelector('#ui p');
-   if(p&&/宝箱を開けた/.test(p.textContent)&&Math.random()<.45){const it=roll(D);if(it){give(it);let m=`<br>さらに ${it.t}「${it.n}」を手に入れた! (${statTxt(it)})`;
-    if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>すぐに装備した!'}else if(!can(it))m+=`<br>(装備できる職業: ${jobIcons(it)})`;else m+='<br>(ステータス画面の「そうび」で付けかえられる)';
-    p.innerHTML+=m;try{save()}catch(e){}}}}}catch(e){console.error(e)}
-  return r}}
+  if(pend&&P.ch&&P.ch.includes(pend.k)){const q=pend;pend=null;try{fix(q)}catch(e){console.error(e)}}
+  return r};
+ new MutationObserver(()=>{if(!pend)return;const p=document.querySelector('#ui p');if(!p)return;const t=p.textContent;
+  if(/知恵のごほうび/.test(t)){pend.sn=snap();return}
+  if(/宝箱を開けた/.test(t)&&P.ch&&P.ch.includes(pend.k)){const q=pend;pend=null;try{fix(q)}catch(e){console.error(e)}}}).observe($('ui'),{childList:true})}
 window.__EQX={CAT,LIST,can,canJ,give,equip,bon,xqMenu,roll,jwTypes};
 /* ===== v67: 装備を変えたら見た目も変わる / 「」の潰れ対策 ===== */
 {const lk=(s,base)=>{try{const it=eqAct(s);return it?Math.min(7,Math.max(1,it.tier|0)):base}catch(e){return base}};
  window.LKW=()=>lk('w',(P&&P.w)|0);window.LKA=()=>lk('a',(P&&P.a)|0);
  /* 全角カッコの前後詰め(text-spacing-trim)で文字位置がずれて「が隣の文字に重なるのを防ぐ */
  document.head.insertAdjacentHTML('beforeend','<style>html,body,#wrap,#ui,#ui *{text-spacing-trim:space-all!important;text-autospace:no-autospace!important;font-kerning:none!important;font-feature-settings:"palt" 0,"halt" 0,"vhal" 0,"kern" 0,"chws" 0!important}</style>')}
+/* ===== v68: 職業の特技を独自の効果に / 枠の多い画面を見やすく ===== */
+{
+/* ---- 戦闘中の状態(戦闘のたびにリセット) ---- */
+const rr=n=>Math.floor(Math.random()*n);
+const S0=()=>({ev:0,cn:0,cnv:0,rg:0,bar:0,rv:0,wkT:0,dot:0,dotT:0,dotN:'',got:false,note:''});
+let S=S0();
+const T={};
+/* 特技の独自効果。m=威力(倍) / o:{hits,pierce,hp} */
+T.kn0={ds:'斬撃+与えたダメージの3割ぶんHP回復',f:c=>{const d=c.dm(3.4);const v=c.heal1(Math.max(1,Math.round(d*.3)));c.x(`誓いの力でHPが${v}回復した!`)}};
+T.kn1={ds:'3ターン守る+攻撃を受けると反撃',f:c=>{c.r.gT=3;S.cn=3;S.cnv=Math.max(1,Math.round(c.pw*.8));c.x('3ターン守りを固めた! 攻撃を受けるたびに反撃する!')}};
+T.kn2={ds:'突撃+敵の守備ダウン+まひ',f:c=>{c.dm(4.6);c.e.def=Math.max(0,c.e.def-4);c.x(`${c.e.n}の守備が下がった!`);c.stun(.3)}};
+T.kn3={ds:'HP5割回復+状態異常治療+毎ターン回復',f:c=>{const v=c.heal(.5);c.cure();S.rg=3;c.x(`HPが${v}回復した! 状態異常も治った!`);c.x('3ターンのあいだ、毎ターン少しずつ回復する!')}};
+T.kn4={ds:'防御無視の大技+HP2割5分のバリア',f:c=>{c.dm(8,{pierce:1,hp:.06});S.bar=Math.round(mhp()*.25);c.x(`最大HPの25%ぶんのバリアを張った!`)}};
+T.bu0={ds:'斬撃(3割5分で会心=ダメージ2倍)',f:c=>{const k=Math.random()<.35;c.dm(3.2*(k?2:1));if(k)c.x('会心の一撃!')}};
+T.bu1={ds:'3ターン攻撃UP+次の攻撃をかわす',f:c=>{c.r.ab=4;S.ev=1;c.x('3ターン攻撃力が1.5倍! 次の攻撃もかわす構えだ!')}};
+T.bu2={ds:'斬撃+3ターン敵の攻撃を弱める+まひ',f:c=>{c.dm(3.8);S.wkT=3;c.stun(.25);c.x('神風で敵が弱った! 3ターン敵の攻撃が弱まる!')}};
+T.bu3={ds:'HP4割5分回復+2ターン攻撃UP',f:c=>{const v=c.heal(.45);c.r.ab=3;c.x(`HPが${v}回復した! 奉公の誓いで2ターン攻撃力が上がった!`)}};
+T.bu4={ds:'防御無視の大技(自分のHPが低いほど強い)',f:c=>{const lost=1-P.hp/mhp();c.dm(7+5*lost,{pierce:1});if(lost>.5)c.x('背水の力で威力が大きく増した!')}};
+T.ph0={ds:'攻撃+2ターン敵の攻撃を弱める+まひ',f:c=>{c.dm(2.8);S.wkT=2;c.stun(.4);c.x('問いに答えられず、敵の攻撃が2ターン弱まる!')}};
+T.ph1={ds:'HP4割回復+状態異常治療+薬草1つ',f:c=>{const v=c.heal(.4);c.cure();P.h+=1;c.x(`HPが${v}回復した! 状態異常も治った!`);c.x('ひらめいて薬草を1つ見つけた!')}};
+T.ph2={ds:'4ターン守る+4ターン敵の攻撃を弱める',f:c=>{c.r.gT=4;S.wkT=4;c.x('4ターン守りを固め、敵の攻撃も弱まる!')}};
+T.ph3={ds:'4ターン攻撃UP+ほかの特技の待ち時間-2',f:c=>{c.r.ab=5;for(const k in c.cd)if(k!==c.s.id&&c.cd[k]>0)c.cd[k]=Math.max(0,c.cd[k]-2);c.x('4ターン攻撃力が上がった! ほかの特技の待ち時間が2ターン縮んだ!')}};
+T.ph4={ds:'防御無視の大技+まひ+3ターン敵を弱める',f:c=>{c.dm(8,{pierce:1,hp:.05});c.stun(.6);S.wkT=3;c.x('3ターン敵の攻撃が弱まる!')}};
+T.st0={ds:'攻撃+3ターン燃やし続ける',f:c=>{c.dm(2.6);S.dot=Math.max(1,Math.round(c.pw*.45));S.dotT=3;S.dotN='火計の炎';c.x(`${c.e.n}が燃え上がった! 3ターン炎でダメージを与える!`)}};
+T.st1={ds:'4ターン守る+次の2回の攻撃をかわす',f:c=>{c.r.gT=4;S.ev=2;c.x('空城で敵を惑わした! 4ターン守りを固め、次の2回の攻撃をかわす!')}};
+T.st2={ds:'2連撃+4ターン強く燃やし続ける',f:c=>{c.dm(2.8,{hits:2});S.dot=Math.max(1,Math.round(c.pw*.7));S.dotT=4;S.dotN='業火';c.x('業火が燃え広がった! 4ターン炎でダメージを与える!')}};
+T.st3={ds:'4ターン攻撃UP+敵の守備を半分に',f:c=>{c.r.ab=5;c.e.def=Math.round(c.e.def*.5);c.x(`4ターン攻撃力が上がった! 陣形が敵を崩し、守備が半分になった!`)}};
+T.st4={ds:'3連撃(防御無視)+まひ',f:c=>{c.dm(3,{hits:3,pierce:1,hp:.02});c.stun(.5);c.x('三方から攻め立てた!')}};
+T.sa0={ds:'攻撃(5割で薬草を見つける)',f:c=>{c.dm(3.2);if(Math.random()<.5){P.h++;c.x('航海の途中で薬草を見つけた!')}}};
+T.sa1={ds:'風にのった3連撃',f:c=>{c.dm(2.2,{hits:3})}};
+T.sa2={ds:'HP4割回復+ゴールドを手に入れる',f:c=>{const v=c.heal(.4);const gd=40+P.lv*8;P.g+=gd;c.x(`HPが${v}回復した! 新大陸で${gd}Gを手に入れた!`)}};
+T.sa3={ds:'3ターン攻撃UP+次の2回の攻撃をかわす',f:c=>{c.r.ab=4;S.ev=2;c.x('3ターン攻撃力が上がった! 風にのって次の2回の攻撃をかわす!')}};
+T.sa4={ds:'防御無視の大技+ゴールドと薬草2つ',f:c=>{c.dm(8,{pierce:1});const gd=100+P.lv*15;P.g+=gd;P.h+=2;c.x(`世界を巡って、${gd}Gと薬草2つを手に入れた!`)}};
+T.rv0={ds:'攻撃(自分のHPが低いほど強い)',f:c=>{const lost=1-P.hp/mhp();c.dm(3.3+2*lost);if(lost>.5)c.x('逆境が力になった!')}};
+T.rv1={ds:'3ターン守る+HP1割5分のバリア',f:c=>{c.r.gT=3;S.bar=Math.round(mhp()*.15);c.x('3ターン守りを固め、最大HPの15%ぶんのバリアを張った!')}};
+T.rv2={ds:'HP5割回復+状態異常治療+2回反撃',f:c=>{const v=c.heal(.5);c.cure();S.cn=2;S.cnv=Math.max(1,Math.round(c.pw*.8));c.x(`HPが${v}回復した! 状態異常も治った!`);c.x('攻撃を受けたら2回まで反撃する!')}};
+T.rv3={ds:'3ターン攻撃UP+3ターン敵の攻撃を弱める',f:c=>{c.r.ab=4;S.wkT=3;c.x('3ターン攻撃力が上がった! 法の秩序で敵の攻撃が弱まる!')}};
+T.rv4={ds:'3連撃(防御無視)+一度だけ踏みとどまる',f:c=>{c.dm(3,{hits:3,pierce:1});S.rv=1;c.x('三権が力を合わせた! 力尽きても、一度だけ踏みとどまる!')}};
+
+window.JX={
+ reset(){S=S0()},
+ take(){const t=S.note;S.note='';return t},
+ /* 敵の攻撃を受けるとき */
+ hit(d){S.got=true;
+  if(S.ev>0){S.ev--;S.note+='<br>ひらりと身をかわした!';return 0}
+  if(S.wkT>0)d=Math.max(1,Math.round(d*.6));
+  if(S.bar>0&&d>0){const a=Math.min(d,S.bar);S.bar-=a;d-=a;S.note+=`<br>バリアが${a}のダメージを防いだ!`}
+  return d},
+ /* 敵の番の最初:燃えているダメージ */
+ tick(e,hp){if(S.dotT>0){S.dotT--;hp=Math.max(0,hp-S.dot);S.note+=`<br>${S.dotN}で${e.n}に${S.dot}のダメージ!`}return hp},
+ /* 敵の番の最後:回復・反撃・効果の残りターン */
+ end(hp,mx){
+  if(S.rg>0){S.rg--;const v=Math.min(mhp()-P.hp,Math.max(1,Math.round(mhp()*.08)));if(v>0&&P.hp>0){P.hp+=v;S.note+=`<br>祈りの力でHPが${v}回復した!`}}
+  if(S.cn>0&&S.got&&P.hp>0){S.cn--;const d=Math.min(S.cnv,Math.max(0,hp-1));if(d>0){hp-=d;S.note+=`<br>反撃! ${d}のダメージ!`}}
+  S.got=false;if(S.wkT>0)S.wkT--;return hp},
+ /* 力尽きたとき:一度だけ復活 */
+ rv(){if(S.rv>0){S.rv=0;P.hp=Math.max(1,Math.round(mhp()*.3));P.deb=0;P.sil=0;P.sl=0;S.note+=`<br>…しかし、三権の守りで ${P.nm}は踏みとどまった! HPが${P.hp}で復活!`;return true}return false},
+ /* 特技を使う(独自効果がある特技だけ) */
+ use(s,e,hp,mx,pw,cd){const F=T[s.id];if(!F)return null;
+  const c={s,e,pw,cd,r:{gT:0,ab:0,sk:0},d:0,xs:[]};
+  c.x=t=>c.xs.push(t);
+  c.dm=(m,o={})=>{let t=0;for(let i=0;i<(o.hits||1);i++)t+=Math.max(1,(pw*m+rr(10)-(o.pierce?0:e.def/2)+(o.hp?mx*o.hp:0))|0);c.d+=t;return t};
+  c.heal=f=>{const v=Math.max(0,Math.min(mhp()-P.hp,Math.round(mhp()*f)));P.hp+=v;return v};
+  c.heal1=n=>{const v=Math.max(0,Math.min(mhp()-P.hp,n));P.hp+=v;return v};
+  c.cure=()=>{P.deb=0;P.sil=0;P.sl=0};
+  c.stun=p=>{if(hp-c.d>0&&Math.random()<p*(e.boss?.5:1)){c.r.sk=1;c.x(`${e.n}は動けなくなった!`)}};
+  F.f(c);
+  let m=`正解! 「${s.n}」!`;if(c.d>0)m+=` ${c.d}のダメージ!`;
+  c.xs.forEach(t=>m+='<br>'+t);
+  return {d:c.d,m,gT:c.r.gT,ab:c.r.ab,sk:c.r.sk}},
+ /* 特技の説明文(一覧に出す) */
+ ds(s){if(T[s.id])return T[s.id].ds;
+  if(s.t=='heal')return `HP${Math.round((s.f||0)*100)}%回復${s.cure?'+状態異常治療':''}`;
+  if(s.t=='guard')return `${s.turns}ターン 受けるダメージ半分`;
+  if(s.t=='buff')return `${s.turns}ターン 攻撃力1.5倍`;
+  if(s.t=='ult')return `威力×${s.m} 防御無視+敵HPの割合ダメージ`;
+  return `${s.hits>1?s.hits+'連撃 ':''}威力×${s.m}${s.pierce?' 防御無視':''}${s.st?' 動きを止める':''}`}
+};
+/* 職業の特技に、説明つきで設定(既存の特技の定義はそのまま) */
+
+/* ---- 「名前/説明/値段」のならんだ一覧にする ---- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#wrap #ui button.rw{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s p";align-items:center;column-gap:10px;row-gap:1px;text-align:left!important;padding:7px 12px!important;min-height:0}
+#wrap #ui button.rw::before{content:none!important}
+#wrap #ui button.rw .n{grid-area:n;font-weight:bold}
+#wrap #ui button.rw .s{grid-area:s;font-size:.8em;color:#cfd6ff;line-height:1.3}
+#wrap #ui button.rw .p{grid-area:p;font-weight:bold;color:#ffe08a;white-space:nowrap;text-align:right}
+#wrap #ui button.rw.ng .p{color:#ff9a9a}
+#wrap #ui button.rw.on .p{color:#9dffb0}
+#wrap #ui button.rw.sel .s,#wrap #ui button.rw:hover .s{color:#3a2a00}
+#wrap #ui button.rw.sel .p,#wrap #ui button.rw:hover .p{color:#5a2a00}
+@media (orientation:portrait){#wrap.lfull canvas#c{display:none!important}#wrap.lfull #hud{display:none!important}}
+</style>`);
+const SP=/[\u2063\u2064]/;
+const conv=()=>{const bs=UI.b||[];
+ bs.forEach(b=>{if(b.classList.contains('rw'))return;const t=b.textContent;if(!SP.test(t))return;
+  const full=t.includes('\u2063'),[n,s,p,f]=t.split(SP);b.textContent='';
+  [['n',n],['s',s],['p',p]].forEach(([k,v])=>{const sp=document.createElement('span');sp.className=k;sp.textContent=v||'';b.appendChild(sp)});
+  b.classList.add('rw');if(f)b.classList.add(f);if(full)b.dataset.full='1'});
+ const w=document.getElementById('wrap');if(w)w.classList.toggle('lfull',bs.some(b=>b.dataset&&b.dataset.full==='1'))};
+new MutationObserver(conv).observe($('ui'),{childList:true});
+}
+
 })();
 
 </script></body></html>
