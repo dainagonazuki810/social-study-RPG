@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>World Savior</title>
+<meta name="claude:search" content="World Savior is a retro dot-art fantasy RPG that teaches social studies. You explore towns and dungeons, answer history, geography and civics questions in battle, collect jobs and equipment, and defeat the demon lord. Similar to a classic Dragon Quest style quiz RPG.">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070720;--fg:#f4f1de;--ac:#ffd166;--bx:#121c52;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -515,7 +516,7 @@ if(s.t=='drn'){hp=Math.min(mx,hp+(d>>1));x+=`<br>${nm}はHPを吸い取った!`}
 const phs=f2=>{if(!ph&&e.boss&&hp<mx/2){ph=1;say(`${e.n}「…よくぞここまで! 本気を出してやろう!」`,f2,1100)}else f2()};
 const a=()=>{BS.ps=14;const d=Math.max(1,(atk()*(P.deb>0?.6:1)*LB()+R(4)-e.def/2)|0);hp-=d;const t=`${P.nm}の攻撃! ${d}のダメージ!`;hp<=0?say(t,win,700):say(t,()=>phs(eact),700)};
 const m=()=>{if(P.sil>0)return say('知識を封じられていて、知識魔法が使えない!',()=>menu('どうする?'),900);const z=qz(cat);ui(`【${z[0]}】${z[1]}`,z.o.map(o=>[o,()=>{if(o==z[2]){BS.ps=18;const d=Math.max(1,(atk()*(P.deb>0?.6:1)*LB()*2.5-e.def/2+R(10))|0);hp-=d;const t=`正解! 知識の魔法が炸裂! ${d}のダメージ!<br>${z[4]}`;hp<=0?say(t,win,1200):say(t,()=>phs(eact),1500)}else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))};
-const gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},f=()=>{if(e.boss)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+const gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(e.boss)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
 menu(e.boss?`${e.n}が立ちはだかる!${LB()>1?'<br>各地の知識の灯が力を与えてくれる!':''}`:`${e.n}が現れた!`)}
 function bdraw(){const e=BS.e;if(!e)return;const t=++BS.t,h=BS.hp(),tp=M[P.py]?M[P.py][P.px]:2;if(h<BS.lh)BS.fl=14;if(P.hp<BS.lp)BS.sh=12;BS.lh=h;BS.lp=P.hp;
 const TH=[['#1a0f08','#4a3a2a','#2a2018'],['#2a2a38','#8a8a9a','#3a3a48'],['#4a3a20','#c8a870','#8a6a3a'],['#1a1a30','#c8c8e0','#5a5a80'],['#10040a','#6a1a3a','#241236']],pal=BS.dg>=0?TH[BS.dg]:BS.dun?TH[0]:[0,['#f6a85c','#fbe3b0','#c9a04e'],['#4aa3e8','#cfeaff','#3f9a3f'],['#16301c','#3d8f4a','#1d5a28'],['#556','#aab','#6a5a4a'],['#8aa','#eef','#cfdcec']][tp]||['#4aa3e8','#cfeaff','#3f9a3f'];
@@ -1498,7 +1499,7 @@ const nspr=(X,Y,f,ph,p)=>{const s=ph==null?0:Math.sin(ph),sm=g.imageSmoothingEna
 
 /* ---- 3) 主人公(DQ3風+剣を手でしっかり握る) ---- */
 const hspr=(X,Y,f,ph)=>{
- const ai=Math.min(7,(P&&P.a)|0),wi=Math.min(7,(P&&P.w)|0),ar=AMR[ai],wp=WPN[wi],n=wp.n,s=ph==null?0:Math.sin(ph),sm=g.imageSmoothingEnabled,u=2,K='#1a1020',SK='#f6cfa8',
+ const ai=Math.min(7,window.LKA?LKA():((P&&P.a)|0)),wi=Math.min(7,window.LKW?LKW():((P&&P.w)|0)),ar=AMR[ai],wp=WPN[wi],n=wp.n,s=ph==null?0:Math.sin(ph),sm=g.imageSmoothingEnabled,u=2,K='#1a1020',SK='#f6cfa8',
  P2=(c2,px,py,w,h)=>{g.fillStyle=c2;g.fillRect(X+px*u,Y+py*u,w*u,h*u)};
  g.imageSmoothingEnabled=false;
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(X+16,Y+30,10,3.5,0,0,7);g.fill();
@@ -1630,7 +1631,7 @@ const nspr=(X,Y,f,ph,p)=>{const o=CURN,s=ph==null?0:Math.sin(ph),sm=g.imageSmoot
 /* ---- 主人公:前向き・後ろ向き・横向きのすべてで、同じ構え(剣を立てて握る) ---- */
 const hspr=(X,Y,f,ph)=>{
  HPOS.x=X;HPOS.y=Y;
- const ai=Math.min(7,(P&&P.a)|0),wi=Math.min(7,(P&&P.w)|0),ar=AMR[ai],wp=WPN[wi],n=wp.n,s=ph==null?0:Math.sin(ph),sm=g.imageSmoothingEnabled,u=2,K='#1a1020',SK='#f6cfa8',
+ const ai=Math.min(7,window.LKA?LKA():((P&&P.a)|0)),wi=Math.min(7,window.LKW?LKW():((P&&P.w)|0)),ar=AMR[ai],wp=WPN[wi],n=wp.n,s=ph==null?0:Math.sin(ph),sm=g.imageSmoothingEnabled,u=2,K='#1a1020',SK='#f6cfa8',
  bo=ph==null?(((Date.now()+X*13)/600|0)&1):0,
  P2=(c2,px,py,w,h)=>{g.fillStyle=c2;g.fillRect(X+px*u,Y+bo+py*u,w*u,h*u)};
  g.imageSmoothingEnabled=false;
@@ -2095,7 +2096,7 @@ sdraw=function(){
  L('【装備】',260,70);L('武器 '+WP[P.w][0]+` (+${WP[P.w][1]})`,260,96);L('防具 '+AR[P.a][0]+` (+${AR[P.a][1]})`,260,120);L(`倒した敵 ${P.kills}体`,260,150);
  L('【紋章】',24,276);['大地','風','時','理'].forEach((n,i)=>{const o=P.em.includes(n+'の紋章');g.fillStyle=o?'#ffd166':'#445';g.fillText('◆',24+i*100,300);g.fillStyle=o?'#fff':'#778';L(n+'の紋章',44+i*100,300)});
  const t=LS[8+Math.min(P.em.length,4)];g.fillStyle='#9ef';L(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})`,24,330);
- const wi=Math.min(7,P.w|0),ai=Math.min(7,P.a|0),k=wi+'|'+ai;if(!BHC[k])BHC[k]=bigHero4(wi,ai);
+ const wi=Math.min(7,window.LKW?LKW():(P.w|0)),ai=Math.min(7,window.LKA?LKA():(P.a|0)),k=wi+'|'+ai;if(!BHC[k])BHC[k]=bigHero4(wi,ai);
  g.fillStyle='rgba(255,255,255,.06)';g.fillRect(14,40,64,84);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.strokeRect(14.5,40.5,63,83);
  if(ai>=7||wi>=7){const gr=g.createRadialGradient(46,82,4,46,82,52);gr.addColorStop(0,'rgba(255,240,160,.4)');gr.addColorStop(1,'rgba(255,240,160,0)');g.fillStyle=gr;g.fillRect(14,40,64,84)}
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(BHC[k],20,42,52,82);g.imageSmoothingEnabled=sm};
@@ -2506,7 +2507,7 @@ const metalFight=(e,cb,cat)=>{
    const t=`正解! 知識の魔法が${e.n}の守りをつらぬいた! ${d}のダメージ!<br>${z[4]}`;hp<=0?say(t,win,1200):say(t,eact,1500)}
   else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!<br>(固い体には、知識魔法は効かない…)`)};
 
 /* 出会った瞬間の演出(銀色の「!」)→メタル戦へ */
@@ -2674,7 +2675,7 @@ const bombFight=(e,cb,cat)=>{
   else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!`)};
 const _fightX=fight;
 fight=function(e,cb,cat){if(e&&e.bomb)return encRun(e,cb,cat,bombFight);return _fightX(e,cb,cat)};
@@ -2836,7 +2837,7 @@ const xFight=(e,cb,cat)=>{
    else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!`)};
 const _f31=fight;
 fight=function(e,cb,cat){if(e&&!e.metal&&window.uFight)return encRun3(e,cb,cat,window.uFight);return _f31(e,cb,cat)};
@@ -3178,7 +3179,7 @@ window.uFight=(e,cb,cat)=>{
   const t=`正解! 「${s.n}」! ${tot}のダメージ!${x}`;hp<=0?say(t,win,1300):say(t,()=>phs(eact),1500)}]))},
  gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(e.boss)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(e.boss)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(e.boss?`${e.n}が立ちはだかる!${LB()>1?'<br>各地の知識の灯が力を与えてくれる!':''}`:`${e.n}が現れた!`)};
 }
 /* ===== v36 patch: ボスをもっとかっこよく(ボスごとのオーラ・光る目・逆光・コントラスト・属性パーティクル・ダメージで激しくなる) ===== */
@@ -3510,7 +3511,7 @@ const metalFight2=(e,cb,cat)=>{
   if(o==z[2])say(`正解! だが${e.n}は魔法を受けつけない! ダメージは0…<br>${z[4]}`,eact,1600);
   else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!<br>(魔法を受けつけない体だ…物理で殴るしかない!)`)};
 const heroXY9=m0=>{if(m0=='map'){const cx=Math.max(0,Math.min(W-VW,P.px-7)),cy=Math.max(0,Math.min(H-VH,P.py-5));return[(P.px-cx)*T,(P.py-cy)*T]}
  const w=TW.m[0].length,h=TW.m.length,cx=w<=VW?-(VW-w)/2:Math.max(0,Math.min(w-VW,TW.x-7)),cy=h<=VH?-(VH-h)/2:Math.max(0,Math.min(h-VH,TW.y-5));return[(TW.x-cx)*T,(TW.y-cy)*T]};
@@ -5899,7 +5900,7 @@ const evFoe=(w,ch)=>{const e=mkN(w.st,w.b),bo=w.k=='b',[F0,N0]=bo?DF.evBoss:DF.e
   F=(F0+.007*ch)*adj,N=Math.max(3,Math.round((N0+(bo?1:.7)*ch)*adj));
  e.n=w.n||e.n;e.def=ed;e.atk=Math.max(5,Math.round((F*mh+pd/2)/(bo?1.25:1.1)));e.hp=Math.round(N*Math.max(6,pa-ed/2));
  e.exp=Math.round(need()*(bo?.28:.09));e.g=Math.round((bo?150:60)*(ch+1));
- e.ls=e.hs=e.ak=e.h2=e.d44=e.ev=1;                              /* 他の強化・弱体化の対象外にする(能力は上で決めたとおり) */
+ e.ls=e.hs=e.ak=e.h2=e.d44=e.ev=1;e.noRun=1;                              /* 他の強化・弱体化の対象外にする(能力は上で決めたとおり) */
  if(bo)e.sk=[...(e.sk||[]),{n:'力をためている',t:'chg'}];
  return e};
 let LASTFOE=null;
@@ -7672,12 +7673,265 @@ function enhance(src){
   o[k]=cl(r);o[k+1]=cl(g);o[k+2]=cl(b);o[k+3]=255}
  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);return c}
 
+
+/* ---------- 5) 雑魚敵の胴体を作り直す:人型・ゴーレム・大型獣(48×48)。頭/首/肩/胸/腰/分かれた腕/脚/足を持つ体 ---------- */
+const SHD=(h,k)=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return'#'+v.map(c=>{c=k<0?c*(1+k):c+(255-c)*k;return Math.max(0,Math.min(255,Math.round(c))).toString(16).padStart(2,'0')}).join('')};
+const LH=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return .299*v[0]+.587*v[1]+.114*v[2]};
+const BOSSN=['ゴブリン王','嵐の巨人ストーム','古代ゴーレム','偽りの賢者','魔王ガルバドス','魔将ヴェルザ'];
+const SMALLN=['ゴブリン','ゴブリンシャーマン'],BIGN=['オーク','ミノタウロス','サイクロプス','ギガンテス','デーモンキング','ドラゴンナイト','ゾンビ'];
+const WINGC={'ヴァンパイア':'#5a1a30','ハルピュイア':'#c07ac0','堕天使':'#f4f4ff'};
+function kit(N){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';
+ const PL=(col,p)=>{x.fillStyle=col;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()},
+  MI=p=>p.map(([a,b])=>[N-a,b]),PM=(col,p)=>{PL(col,p);PL(col,MI(p))},
+  EL=(col,cx,cy,rx,ry,r=0)=>{x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,rx,ry,r,0,7);x.fill()},
+  RC=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},
+  LN=(col,p,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
+ return{c,x,PL,MI,PM,EL,RC,LN}}
+const fin=(c)=>{const N=c.width,x=c.getContext('2d'),id=x.getImageData(0,0,N,N),d=id.data;for(let i=0;i<N*N;i++)d[i*4+3]=d[i*4+3]>110?255:0;x.putImageData(id,0,0);return c};
+
+/* ===== 人型 ===== */
+function human(name,sp){
+ const[,M,S,A,fl]=sp,has=s=>fl.includes(s),N=48,{c,x,PL,MI,PM,EL,RC,LN}=kit(N);
+ const Md=SHD(M,-.38),Ml=SHD(M,.22),Sd=SHD(S,-.3),Sl=SHD(S,.25),K='#16161f',IV='#efe4c0';
+ const small=SMALLN.includes(name),big=BIGN.includes(name),bulk=has('T')&&!small?1.14:1;
+ const bone=has('k')&&LH(M)>150,robe=has('t')||(has('o')&&!has('s')&&!has('T')),armor=has('h')&&has('c')||/ナイト|キラー/.test(name);
+ x.save();const sc=small?.8:big?1.06:1;x.translate(24,47);x.scale(sc,sc);x.translate(-24,-47);
+ /* 羽 */
+ if(has('w')||has('a')){const wc=WINGC[name]||(has('a')?SHD(M,0):S),wd=SHD(wc,-.3);
+  PM(wd,[[15,21],[5,8],[0,0],[1,15],[0,27],[8,25],[15,31]]);PM(wc,[[15,22],[7,11],[3,4],[4,16],[3,25],[9,24],[15,29]]);
+  [[8,12],[6,19],[7,24]].forEach(([a,b])=>{LN(wd,[[15,25],[a,b]],.9);LN(wd,[[N-15,25],[N-a,b]],.9)})}
+ /* マント(背中) */
+ if(has('c')&&!robe){const cc=SHD(A,-.45);PL(cc,[[12,19],[36,19],[44,46],[40,44],[36,47],[30,44],[24,47],[18,44],[12,47],[8,44],[4,46]]);PL(SHD(cc,-.35),[[18,22],[30,22],[34,44],[14,44]])}
+ /* 杖 */
+ if(has('t')){LN(SHD(A,-.25),[[4,8],[4,46]],2.4);EL(A,4,6,3.2,3.2);EL('#ffffff',3.2,5.2,1,1);PL(SHD(A,-.25),[[1,8],[4,10],[7,8],[4,12]])}
+ /* 脚 */
+ if(!robe){
+  x.save();x.translate(24,0);x.scale(bulk,1);x.translate(-24,0);
+  if(bone){[[19,35,18,46],[29,35,30,46]].forEach(([a,b,cx,cy])=>{LN(M,[[a,b],[cx,cy-6],[cx,cy-1]],2.8);EL(SHD(M,.2),cx,cy-6,2.1,2.1);EL(M,cx,cy-1,3,1.6)});EL(Md,24,36,6,2.2)}
+  else{
+   PM(Md,[[16,33],[24,33],[23,42],[22,46],[15,46],[16,40]]);PM(M,[[17,34],[21,34],[20,42],[19,46],[16,46],[17,40]]);
+   if(armor)PM(S,[[15,38],[22,38],[22,43],[15,43]]);
+   PM(SHD(M,-.7),[[14,43],[22,43],[23,47],[11,47],[12,45]]);PM(SHD(M,-.45),[[14,43],[19,43],[19,45],[13,45]])}
+  x.restore()}
+ /* 胴 */
+ x.save();x.translate(24,0);x.scale(bulk,1);x.translate(-24,0);
+ if(robe){PL(Md,[[13,19],[35,19],[41,46],[7,46]]);PL(M,[[14,20],[34,20],[38,45],[10,45]]);
+  PL(Ml,[[16,21],[22,21],[19,45],[11,45]]);PL(SHD(M,-.2),[[28,21],[34,21],[38,45],[30,45]]);
+  RC(A,9,43,30,2);PL(SHD(A,-.2),[[19,33],[29,33],[29,36],[19,36]]);RC(A,22,32,4,5)}
+ else if(bone){
+  PL(Md,[[16,19],[32,19],[30,34],[18,34]]);RC(M,23,19,2,15);
+  for(let i=0;i<4;i++){LN(M,[[23,21+i*3.4],[16.5+i*.8,19.5+i*3.4]],1.6);LN(M,[[25,21+i*3.4],[31.5-i*.8,19.5+i*3.4]],1.6)}
+  PL(M,[[18,33],[30,33],[28,37],[20,37]]);RC(SHD(M,-.25),22,35,4,2)}
+ else{
+  PL(Md,[[12,19],[36,19],[33,35],[15,35]]);PL(M,[[13,20],[35,20],[32,34],[16,34]]);
+  PL(Ml,[[14,20],[24,20],[24,34],[17,34]]);PL(SHD(M,-.2),[[24,20],[35,20],[32,34],[24,34]]);
+  if(armor){PL(S,[[16,21],[32,21],[30,28],[24,32],[18,28]]);PL(SHD(S,-.3),[[24,21],[32,21],[30,28],[24,32]]);PL(A,[[24,23],[27,26],[24,30],[21,26]]);}
+  else if(has('b')){for(let i=0;i<5;i++)LN(Md,[[13,22+i*3],[35,25+i*3]],1.3)}
+  else{LN(Md,[[24,21],[24,34]],1.1);EL(SHD(S,-.1),24,22,5,2)}
+  RC(SHD(M,-.6),15,33,18,3);RC(A,22,33,4,3);RC(SHD(A,.4),23,34,2,1);
+  PL(Md,[[15,36],[33,36],[35,41],[13,41]]);PL(SHD(M,-.15),[[16,36],[32,36],[33,40],[15,40]]);
+  if(big||has('T'))EL(M,24,29,9,5)}
+ x.restore();
+ /* 腕 */
+ const bare=has('T')||/ゴブリン$|ゾンビ|山賊|盗賊団長|ハルピュイア|ミノタウロス/.test(name);
+ const arm=(m,sx)=>{const X=a=>m<0?N-a:a;const skin=S,sleeve=bare?S:M;
+  if(bone){LN(M,[[X(13),21],[X(8),30],[X(m<0?(has('s')?7:7):8),38]],2.6);EL(SHD(M,.2),X(8),30,2,2);EL(M,X(8),39,2.4,2.2);return}
+  const w=robe?6.4:5.6*bulk;
+  LN(bare?Sd:Md,[[X(12),21],[X(7.5),29]],w+1);LN(sleeve,[[X(12),21],[X(7.5),29]],w-.6);
+  LN(bare?Sd:Md,[[X(7.5),29],[X(7.8),37]],w);LN(armor||robe?SHD(S,-.05):sleeve,[[X(7.5),29],[X(7.8),37]],w-1);
+  if(robe)RC(A,X(7.8)-3.6,34,7.2,1.6);
+  EL(bare?S:M,X(12),21,4.6*bulk,4.2);if(armor){EL(Ml,X(12)-.5*m,20.2,3.2,2.6);EL(S,X(12),24,2.2,1)}
+  EL(Sd,X(7.8),38.5,3.2,3);EL(S,X(7.8)-.4*m,38,2.5,2.3)};
+ arm(1,0);
+ if(has('s')){ /* 右手に剣 */
+  const hx=43;LN(bare?Sd:Md,[[36,21],[41,29]],6.2);LN(bare?S:M,[[36,21],[41,29]],5);LN(bare?Sd:Md,[[41,29],[hx-.5,35]],5.6);LN(armor||bare?S:M,[[41,29],[hx-.5,35]],4.6);
+  PL('#cdd6e4',[[hx-1.3,34],[hx+1.3,34],[hx+1.6,12],[hx,5],[hx-1.6,12]]);PL('#f4f8ff',[[hx-1.3,34],[hx,34],[hx,6],[hx-1.6,12]]);
+  RC(SHD(A,-.1),hx-4,32.5,8,2);RC('#4a3020',hx-.9,34,1.8,4);EL(A,hx,39,1.5,1.5);EL(Sd,hx,34.5,3,2.8);EL(S,hx-.3,34,2.3,2.1);
+  EL(bare?S:M,37,21,4.6*bulk,4.2);if(armor)EL(Ml,36.5,20.2,3.2,2.6)}
+ else arm(-1,0);
+ /* 頭 */
+ const hy=10;
+ if(has('H')&&!small){const hc=IV;PM(SHD(hc,-.3),[[20,7],[14,7],[10,3],[8,-1],[13,2],[18,3],[21,4]]);PM(hc,[[19,6],[14,6],[10,2],[9,0],[13,3],[19,4]])}
+ if(has('a')){x.strokeStyle='#ffe680';x.lineWidth=1.8;x.beginPath();x.ellipse(24,1.6,6.5,2,0,0,7);x.stroke()}
+ RC(Sd,21,15,6,4);
+ if(has('o')&&!has('T')){ /* フード */
+  PL(Md,[[24,-1],[17,4],[14,14],[14,22],[34,22],[34,14],[31,4]]);PL(M,[[24,0],[18,5],[16,14],[16,21],[32,21],[32,14],[30,5]]);PL(Ml,[[24,0],[18,5],[16,14],[18,15]]);
+  EL(bone||has('k')?'#0a0612':Sd,24,12,5.6,6.6);}
+ if(name=='サイクロプス'||has('o')&&has('T')){ /* 短い髪 */ }
+ /* 顔 */
+ const face=has('o')&&!has('T')?(has('k')?'#0a0612':S):S;
+ if(!(has('o')&&!has('T')))EL(face,24,hy,6.8,7);else EL(face,24,12.5,4.6,5.2);
+ if(small||name=='ゴブリン'||name=='ゴブリンシャーマン'){PM(S,[[18,8],[8,5],[11,9],[17,12]]);PM(Sd,[[18,9],[11,7],[13,10],[17,11]])}
+ if(has('T')&&!small){PM(S,[[17.5,8],[12,5],[14,10],[18,11]])}
+ if(bone||has('k')&&!has('o')||has('k')&&has('o')){ /* どくろ */
+  EL(has('o')?'#e8e4d0':S,24,12,5.2,5.6);RC('#0c0814',24-3.7,10,3,3);RC('#0c0814',24+.7,10,3,3);RC(A,24-2.6,11,1.6,1.6);RC(A,24+1.8,11,1.6,1.6);
+  RC('#0c0814',23.2,14,1.6,1.4);for(let i=0;i<4;i++)RC('#0c0814',21+i*2,16.5,.7,2);RC('#cfcab4',21,16,6,.7)}
+ else{
+  const ex=has('o')&&!has('T')?2.2:3.4,ey=has('o')&&!has('T')?12:hy;
+  PM(K,[[24-ex-2.4,ey-2.2],[24-ex+1,ey-1.4],[24-ex+1,ey-.6],[24-ex-2.4,ey-1.4]]);
+  PM(A,[[24-ex-1.9,ey-.5],[24-ex+.9,ey+.1],[24-ex+.8,ey+1.2],[24-ex-1.6,ey+1]]);
+  if(name=='サイクロプス'){EL('#f4f4f4',24,hy,3.6,3.2);EL(A,24,hy,2,2);RC(K,23.4,hy-1,1.2,2)}
+  RC(K,22.6,ey+3.2,2.8,.9);
+  if(has('T')||name=='ミノタウロス'){PM('#f4f4f4',[[20.5,ey+3.4],[19.5,ey-.6],[21.8,ey+3]])}}
+ if(has('B')){PL('#f0f0f0',[[18,14],[30,14],[27,22],[24,29],[21,22]]);PL('#c8c8d8',[[24,15],[30,14],[27,22],[24,29]])}
+ if(name=='ミノタウロス'){EL(Sd,24,hy+3.4,4.4,3.2);EL(S,24,hy+3,3.6,2.4);RC(K,21.3,hy+3,1.1,1.1);RC(K,25.6,hy+3,1.1,1.1);LN('#d8c040',[[22,hy+5.5],[24,hy+7],[26,hy+5.5]],1)}
+ /* 兜 */
+ if(has('h')){PL(Md,[[16.5,hy+2],[16.5,hy-4],[20,hy-8],[28,hy-8],[31.5,hy-4],[31.5,hy+2],[29,hy+1],[19,hy+1]]);
+  PL(M,[[17.5,hy+.5],[17.5,hy-4],[20.5,hy-7],[27.5,hy-7],[30.5,hy-4],[30.5,hy+.5],[28.5,hy-.5],[19.5,hy-.5]]);PL(Ml,[[18,hy-1],[18,hy-4],[21,hy-7],[24,hy-7],[24,hy-1]]);
+  RC(K,18.5,hy-.6,11,2.2);PM(A,[[19,hy-.1],[22.6,hy-.1],[22.6,hy+1.2],[19,hy+1.2]]);
+  if(has('c')||has('H')){PL(A,[[22.4,hy-7],[23.4,hy-12],[24.6,hy-12],[25.6,hy-7]]);PL(SHD(A,-.3),[[24.2,hy-7],[24.6,hy-12],[25.6,hy-7]])}
+  RC(Md,17,hy+1.5,2.6,3.5);RC(Md,28.4,hy+1.5,2.6,3.5)}
+ /* 帽子・バンダナ(山賊など): h だけで c 無しは帽子 */
+ if(has('C')){PL('#f2c14e',[[17,3],[17,-3],[20.5,.2],[24,-3.5],[27.5,.2],[31,-3],[31,3]]);RC('#c0202e',23.3,-.6,1.6,1.6)}
+ x.restore();return fin(c)}
+
+/* ===== ゴーレム/機械兵 ===== */
+function golem(name,sp){
+ const[,M,S,A,fl]=sp,has=s=>fl.includes(s),N=48,{c,x,PL,MI,PM,EL,RC,LN}=kit(N);
+ const Md=SHD(M,-.4),Ml=SHD(M,.25),Sd=SHD(S,-.3),mech=/キラー|ガーディアン/.test(name),ice=/アイス/.test(name),plasma=/プラズマ/.test(name);
+ /* 脚(太い柱+膝当て+足) */
+ PM(Md,[[15,35],[24,35],[23,47],[12,47],[13,42]]);PM(M,[[16,36],[22,36],[21,45],[14,45],[15,41]]);PM(S,[[15,39],[23,39],[22,43],[14,43]]);
+ PM(Sd,[[11,44],[23,44],[24,47],[9,47]]);
+ /* 腰 */
+ PL(Md,[[14,32],[34,32],[32,38],[16,38]]);PL(S,[[16,33],[32,33],[30,37],[18,37]]);RC(A,22,34,4,2);
+ /* 胴(大きな胸板) */
+ PL(Md,[[9,19],[39,19],[35,34],[13,34]]);PL(M,[[10,20],[38,20],[34,33],[14,33]]);PL(Ml,[[11,20],[24,20],[24,33],[15,33]]);PL(SHD(M,-.2),[[24,20],[38,20],[34,33],[24,33]]);
+ LN(Md,[[24,20],[24,33]],1.2);LN(Md,[[12,27],[36,27]],1.2);
+ if(plasma){x.strokeStyle=A;x.lineWidth=1;x.beginPath();x.moveTo(16,22);x.lineTo(19,26);x.lineTo(16,30);x.moveTo(32,22);x.lineTo(29,26);x.lineTo(32,31);x.stroke()}
+ else{LN(Md,[[15,22],[18,25],[16,29]],1);LN(Md,[[32,23],[30,28]],1)}
+ EL(SHD(A,-.5),24,26,4,4);EL(A,24,26,2.8,2.8);EL('#ffffff',23.2,25.2,1,1);
+ /* 腕(肩の岩+太い上腕+ひじ+こぶし) */
+ const arm=m=>{const X=a=>m<0?48-a:a;
+  EL(Md,X(9),21,6.6,6);EL(S,X(9),20.6,5.6,5);EL(SHD(S,.25),X(8),19,2.8,2.2);
+  PL(Md,[[X(4),24],[X(11),24],[X(10),33],[X(3),33]]);PL(M,[[X(5),25],[X(10),25],[X(9),32],[X(4),32]]);
+  EL(S,X(6.5),33,4,3);PL(Md,[[X(2),34],[X(11),34],[X(12),43],[X(1),43]]);PL(M,[[X(3),35],[X(10),35],[X(10.5),42],[X(2.5),42]]);
+  EL(Md,X(6.5),43,5.8,4.8);EL(S,X(6.5),42.6,4.8,4);EL(SHD(S,.25),X(5.5),41,2,1.4)};
+ arm(1);arm(-1);
+ if(has('s')){const hx=44;PL('#cdd6e4',[[hx-1.5,44],[hx+1.5,44],[hx+1.8,16],[hx,8],[hx-1.8,16]]);PL('#f4f8ff',[[hx-1.5,44],[hx,44],[hx,9],[hx-1.8,16]]);RC(A,hx-4,41,8,2)}
+ /* 頭 */
+ RC(Sd,20,14,8,5);
+ PL(Md,[[17,4],[31,4],[32,11],[30,16],[18,16],[16,11]]);PL(M,[[18,5],[30,5],[31,11],[29,15],[19,15],[17,11]]);PL(Ml,[[18,5],[24,5],[24,15],[19,15],[17,11]]);
+ if(mech){RC('#0c0c14',18.5,8,11,3);RC(A,19.5,8.6,9,1.6);RC(Md,23.4,5,1.2,3)}
+ else{PM('#0c0c14',[[19,8],[23,9],[23,11.5],[19.5,11]]);PM(A,[[19.8,8.8],[22.4,9.4],[22.4,10.8],[20,10.5]]);RC(Md,21,13,6,1.2)}
+ if(ice){PM('#ffffff',[[18,5],[16,-1],[21,4]]);PM('#e0f4ff',[[11,17],[7,9],[14,16]]);PL('#ffffff',[[23,4],[24,-2],[25,4]])}
+ else{PM(S,[[19,5],[17,2],[22,4.5]]);if(!mech)LN(SHD(M,-.3),[[19,6],[21,9]],1)}
+ /* 苔・リベット */
+ if(mech){[[13,23],[35,23],[13,31],[35,31],[18,36],[30,36]].forEach(([a,b])=>RC('#e8eef8',a,b,1.4,1.4))}
+ else if(!plasma&&!ice){PL(SHD('#5aa04a',-.1),[[11,20],[17,19],[15,22]]);PL('#6aba5a',[[33,19],[37,20],[35,22]])}
+ return fin(c)}
+
+/* ===== 大型獣(ゴリラ・クマ・タイタンビースト) ===== */
+function beast(name,sp){
+ const[,M,S,A,fl]=sp,N=48,{c,x,PL,MI,PM,EL,RC,LN}=kit(N);
+ const Md=SHD(M,-.4),Ml=SHD(M,.2),Sd=SHD(S,-.3),bear=/クマ|ベア/.test(name),titan=/タイタン/.test(name),K='#16161f';
+ /* 後脚 */
+ PM(Md,[[12,36],[22,36],[22,47],[8,47],[9,42]]);PM(M,[[13,37],[21,37],[21,45],[10,45],[11,41]]);PM(Sd,[[8,44],[22,44],[22,47],[6,47]]);
+ /* 腕:肩から地面近くまで届く長い腕 */
+ const arm=m=>{const X=a=>m<0?48-a:a;
+  PL(Md,[[X(4),18],[X(14),18],[X(13),32],[X(10),46],[X(0),46],[X(1),30]]);PL(M,[[X(5),19],[X(13),19],[X(12),32],[X(9),45],[X(1.5),45],[X(2),30]]);PL(Ml,[[X(5),19],[X(8),19],[X(6),44],[X(2),44],[X(2),30]]);
+  EL(Md,X(5.2),44,5.4,3.6);EL(Sd,X(5.2),44,4.4,2.8);for(let i=0;i<3;i++)LN('#f0e8d0',[[X(2.6+i*2.6),45],[X(2+i*2.6),47.5]],1.1)};
+ arm(1);arm(-1);
+ /* 胴(広い胸と丸い腹) */
+ PL(Md,[[10,18],[38,18],[40,32],[34,41],[14,41],[8,32]]);PL(M,[[11,19],[37,19],[38,31],[33,39],[15,39],[10,31]]);
+ EL(S,24,30,7.6,8.6);EL(SHD(S,.18),23,28,5,5.5);LN(Sd,[[24,23],[24,38]],.8);
+ EL(Ml,15,22,4.5,3);EL(SHD(M,-.15),33,23,4.5,3);
+ /* 頭(肩の間に低く) */
+ EL(Md,24,14.5,8.6,7.6);EL(M,24,14,7.8,7);EL(Ml,22,11.5,4.5,3);
+ if(bear){EL(Md,17,8.5,3,3);EL(S,17,8.5,1.6,1.6);EL(Md,31,8.5,3,3);EL(S,31,8.5,1.6,1.6);EL(S,24,17.4,5.2,4);EL(Sd,24,15.3,1.8,1.3)}
+ else{EL(S,24,17.2,5.4,4.4);EL(SHD(S,.2),24,16.4,4,2.8);RC(K,21,15.2,1.2,1.2);RC(K,25.8,15.2,1.2,1.2)}
+ PL(K,[[16.5,11.2],[22,12.6],[22,13.8],[16.5,12.6]]);PL(K,[[31.5,11.2],[26,12.6],[26,13.8],[31.5,12.6]]);
+ PM(A,[[17.6,12.4],[21.4,13.2],[21.4,14.4],[17.8,13.8]]);
+ LN(K,[[21,19.4],[24,20.4],[27,19.4]],1);PM('#f4f4f4',[[21,19.6],[20.4,21.8],[22.2,20]]);
+ if(titan){PM('#efe4c0',[[18,9],[12,8],[8,3],[7,-1],[12,3],[18,5]]);PM(SHD('#efe4c0',-.3),[[18,9],[13,8.5],[10,5],[13,6],[18,7]]);
+  PM(Sd,[[10,19],[6,12],[13,17]]);PM(Sd,[[14,18],[11,10],[18,17]])}
+ return fin(c)}
+
+
+/* ===== 獣(オオカミ・イヌ・ウサギ・ネズミ・ケルベロス・コボルト):顔だけだった敵に胴・脚・しっぽを付ける ===== */
+function canine(name,sp){
+ const[,M,S,A,fl]=sp,N=48,{c,x,PL,MI,PM,EL,RC,LN}=kit(N);
+ const Md=SHD(M,-.4),Ml=SHD(M,.22),Sd=SHD(S,-.28),K='#16161f';
+ const rodent=fl.includes('r'),rabbit=name=='ホーンラビット',mouse=rodent&&!rabbit,cerb=name=='ケルベロス',kobold=name=='コボルト',
+  hell=name=='ヘルハウンド',frost=name=='フロストウルフ',lean=name=='ヤセオオカミ',leader=name=='ウルフリーダー';
+ const PML=(col,p)=>{PL(col,p);PL(col,p.map(([a,b])=>[-a,b]))};
+ /* 頭(ローカル座標で描いて拡大縮小) */
+ const head=(cx,cy,sc)=>{x.save();x.translate(cx,cy);x.scale(sc,sc);
+  PML(Md,[[-5,-4],[-9.5,-13],[-1.5,-7]]);PML(M,[[-5.2,-4.6],[-8.6,-11.6],[-2.4,-7]]);PML(SHD(S,-.1),[[-5,-5.4],[-7.3,-9.8],[-3.4,-6.8]]);
+  EL(Md,0,0,8.4,7.4);EL(M,0,-.3,7.8,6.9);PML(M,[[-7,1.5],[-10.5,5],[-6.5,5.5]]);EL(Ml,-1.5,-3.5,4,2.4);
+  EL(S,0,3.8,4.9,3.8);EL(SHD(S,.2),0,3.2,3.6,2.4);EL(K,0,1.5,1.9,1.3);EL('#8a8a9a',-.6,1,.6,.4);
+  LN(K,[[0,2.6],[0,4.6]],.7);LN(K,[[-3.2,5.2],[0,6.2],[3.2,5.2]],.8);PML('#ffffff',[[-2.9,5.4],[-2.3,7.6],[-1.5,5.7]]);
+  PML(K,[[-6,-2.8],[-1.4,-1.2],[-1.4,-.2],[-6,-1.6]]);PML(A,[[-5.2,-1.6],[-2,-.8],[-2.1,.4],[-4.9,.1]]);
+  x.restore()};
+ /* しっぽ */
+ if(!rodent&&!rabbit){PL(Md,[[33,36],[41,28],[46,22],[47,29],[42,38],[35,42]]);PL(M,[[34,36],[41,29],[45,24],[45.5,28.5],[41,36],[35,40]]);PL(hell?'#ffae40':S,[[44,23],[46,22],[47,29],[45,28]])}
+ if(mouse)LN(SHD(S,-.1),[[33,42],[41,43],[46,38],[43,30]],1.8);
+ /* 後ろ足(お尻) */
+ if(!rabbit&&!mouse&&!kobold){EL(Md,11.5,37,7.2,8.2);EL(M,11.5,36.6,6.4,7.4);EL(Md,36.5,37,7.2,8.2);EL(M,36.5,36.6,6.4,7.4);EL(Ml,9.6,33.5,3,2.4);
+  EL(Sd,10,45,4.8,2);EL(Sd,38,45,4.8,2)}
+ if(kobold){ /* 二足の小さな犬獣人 */
+  PL(Md,[[18,33],[23,33],[23,45],[16,45],[17,40]]);PL(M,[[19,34],[22,34],[22,44],[17,44],[18,40]]);PL(Md,[[25,33],[30,33],[31,40],[32,45],[25,45]]);PL(M,[[26,34],[29,34],[30,40],[31,44],[26,44]]);
+  EL(Sd,17,45,4.4,2);EL(Sd,31,45,4.4,2);[14,16.5,19,28.5,31,33.5].forEach(a=>LN('#f0ecd8',[[a,46.4],[a-.4,47.6]],.8));
+  PL(Md,[[14,19],[34,19],[32,35],[16,35]]);PL(M,[[15,20],[33,20],[31,34],[17,34]]);EL(S,24,27,5,7);
+  PL('#6a4a2a',[[16,32],[32,32],[30,40],[24,42],[18,40]]);PL('#8a6a40',[[17,33],[31,33],[29,38],[24,40],[19,38]]);RC(Md,16,31,16,2);
+  [[9,32],[39,32]].forEach(([a,b],i)=>{LN(Md,[[i?35:13,21],[a,b]],5.6);LN(M,[[i?35:13,21],[a,b]],4.4);EL(S,a,b+3.2,2.8,2.6);[-1.2,0,1.2].forEach(d=>LN('#f0ecd8',[[a+d,b+5],[a+d,b+6.4]],.7))});
+  EL(M,13,20,4,3.6);EL(M,35,20,4,3.6);
+  LN(Md,[[36,37],[43,34],[44,27]],3.4);LN(M,[[36,37],[43,34],[44,27]],2.2);
+  head(24,10.5,1.0);
+  /* 小さな短剣 */
+  PL('#cdd6e4',[[38.6,31],[40.4,31],[40.8,22],[39.5,19],[38.2,22]]);RC('#4a3020',38.6,31,1.8,4);RC(A,37.2,30.4,4.6,1.3);
+  return fin(c)}
+ if(rabbit||mouse){
+  /* 丸い胴・おなか・後ろ足 */
+  EL(Md,24,33,11.6,10.6);EL(M,24,32.6,10.8,9.8);EL(Ml,20,28,5,4);EL(S,24,36,6.4,7.2);EL(SHD(S,.2),23,34.5,4.2,4.6);
+  EL(Sd,13.5,44,5.4,2.6);EL(S,13.5,43.6,4.6,2);EL(Sd,34.5,44,5.4,2.6);EL(S,34.5,43.6,4.6,2);
+  EL(Md,19.6,43.4,2.8,2.4);EL(S,19.6,43,2.2,1.8);EL(Md,28.4,43.4,2.8,2.4);EL(S,28.4,43,2.2,1.8);
+  if(rabbit){EL(S,38,38,3.4,3.4);EL(SHD(S,.3),37.4,37.4,1.8,1.8)}
+  const hy=17;
+  x.save();x.translate(24,hy);
+  if(rabbit){const ear=[[-3.4,-5],[-9.5,-17],[-6.6,-17.2],[-2,-7]];PML(Md,ear);PML(M,ear.map(([a,b])=>[a*.9+.2,b*.96+.2]));PML(SHD('#f0a0b0',-.1),[[-4,-6],[-7.6,-14.5],[-6.2,-14.6],[-3,-7]]);
+   PL('#efe4c0',[[-1.4,-6.4],[0,-12.5],[1.4,-6.4]]);PL(SHD('#efe4c0',-.3),[[0,-6.4],[0,-12.5],[1.4,-6.4]])}
+  else{EL(Md,-8,-4.6,4.6,4.4);EL(M,-8,-4.6,3.8,3.6);EL(SHD('#f0a0b0',-.1),-8,-4.6,2.4,2.2);EL(Md,8,-4.6,4.6,4.4);EL(M,8,-4.6,3.8,3.6);EL(SHD('#f0a0b0',-.1),8,-4.6,2.4,2.2)}
+  EL(Md,0,0,8.4,7.4);EL(M,0,-.3,7.8,6.9);EL(Ml,-2,-3.6,3.6,2.2);
+  EL(S,0,2.8,5,4);EL(SHD(S,.2),0,2.4,3.6,2.6);EL('#e87a90',0,1,1.5,1.1);LN(K,[[0,2],[0,3.8]],.6);LN(K,[[-2.4,4.2],[0,5],[2.4,4.2]],.7);
+  if(!mouse){RC('#ffffff',-1.5,4.6,1.4,2.2);RC('#ffffff',.1,4.6,1.4,2.2)}else{LN('#e0d0c0',[[-3,2],[-9,1]],.5);LN('#e0d0c0',[[3,2],[9,1]],.5);LN('#e0d0c0',[[-3,3],[-9,4]],.5);LN('#e0d0c0',[[3,3],[9,4]],.5)}
+  PML(K,[[-5.8,-2.2],[-2,-1],[-2,.2],[-5.8,-.8]]);PML(A,[[-5,-1.3],[-2.6,-.7],[-2.7,.3],[-4.8,0]]);
+  x.restore();
+  return fin(c)}
+ /* ---- オオカミ型:胸・前足・首の毛皮 ---- */
+ const cx=24;
+ if(cerb){ /* 3つの頭の首 */
+  PML(Md,[[17,20],[6,24],[5,13],[15,12]].map(([a,b])=>[a,b]));PML(M,[[17,19],[8,22],[7,14],[15,13]])}
+ PL(Md,[[12,18],[36,18],[39,32],[34,41],[14,41],[9,32]]);PL(M,[[13,19],[35,19],[37,31],[33,39],[15,39],[11,31]]);
+ PL(Ml,[[13,19],[22,19],[20,38],[15,38],[11,31]]);
+ PL(S,[[16,19],[32,19],[28,30],[24,38],[20,30]]);PL(SHD(S,-.15),[[24,19],[32,19],[28,30],[24,38]]);
+ if(lean)for(let i=0;i<4;i++)LN(Md,[[14,24+i*3.2],[19,25+i*3.2]],.9),LN(Md,[[34,24+i*3.2],[29,25+i*3.2]],.9);
+ /* 前足 */
+ const leg=m=>{const X=a=>m<0?48-a:a;PL(Md,[[X(14),29],[X(22),29],[X(22),45],[X(13),45],[X(13.6),38]]);PL(M,[[X(15),30],[X(21),30],[X(21),44],[X(14),44],[X(14.6),38]]);PL(Ml,[[X(15),30],[X(17.6),30],[X(17),44],[X(14),44]]);
+  EL(Sd,X(17),45,5,2.2);EL(S,X(17),44.6,4.2,1.7);[-2,0,2].forEach(d=>LN('#f0ecd8',[[X(17+d),46.4],[X(17+d),47.7]],.8))};
+ leg(1);leg(-1);
+ /* 首まわりのたてがみ */
+ PL(SHD(M,.15),[[15,16],[11,19],[16,21],[19,18]]);PL(SHD(M,.15),[[33,16],[37,19],[32,21],[29,18]]);
+ /* 属性の飾り */
+ const PMX=(col,p)=>{PL(col,p);PL(col,p.map(([a,b])=>[48-a,b]))};
+ if(hell){PMX('#ff8a30',[[17,19],[15,10],[20,16]]);PMX('#ffd24a',[[18,19],[17,13],[20,17]]);PL('#ff8a30',[[22,20],[24,9],[26,20]]);PL('#ffd24a',[[23,20],[24,13],[25,20]])}
+ if(frost){PMX('#e8f8ff',[[16,20],[11,12],[19,17]]);PL('#ffffff',[[21,20],[24,10],[27,20]]);PMX('#bfe4f8',[[12,26],[6,22],[12,30]])}
+ if(leader){PL('#6a4a2a',[[13,20],[35,20],[36,24],[12,24]]);RC('#e0b040',22.6,20,2.8,4);PMX('#e0b040',[[9,20],[7,16],[13,19]])}
+ if(cerb){PMX('#d8c8a0',[[15,22],[14,19],[17,22]]);PL('#ff8a30',[[22,21],[24,13],[26,21]])}
+ /* 頭 */
+ if(cerb){head(11,12.5,.72);head(37,12.5,.72);head(24,10.5,1.05)}else head(24,11,1.04);
+ return fin(c)}
+
+const BODYC={};
+const BODYK=n=>{if(BOSSN.includes(n))return null;const s=typeof SPR!='undefined'&&SPR[n];if(!s)return null;const a=s[0],f=s[4]||'';
+ if(a=='g')return beast;if(a=='w')return canine;if(a=='u'&&f.includes('G'))return golem;if(a=='u')return human;return null};
+const bodyOf=n=>{if(n in BODYC)return BODYC[n];let c=null;try{const k=BODYK(n);if(k)c=k(n,SPR[n])}catch(e){c=null}BODYC[n]=c;return c};
+
 /* ---------- 2) monCv の一番外側に差し込む(画像ファイルが読み込まれたときはそのまま) ---------- */
 const CACHE=new Map(),MISS={};let MAO=null;
 const _mcv=monCv;
 monCv=function(n){
  let src;
- if(n=='魔王ガルバドス')src=MAO||(MAO=maou());else src=_mcv(n);
+ if(n=='魔王ガルバドス')src=MAO||(MAO=maou());else src=bodyOf(n)||_mcv(n);
  if(!src||!src.getContext)return src;
  const hit=CACHE.get(n);if(hit&&hit.s===src)return hit.c;
  if((MISS[n]=(MISS[n]||0)+1)>6&&!hit)return src;       /* 毎回作り直される絵は加工しない(重くなるため) */
@@ -7760,6 +8014,181 @@ function maou(){
  const id=x.getImageData(0,0,N,N),dd=id.data;for(let i=0;i<N*N;i++){dd[i*4+3]=dd[i*4+3]>110?255:0}x.putImageData(id,0,0);
  return c}
 window.__V63={enhance,maou};
+})();
+
+/* ===== v66: 武器・防具の種類を追加(職業ごとに装備できる種類が決まっている)/ 店で売る / 宝箱から出る ===== */
+(()=>{
+const JB=()=>(window.__JB&&window.__JB.JOBS)||[],JO=id=>JB().find(j=>j.id==id),CJ=()=>P&&P.job?JO(P.job):null;
+const TV=[0,4,9,15,23,33,45,60],TP=[0,60,180,450,1000,2200,4500,9000],AV=[0,3,7,12,19,28,38,50];
+/* ---- 武器の種類 ---- */
+const WT={
+ '剣':{m:1,names:['グラディウス','ファルシオン','ロングソード','シミター','クレイモア','デュランダル','エクスカリバー']},
+ '刀':{m:1.1,names:['脇差','打刀','太刀','備前長船','村正','正宗','童子切安綱']},
+ '槍':{m:1.03,names:['竹槍','短槍','十文字槍','スパルタの槍','ハルバード','蜻蛉切','ロンギヌスの槍']},
+ '斧':{m:1.12,names:['手斧','ハンドアックス','バトルアクス','ヴァイキングの斧','グレートアクス','戦神の斧','ラビュリス']},
+ '杖':{m:.75,d:.9,names:['樫の杖','司祭の杖','賢者の杖','水晶の杖','ソロモンの杖','世界樹の杖','アスクレピオスの杖']},
+ '弓':{m:.95,names:['短弓','長弓','騎射の弓','複合弓','ロングボウ','アルテミスの弓','ヘラクレスの弓']},
+ '短剣':{m:.82,names:['ナイフ','ダガー','苦無','クリス','スティレット','暗殺者の短剣','影切丸']},
+ '槌':{m:1.05,names:['木槌','メイス','フレイル','モーニングスター','ウォーハンマー','聖なる槌','ミョルニル']},
+ '銃':{m:1.15,names:[null,'火縄銃','フリントロック','マスケット銃','ライフル銃','ガトリング砲','雷神の大砲']},
+ '書':{m:.7,h:7,names:['護符','呪符','聖書','魔導書','兵法書','死者の書','賢者の石の書']}};
+const AT={
+ '重鎧':{m:1.15,names:['鉄の胸当て','鎖かたびら','ブレストプレート','プレートメイル','騎士の甲冑','聖騎士の鎧','アキレウスの鎧']},
+ '軽鎧':{m:.9,a:.7,names:['革の胴着','鋲打ちの革鎧','騎馬民の革鎧','海賊のコート','忍び装束','竜皮の鎧','ヘルメスの装束']},
+ 'ローブ':{m:.72,h:5,names:['旅人のローブ','修道服','魔術師のローブ','司祭の法衣','賢者のローブ','ファラオの装束','大賢者のローブ']},
+ '和装':{m:1,names:[null,'胴丸','陣羽織','大鎧','直垂','朱塗りの大鎧','八幡の鎧']}};
+const ONLYA={'忍び装束':['ni'],'海賊のコート':['pi'],'騎馬民の革鎧':['mo'],'司祭の法衣':['mk'],'ファラオの装束':['fa']};
+const SPW=[['忍者刀','刀',3,['ni'],1.15],['式神の札','書',4,['on'],1.3,{h:10}],['蒙古の複合弓','弓',4,['mo'],1.18],['剣闘士のトリデント','槍',4,['gl'],1.15],['海賊の大型銃','銃',4,['pi'],1.15],
+ ['ファラオの王笏','杖',5,['fa'],1.2],['軍配団扇','杖',4,['st'],1.15,{a:3}],['賢者のフラスコ','書',4,['al'],1.25,{h:8}],['蒸気機関砲','銃',5,['iv'],1.15],['仕込み杖','剣',3,['di'],1.2],
+ ['錫杖','杖',3,['mk'],1.2,{d:4}],['航海者のサーベル','剣',3,['sa'],1.18],['革命の旗槍','槍',4,['rv'],1.15,{d:3}],['哲人の杖','杖',3,['ph'],1.25,{h:6}],['騎士の聖剣','剣',4,['kn'],1.15,{d:3}],['武士の太刀・黒漆','刀',4,['bu'],1.2]];
+const SPA=[['狩衣','和装',3,['on'],1.05,{h:8}],['黒装束・影','軽鎧',4,['ni'],1.05,{a:3}]];
+const SHN=['木の盾','鉄の盾','ホプロン','騎士の盾','ヴァイキングの円盾','イージスの盾','光の盾'];
+const HDN=[['革の帽子','lt'],['鉄兜','hv'],['烏帽子','lt'],['ローマの兜','hv'],['賢者の冠','lt'],['ファラオの冠','lt'],['光の兜','hv']];
+const ACN=[['お守り',{d:2,h:8}],['力の指輪',{a:5}],['守りの腕輪',{d:6}],['命の首飾り',{h:40}],['英雄の勲章',{a:8,d:8}],['賢者の耳飾り',{a:10,h:40}],['王家の宝冠指輪',{a:12,d:12,h:60}]];
+/* ---- 職業ごとに装備できる種類 ---- */
+const JW={kn:'剣槍槌斧',bu:'刀弓槍',ph:'杖書',st:'剣杖書弓',sa:'剣短銃',rv:'剣銃斧槌',mk:'杖槌書',ni:'短刀',gl:'剣槍斧槌',fa:'杖剣弓',mo:'弓槍刀剣',al:'杖短書',iv:'銃槌短',di:'短剣書杖',on:'杖書',pi:'剣短銃斧'};
+const WL={'短':'短剣','銃':'銃','剣':'剣','槍':'槍','槌':'槌','斧':'斧','刀':'刀','弓':'弓','杖':'杖','書':'書'};
+const jwTypes=id=>{const s=JW[id]||'',r=[];if(s.includes('短'))r.push('短剣');['剣','刀','槍','斧','杖','弓','槌','銃','書'].forEach(c=>{if(s.replace('短','').includes(c))r.push(c)});return r};
+const JA={kn:['重鎧','軽鎧'],bu:['和装','軽鎧'],ph:['ローブ'],st:['ローブ','和装','軽鎧'],sa:['軽鎧'],rv:['軽鎧','重鎧'],mk:['ローブ','軽鎧'],ni:['軽鎧','和装'],gl:['重鎧','軽鎧'],fa:['ローブ','軽鎧'],mo:['軽鎧'],al:['ローブ','軽鎧'],iv:['軽鎧','ローブ'],di:['ローブ','軽鎧'],on:['ローブ','和装'],pi:['軽鎧']};
+const JS=['kn','gl','rv','mk','fa','pi','sa'];
+/* ---- カタログ作成 ---- */
+const CAT={},LIST=[];
+const add=o=>{CAT[o.n]=o;LIST.push(o)};
+Object.entries(WT).forEach(([ty,d])=>d.names.forEach((n,i)=>{if(!n)return;const t=i+1;add({n,s:'w',t:ty,tier:t,v:Math.max(t,Math.round(TV[t]*d.m)),d:d.d?Math.round(t*d.d):0,h:d.h?t*d.h:0,p:Math.round(TP[t]*(ty=='銃'?1.2:1))})}));
+SPW.forEach(([n,ty,t,only,m,ex])=>add(Object.assign({n,s:'w',t:ty,tier:t,v:Math.round(TV[t]*(WT[ty].m)*m),d:0,h:0,a:0,p:Math.round(TP[t]*1.25),only},ex||{})));
+Object.entries(AT).forEach(([ty,d])=>d.names.forEach((n,i)=>{if(!n)return;const t=i+1;add({n,s:'a',t:ty,tier:t,v:Math.max(t,Math.round(AV[t]*d.m)),a:d.a?Math.round(t*d.a):0,h:d.h?t*d.h:0,p:Math.round(TP[t]*.95),only:ONLYA[n]})}));
+SPA.forEach(([n,ty,t,only,m,ex])=>add(Object.assign({n,s:'a',t:ty,tier:t,v:Math.round(AV[t]*AT[ty].m*m),a:0,h:0,p:Math.round(TP[t]*1.1),only},ex||{})));
+SHN.forEach((n,i)=>add({n,s:'s',t:'盾',tier:i+1,v:Math.max(1,Math.round(AV[i+1]*.45)),p:Math.round(TP[i+1]*.5)}));
+HDN.forEach(([n,c],i)=>add({n,s:'h',t:c=='hv'?'重兜':'兜',tier:i+1,v:Math.max(1,Math.round(AV[i+1]*.3)),hv:c=='hv',p:Math.round(TP[i+1]*.35)}));
+ACN.forEach(([n,e],i)=>add(Object.assign({n,s:'x',t:'飾り',tier:i+1,v:0,p:Math.round(TP[i+1]*.9)},e)));
+const SL={w:'武器',a:'防具',s:'盾',h:'兜',x:'飾り'};
+/* ---- 使える・使えない ---- */
+const canJ=(it,jid)=>{
+ if(it.only)return !!jid&&it.only.includes(jid);
+ if(!jid)return true;                                   /* 職業についていない間は何でも装備できる(専用品を除く) */
+ if(it.s=='w')return jwTypes(jid).includes(it.t);
+ if(it.s=='a')return (JA[jid]||[]).includes(it.t);
+ if(it.s=='s')return JS.includes(jid);
+ if(it.s=='h')return it.hv?((JA[jid]||[]).includes('重鎧')||(JA[jid]||[]).includes('和装')):true;
+ return true};
+const can=it=>canJ(it,P&&P.job);
+const jobIcons=it=>{const a=JB().filter(j=>canJ(it,j.id)).map(j=>j.em);return a.length>=JB().length?'全職業':a.slice(0,6).join('')+(a.length>6?'…':'')};
+const own=n=>((P&&P.xo)||[]).includes(n);
+/* ---- 能力値への反映 ---- */
+const eqAct=s=>{if(!P||!P.xe)return null;const n=P.xe[s],it=n&&CAT[n];if(!it||!own(n)||!can(it))return null;
+ if(s=='w'&&P.xwl!==P.w)return null;if(s=='a'&&P.xal!==P.a)return null;return it};
+const bon=()=>{const r={a:0,d:0,h:0};if(!P)return r;
+ const w=eqAct('w');if(w){r.a+=w.v-WP[P.w][1];r.d+=w.d||0;r.h+=w.h||0;r.a+=w.a||0}
+ const a=eqAct('a');if(a){r.d+=a.v-AR[P.a][1];r.a+=a.a||0;r.h+=a.h||0}
+ ['s','h','x'].forEach(k=>{const it=eqAct(k);if(it){r.a+=it.a||0;r.d+=(it.v||0)+(it.d||0);r.h+=it.h||0}});return r};
+{const _a=atk,_d=def,_h=mhp;
+ atk=function(){const j=CJ();return Math.max(1,_a()+Math.round(bon().a*(j?j.a:1)))};
+ def=function(){const j=CJ();return Math.max(0,_d()+Math.round(bon().d*(j?j.f:1)))};
+ mhp=function(){return Math.max(10,_h()+bon().h)}}
+/* ---- 入手・装備 ---- */
+const give=it=>{P.xo=P.xo||[];if(!P.xo.includes(it.n))P.xo.push(it.n)};
+const equip=it=>{P.xe=P.xe||{};give(it);P.xe[it.s]=it.n;
+ if(it.s=='w'){if(P.w===8)P.w=Math.min(7,P.bw|0);P.xwl=P.w}
+ if(it.s=='a'){P.xal=P.a}
+ try{save()}catch(e){}};
+const effVal=s=>{const it=eqAct(s);if(s=='w')return it?it.v:WP[P.w][1];if(s=='a')return it?it.v:AR[P.a][1];return it?(it.v||0)+(it.a||0)+(it.d||0)+(it.h||0)/6:-1};
+const val=it=>it.s=='w'||it.s=='a'?it.v:(it.v||0)+(it.a||0)+(it.d||0)+(it.h||0)/6;
+const statTxt=it=>{const r=[];if(it.s=='w')r.push('攻+'+it.v);else if(it.s!='x')r.push('守+'+it.v);
+ if(it.a&&it.s!='w'||it.s=='w'&&it.a)r.push('攻+'+it.a);if(it.d&&it.s!='a')r.push('守+'+it.d);if(it.h)r.push('HP+'+it.h);return r.join(' ')};
+const nameOf=s=>{const it=eqAct(s);if(it)return it.n;if(s=='w')return WP[P.w][0];if(s=='a')return AR[P.a][0];return 'なし'};
+/* ---- ステータス画面:現在の装備を表示 ---- */
+{const _sd=sdraw;sdraw=function(){_sd();try{
+  if(!P||!((P.xo&&P.xo.length)||(P.xe&&Object.values(P.xe).some(Boolean))))return;
+  const col=g.getImageData(257,82,1,40).data;for(let y=0;y<46;y++){const q=Math.min(y,39);g.fillStyle=`rgb(${col[q*4]},${col[q*4+1]},${col[q*4+2]})`;g.fillRect(258,82+y,222,1)}
+  g.textAlign='left';g.fillStyle='#7fb0ff';g.font='15px '+FN;
+  const w=eqAct('w'),a=eqAct('a');
+  g.fillText('武器 '+nameOf('w')+' (+'+(w?w.v:WP[P.w][1])+')',260,96);
+  g.fillText('防具 '+nameOf('a')+' (+'+(a?a.v:AR[P.a][1])+')',260,114);
+  const sh=s=>{const n=nameOf(s);return n=='なし'?'-':n.slice(0,5)};
+  g.font='11px '+FN;g.fillStyle='#9ec4ff';g.fillText('盾 '+sh('s')+'  兜 '+sh('h')+'  飾 '+sh('x'),260,129)}catch(e){}}}
+/* ---- ページ付きメニュー ---- */
+const PER=4;
+const pageMenu=(head,rows,page,again,back)=>{const pages=Math.max(1,Math.ceil(rows.length/PER));page=Math.max(0,Math.min(page,pages-1));
+ const b=rows.slice(page*PER,page*PER+PER);
+ if(pages>1){b.push([`次の${page+1<pages?'ページ':'ページ(最初へ)'} (${page+1}/${pages})`,()=>again((page+1)%pages)])}
+ b.push(['もどる',back]);ui(head,b)};
+/* ---- 装備メニュー(ステータス画面の「そうび」ボタン) ---- */
+const jobLine=()=>{const j=CJ();if(!j)return '職業なし:専用品以外は何でも装備できる';
+ return `${j.em}${j.n}: 武器 ${jwTypes(j.id).join('')} ／ 防具 ${(JA[j.id]||[]).join('')}${JS.includes(j.id)?'盾':''}`};
+const xqMenu=()=>{mode='s';sdraw();
+ ui(`【そうび】<br>武器 ${nameOf('w')} ／ 防具 ${nameOf('a')}<br>盾 ${nameOf('s')} ／ 兜 ${nameOf('h')} ／ 飾り ${nameOf('x')}<br>${jobLine()}`,
+ [...['w','a','s','h','x'].map(s=>[SL[s]+'を変える',()=>xqList(s,0)]),['もどる',()=>{if(typeof tog=='function'){tog('s');tog('s')}else eqUi()}]])};
+const xqList=(s,page)=>{
+ const rows=[],cur=eqAct(s);
+ if(s=='w'||s=='a'){eqList(s).forEach(i=>{const T=s=='w'?WP:AR,on=(s=='w'?P.w:P.a)==i&&!cur;
+  rows.push([`${on?'▶':''}${T[i][0]} ${s=='w'?'攻':'守'}+${T[i][1]}`,()=>{if(P.xe)P.xe[s]=null;if(s=='w'){if(P.w===8&&i!==8){}P.w=i}else P.a=i;try{save()}catch(e){}sdraw();xqList(s,page)}])})}
+ else rows.push([`${cur?'':'▶'}はずす`,()=>{P.xe=P.xe||{};P.xe[s]=null;try{save()}catch(e){}sdraw();xqList(s,0)}]);
+ const mine=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&it.s==s).sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
+ mine.forEach(it=>{const ok=can(it),on=cur&&cur.n==it.n;
+  rows.push([`${on?'▶':ok?'':'✕'}${it.n} ${statTxt(it)}${it.only?' 専用':''}`,()=>{
+   if(!ok)return ui(`${it.n}は、いまの職業では装備できない。<br>装備できる職業: ${jobIcons(it)}`,[['もどる',()=>xqList(s,page)]]);
+   equip(it);sdraw();xqList(s,page)}])});
+ pageMenu(`【${SL[s]}を変える】 いま: ${nameOf(s)}<br>(✕=いまの職業では装備できない)`,rows,page,p=>xqList(s,p),xqMenu)};
+/* 「そうび」ボタンをステータス画面に追加 */
+new MutationObserver(()=>{if(mode!=='s'||!P)return;const bs=UI.b||[],u=$('ui');
+ if(bs.some(b=>b.textContent==='武器◀')&&!bs.some(b=>b.textContent==='そうび')){const b=document.createElement('button');b.textContent='そうび';b.onclick=xqMenu;
+  const keep=UI.s;u.insertBefore(b,bs.find(x=>x.textContent==='武器◀'));UI.b=[...bs.slice(0,2),b,...bs.slice(2)];if(keep>=2)UI.s=keep+1;uis()}}).observe($('ui'),{childList:true});
+/* ---- お店 ---- */
+const townCap=t=>Math.min(t*2+2,6);
+const stock=(slot,t,l)=>{const cap=townCap(t),lo=Math.max(1,cap-3),nm=(l&&l.n)||'';
+ return LIST.filter(it=>it.s==slot&&it.tier>=lo&&it.tier<=cap&&!(it.only&&it.tier>cap-1)&&((it.n.length*7+it.tier*5+nm.length*3)%4!=0))};
+const buy=(l,t,it,back)=>{
+ if(own(it.n))return ui(`${it.n}は もう持っている。`,[['もどる',back]]);
+ if(P.g<it.p)return ui('お金が足りないようだね。',[['もどる',back]]);
+ P.g-=it.p;give(it);let m=`${it.n}を買った! まいど!`;
+ if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>その場で装備した!'}else if(!can(it))m+=`<br>(いまの職業では装備できない。装備できる職業: ${jobIcons(it)})`;else m+='<br>(いまの装備のほうが強いので、持ち物に入れた。ステータス画面の「そうび」で付けかえられる)';
+ try{save()}catch(e){}ui(m,[['つづけて見る',back]])};
+const shopList=(l,t,slot,type,page)=>{
+ let its=stock(slot,t,l);if(type=='JOB')its=its.filter(can);else if(type)its=its.filter(it=>it.t==type);
+ its.sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
+ const back=()=>(slot=='w'||slot=='a')?shopType(l,t,slot):xMenu(l,t),rows=its.map(it=>[`${own(it.n)?'(持)':''}${it.n} ${statTxt(it)} ${it.p}G ${can(it)?'◎':'×'}`,()=>
+  ui(`${it.n}<br>種類: ${it.t}${it.only?'(専用)':''} / ${statTxt(it)}<br>装備できる職業: ${jobIcons(it)}<br>値段: ${it.p}G (所持金 ${P.g}G)${can(it)?'':'<br>※いまの職業では装備できない'}`,[['買う',()=>buy(l,t,it,()=>shopList(l,t,slot,type,page))],['やめる',()=>shopList(l,t,slot,type,page)]])]);
+ if(!rows.length)return ui('いまは ここに その品がない。<br>町が変われば 品ぞろえも変わるぞ。',[['もどる',back]]);
+ pageMenu(`${SL[slot]}${type=='JOB'?'(いまの職業で装備可)':type?`(${type})`:''} ${P.g}G<br>◎=装備できる ×=できない`,rows,page,p=>shopList(l,t,slot,type,p),back)};
+const shopType=(l,t,slot)=>{
+ const kinds=slot=='w'?Object.keys(WT):slot=='a'?Object.keys(AT):[];
+ if(!kinds.length)return shopList(l,t,slot,null,0);
+ const typeMenu=pg=>pageMenu(`${SL[slot]}の種類をえらんでください。`,kinds.map(k=>[k,()=>shopList(l,t,slot,k,0)]),pg,typeMenu,()=>shopType(l,t,slot));
+ ui(`${SL[slot]}をどうやって探す?<br>${jobLine()}`,[['いまの職業で装備できるもの',()=>shopList(l,t,slot,'JOB',0)],['ぜんぶ見る',()=>shopList(l,t,slot,null,0)],['種類から選ぶ',()=>typeMenu(0)],['もどる',()=>xMenu(l,t)]])};
+const xMenu=(l,t)=>{mode='p';ui('どの品を見るかね?<br>(職業によって装備できる種類が決まっている)',[['武器の種類を見る',()=>shopType(l,t,'w')],['防具の種類を見る',()=>shopType(l,t,'a')],['盾・兜・飾りを見る',()=>{ui('どれを見るかね?',[['盾',()=>shopList(l,t,'s',null,0)],['兜',()=>shopList(l,t,'h',null,0)],['飾り(アクセサリー)',()=>shopList(l,t,'x',null,0)],['もどる',()=>xMenu(l,t)]])}],['装備を売る',()=>sellMenu(l,t,0)],['もどる',()=>shop2(l,t)]])};
+const sellMenu=(l,t,page)=>{
+ const eq=new Set(Object.values(P.xe||{}).filter(Boolean)),rows=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&!eq.has(it.n)).map(it=>[`${it.n} ${Math.floor(it.p/2)}G`,()=>{P.xo=P.xo.filter(x=>x!==it.n);P.g+=Math.floor(it.p/2);try{save()}catch(e){}sellMenu(l,t,page)}]);
+ if(!rows.length)return ui('売れる装備がない。<br>(いま装備中のものは売れない)',[['もどる',()=>shop2(l,t)]]);
+ pageMenu(`装備を売る(買値の半分)<br>所持金 ${P.g}G`,rows,page,p=>sellMenu(l,t,p),()=>shop2(l,t))};
+{const _s2=shop2;shop2=function(l,t,c){
+  if(c==='xm')return xMenu(l,t);
+  const r=_s2.apply(this,arguments);
+  if(!c){const u=$('ui'),bs=UI.b||[],last=bs[bs.length-1];if(last&&last.textContent==='店を出る'){
+   const mk=(lb,fn)=>{const b=document.createElement('button');b.textContent=lb;b.onclick=fn;return b};
+   const add=[mk('装備の種類を見る・売る',()=>shop2(l,t,'xm'))];
+   add.forEach(b=>u.insertBefore(b,last));UI.b=[...bs.slice(0,-1),...add,last];uis()}}
+  return r}}
+/* ---- 宝箱:たまに装備(職業に合ったものが出やすい) ---- */
+const lvTier=()=>{const L=P.lv|0;return L<6?1:L<12?2:L<20?3:L<30?4:L<42?5:L<55?6:7};
+const roll=D=>{const tl=Math.min(7,lvTier()+(D&&D.max&&D.fl==D.max?1:0)),r=Math.random(),s=r<.3?'w':r<.55?'a':r<.67?'s':r<.8?'h':'x';
+ let pool=LIST.filter(it=>it.s==s&&it.tier>=Math.max(1,tl-1)&&it.tier<=tl&&!own(it.n));
+ if(!pool.length)pool=LIST.filter(it=>it.s==s&&it.tier<=tl&&!own(it.n));
+ if(!pool.length)return null;
+ const ok=pool.filter(can);const use=P.job&&ok.length&&Math.random()<.8?ok:pool;return use[Math.floor(Math.random()*use.length)]};
+{const _dc=dchest;dchest=function(n){
+  const D=TW&&TW.dg,k=D&&`dg${D.id}-${D.fl}-${n.x}-${n.y}`,had=D&&P&&P.ch&&P.ch.includes(k);
+  const r=_dc.apply(this,arguments);
+  try{if(D&&!had&&P.ch&&P.ch.includes(k)&&!n.mi){const p=document.querySelector('#ui p');
+   if(p&&/宝箱を開けた/.test(p.textContent)&&Math.random()<.45){const it=roll(D);if(it){give(it);let m=`<br>さらに ${it.t}「${it.n}」を手に入れた! (${statTxt(it)})`;
+    if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>すぐに装備した!'}else if(!can(it))m+=`<br>(装備できる職業: ${jobIcons(it)})`;else m+='<br>(ステータス画面の「そうび」で付けかえられる)';
+    p.innerHTML+=m;try{save()}catch(e){}}}}}catch(e){console.error(e)}
+  return r}}
+window.__EQX={CAT,LIST,can,canJ,give,equip,bon,xqMenu,roll,jwTypes};
+/* ===== v67: 装備を変えたら見た目も変わる / 「」の潰れ対策 ===== */
+{const lk=(s,base)=>{try{const it=eqAct(s);return it?Math.min(7,Math.max(1,it.tier|0)):base}catch(e){return base}};
+ window.LKW=()=>lk('w',(P&&P.w)|0);window.LKA=()=>lk('a',(P&&P.a)|0);
+ /* 全角カッコの前後詰め(text-spacing-trim)で文字位置がずれて「が隣の文字に重なるのを防ぐ */
+ document.head.insertAdjacentHTML('beforeend','<style>html,body,#wrap,#ui,#ui *{text-spacing-trim:space-all!important;text-autospace:no-autospace!important;font-kerning:none!important;font-feature-settings:"palt" 0,"halt" 0,"vhal" 0,"kern" 0,"chws" 0!important}</style>')}
 })();
 
 </script></body></html>
