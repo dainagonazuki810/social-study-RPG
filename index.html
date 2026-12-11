@@ -5605,7 +5605,7 @@ const u=$('ui');
 let lsig='',lp=0;
 const sigOf=bs=>bs.length+'|'+bs.map(b=>b.textContent).join('/');
 /* リスト表示にするか(戦闘・タイトル・コマンド3列の画面は対象外) */
-const wantList=bs=>(mode!='b'||bs.some(b=>b.classList.contains('rw')||b.textContent.includes('\u2064')))&&mode!='title'&&bs.length>=5&&!u.classList.contains('cmd')&&!u.querySelector('input')
+const wantList=bs=>(mode!='b'||bs.some(b=>b.classList.contains('rw')||b.textContent.includes('\u2064')))&&mode!='title'&&bs.length>=5&&!u.classList.contains('cmd')&&!u.querySelector('input')&&!bs.some(b=>b.classList.contains('rw')||b.textContent.includes('\u2063'))
  &&bs.every(b=>b.parentNode===u||(b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains('lst')&&b.parentNode.parentNode===u));
 const wrap=()=>{
  const bs=UI.b||[];
@@ -8112,7 +8112,7 @@ const nameOf=s=>{const it=eqAct(s);if(it)return it.n;if(s=='w')return WP[P.w][0]
   const sh=s=>{const n=nameOf(s);return n=='なし'?'-':n.slice(0,5)};
   g.fillStyle='#9ec4ff';fit('盾 '+sh('s')+'  兜 '+sh('h')+'  飾 '+sh('x'),260,129,11)}catch(e){}}}
 /* ---- ページ付きメニュー ---- */
-const PER=40;
+const PER=5;
 const pageMenu=(head,rows,page,again,back)=>{const pages=Math.max(1,Math.ceil(rows.length/PER));page=Math.max(0,Math.min(page,pages-1));
  const b=rows.slice(page*PER,page*PER+PER);
  if(pages>1){b.push([`次の${page+1<pages?'ページ':'ページ(最初へ)'} (${page+1}/${pages})`,()=>again((page+1)%pages)])}
@@ -8292,11 +8292,12 @@ window.JX={
 
 /* ---- 「名前/説明/値段」のならんだ一覧にする ---- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-#wrap #ui button.rw{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s p";align-items:center;column-gap:10px;row-gap:1px;text-align:left!important;padding:7px 12px 7px 1.9em!important;min-height:0}
+#wrap #ui button.rw{display:block!important;text-align:left!important;padding:7px 12px 7px 1.9em!important;min-height:0;-webkit-appearance:none;appearance:none}
 #wrap #ui button.rw::before{content:none!important}
-#wrap #ui button.rw .n{grid-area:n;font-weight:bold}
-#wrap #ui button.rw .s{grid-area:s;font-size:.8em;color:#cfd6ff;line-height:1.3}
-#wrap #ui button.rw .p{grid-area:p;font-weight:bold;color:#ffe08a;white-space:nowrap;text-align:right}
+#wrap #ui button.rw .n{display:inline;font-weight:bold}
+#wrap #ui button.rw .s{display:inline;margin-left:.7em;font-size:.8em;color:#cfd6ff}
+#wrap #ui button.rw .p{float:right;margin-left:10px;font-weight:bold;color:#ffe08a;white-space:nowrap;text-align:right}
+#wrap #ui button.rw::after{content:"";display:block;clear:both}
 #wrap #ui button.rw.ng .p{color:#ff9a9a}
 #wrap #ui button.rw.on .p{color:#9dffb0}
 #wrap #ui button.rw.sel .s,#wrap #ui button.rw:hover .s{color:#3a2a00}
@@ -8307,7 +8308,7 @@ const SP=/[\u2063\u2064]/;
 const conv=()=>{const bs=UI.b||[];
  bs.forEach(b=>{if(b.classList.contains('rw'))return;const t=b.textContent;if(!SP.test(t))return;
   const full=t.includes('\u2063'),[n,s,p,f]=t.split(SP);b.textContent='';
-  [['n',n],['s',s],['p',p]].forEach(([k,v])=>{const sp=document.createElement('span');sp.className=k;sp.textContent=v||'';b.appendChild(sp)});
+  [['p',p],['n',n],['s',s]].forEach(([k,v])=>{const sp=document.createElement('span');sp.className=k;sp.textContent=v||'';b.appendChild(sp)});
   b.classList.add('rw');if(f)b.classList.add(f);if(full)b.dataset.full='1'});
  const w=document.getElementById('wrap');if(w)w.classList.toggle('lfull',bs.some(b=>b.dataset&&b.dataset.full==='1'))};
 new MutationObserver(conv).observe($('ui'),{childList:true});
