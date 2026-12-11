@@ -1326,12 +1326,14 @@ ovDraw=function(){
  if(!FK||u.style.display=='none'||!u.firstChild){if(u.classList.contains('px'))u.classList.remove('px');return}
  if(!u.classList.contains('px'))u.classList.add('px');
  const tw=document.createTreeWalker(u,NodeFilter.SHOW_TEXT),rg=document.createRange(),first=new Map(),ttl=w.classList.contains('ttl'),sel=UI.b[UI.s];let n;
- while(n=tw.nextNode()){const t=n.data;if(!t.trim())continue;const pe=n.parentElement,bt=pe.closest('button'),cs=getComputedStyle(pe),fs=Math.round(parseFloat(cs.fontSize)*d),asc=ascOf(fs),col=(ttl&&bt&&bt===sel)?'#ffd166':'#fff';
+ while(n=tw.nextNode()){const t=n.data;if(!t.trim())continue;const pe=n.parentElement,bt=pe.closest('button'),ls=pe.closest('.lst'),lr=ls?ls.getBoundingClientRect():null,cs=getComputedStyle(pe),fs=Math.round(parseFloat(cs.fontSize)*d),asc=ascOf(fs),col=(ttl&&bt&&bt===sel)?'#ffd166':'#fff';
   for(let i=0;i<t.length;i++){const c2=t[i];if(c2==' '||c2=='　'||c2=='\n')continue;rg.setStart(n,i);rg.setEnd(n,i+1);const rc=rg.getClientRects()[0];if(!rc||!rc.width)continue;
+   if(lr&&(rc.bottom<=lr.top||rc.top>=lr.bottom))continue;   /* スクロールで枠の外に出た文字は描かない */
    const r=pxT3(c2,fs,col,0),bl=(rc.top-wr.top)*d+asc,dx=(rc.left-wr.left)*d;
-   x.drawImage(r.cv,Math.round(dx-1),Math.round(bl-r.y0));
+   if(lr&&(rc.top<lr.top||rc.bottom>lr.bottom)){x.save();x.beginPath();x.rect((lr.left-wr.left)*d,(lr.top-wr.top)*d,lr.width*d,lr.height*d);x.clip();x.drawImage(r.cv,Math.round(dx-1),Math.round(bl-r.y0));x.restore()}
+   else x.drawImage(r.cv,Math.round(dx-1),Math.round(bl-r.y0));
    if(bt&&!first.has(bt))first.set(bt,{rc,fs,bl})}}
- if(sel&&first.has(sel)){const f=first.get(sel),r=pxT3('▶',f.fs,ttl?'#ffd166':'#fff',0);x.drawImage(r.cv,Math.round((f.rc.left-wr.left)*d-f.fs*1.08-1),Math.round(f.bl-r.y0))}};
+ if(sel&&first.has(sel)){const f=first.get(sel),sl=sel.closest('.lst'),slr=sl?sl.getBoundingClientRect():null;if(slr&&(f.rc.top<slr.top||f.rc.bottom>slr.bottom))return;const r=pxT3('▶',f.fs,ttl?'#ffd166':'#fff',0);x.drawImage(r.cv,Math.round((f.rc.left-wr.left)*d-f.fs*1.08-1),Math.round(f.bl-r.y0))}};
 /* 場所名フェード(v17と同じ動き。文字側もここで処理) */
 {const FRn=CanvasRenderingContext2D.prototype.fillRect,LBL={tw:null,t:0},SHOW=2500,FADE=900;
  const fr3=function(x,y,w,h){if(H3&&x===6&&y===6&&h===24&&(w===200||w===170)){if(A3<=0)return;const ga=g.globalAlpha;g.globalAlpha=ga*A3;FRn.call(g,x,y,w,h);g.globalAlpha=ga;return}FRn.call(g,x,y,w,h)};
@@ -8149,7 +8151,7 @@ const buy=(l,t,it,back)=>{
 const shopList=(l,t,slot,type,page)=>{
  let its=stock(slot,t,l);if(type=='JOB')its=its.filter(can);else if(type)its=its.filter(it=>it.t==type);
  its.sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
- const back=()=>(slot=='w'||slot=='a')?shopType(l,t,slot):xMenu(l,t),rows=its.map(it=>[`${it.n}\u2063${statTxt(it)} ／ ${it.t}${it.only?'(専用)':''}${can(it)?'':' ／ 装備できない'}\u2063${own(it.n)?'持っている':it.p+'G'}\u2063${own(it.n)?'on':can(it)?'':'ng'}`,()=>
+ const back=()=>(slot=='w'||slot=='a')?shopType(l,t,slot):xMenu(l,t),rows=its.map(it=>[`${it.n}\u2063${statTxt(it)} ／ ${it.t}${it.only?'(専用)':''}${can(it)?'':' ／ 不可'}\u2063${own(it.n)?'持っている':it.p+'G'}\u2063${own(it.n)?'on':can(it)?'':'ng'}`,()=>
   ui(`${it.n}<br>種類: ${it.t}${it.only?'(専用)':''} / ${statTxt(it)}<br>装備できる職業: ${jobIcons(it)}<br>値段: ${it.p}G (所持金 ${P.g}G)${can(it)?'':'<br>※いまの職業では装備できない'}`,[['買う',()=>buy(l,t,it,()=>shopList(l,t,slot,type,page))],['やめる',()=>shopList(l,t,slot,type,page)]])]);
  if(!rows.length)return ui('いまは ここに その品がない。<br>町が変われば 品ぞろえも変わるぞ。',[['もどる',back]]);
  pageMenu(`${SL[slot]}${type=='JOB'?'(いまの職業で装備可)':type?`(${type})`:''}  所持金 ${P.g}G<br>(赤い値段=いまの職業では装備できない)`,rows,page,p=>shopList(l,t,slot,type,p),back)};
@@ -8290,7 +8292,7 @@ window.JX={
 
 /* ---- 「名前/説明/値段」のならんだ一覧にする ---- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-#wrap #ui button.rw{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s p";align-items:center;column-gap:10px;row-gap:1px;text-align:left!important;padding:7px 12px!important;min-height:0}
+#wrap #ui button.rw{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s p";align-items:center;column-gap:10px;row-gap:1px;text-align:left!important;padding:7px 12px 7px 1.9em!important;min-height:0}
 #wrap #ui button.rw::before{content:none!important}
 #wrap #ui button.rw .n{grid-area:n;font-weight:bold}
 #wrap #ui button.rw .s{grid-area:s;font-size:.8em;color:#cfd6ff;line-height:1.3}
