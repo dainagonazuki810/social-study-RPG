@@ -5985,7 +5985,7 @@ wm=function(){const t=obj().t,x=80+t.x*2,y=16+t.y*2;g.strokeStyle='#ffd166';g.li
 const _sdq=sdraw;
 sdraw=function(){_sdq();const q=obj(),t=q.t;
  g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='14px '+FN;g.fillStyle='#9ef';
- g.fillText(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})${q.s?' ― '+q.s.title:q.forge?' ― 勇者の剣をよみがえらせる':''}`,24,330)};
+ __fitT(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})${q.s?' ― '+q.s.title:q.forge?' ― 勇者の剣をよみがえらせる':''}`,24,330,14,432)};
 
 /* ---------- 9) 国王・賢者・物知りな人の案内 ---------- */
 const _ryq=royal;
@@ -6427,7 +6427,7 @@ function jobInfo(j,l){const lv=jlv(j.id);
 let kc=0;setInterval(()=>{if(!P)return;if(!P.job){kc=P.kills;return}if(P.kills>kc){const n=P.kills-kc;kc=P.kills;P.jp=P.jp||{};const b=jlv(P.job);P.jp[P.job]=(P.jp[P.job]||0)+n*(1+(DK.on?dTier():0));syncJ();if(P.jl[P.job]>b){const j=JN(),k=j.sk.find(s=>s[1]==P.jl[P.job]);const t=document.createElement('div');t.textContent=`★ 職業Lv${P.jl[P.job]}!${k?`「${k[0]}」を覚えた`:''}`;t.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#2a1050;color:#ffd166;border:2px solid #fff;padding:8px 14px;z-index:99;font-size:15px';document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}}},400);
 /* ステータス画面:職業の表示(職業の特技は一覧から隠す) */
 {const _s=sdraw;sdraw=function(){const J=SKL.splice(9);try{_s()}finally{SKL.push(...J)}if(P&&P.job){const j=JN();syncJ();g.textAlign='left';g.font='13px '+FN;g.fillStyle='#d8b0ff';void 0}}}
-window.__JB={JOBS,syncJ,jlv};
+window.__JB={JOBS,syncJ,jlv,dt:()=>DK.on?dTier():0,ljl:id=>{const p=((P&&P.leon&&P.leon.jp)||{})[id]||0;let l=1;JT.forEach((t,i)=>{if(p>=t)l=i+1});return Math.min(8,l)}};
 
 })();
 
@@ -6586,7 +6586,7 @@ const p2intro=()=>{try{BGO=0}catch(e){}
 {const _tm=tmark;tmark=function(){if(P&&P.p2)return;return _tm.apply(this,arguments)};
  const _wm2=wm;wm=function(){if(P&&P.p2)return;return _wm2.apply(this,arguments)};
  const _sd=sdraw;sdraw=function(){_sd();if(P&&P.p2){const o=P.orb||[];g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='14px '+FN;g.fillStyle='#d8b0ff';
-  g.fillText(`第二部の目的: 四つのオーブを集める(${ORB.map(x=>(o.includes(x)?'●':'○')+x).join(' ')})`,24,330)}}}
+  __fitT(`第二部の目的: 四つのオーブを集める(${ORB.map(x=>(o.includes(x)?'●':'○')+x).join(' ')})`,24,330,14,432)}}}
 }
 /* ===== v53 patch: 第二部 四つのオーブ(炎・氷・雷・大地)の入手先と入手場面 =====
    ・新ダンジョン4つ(灼熱の火口洞窟/氷結の宮殿/雷鳴の塔/大地の大空洞)。広げたマップの東・南の大地に置かれる
@@ -6705,7 +6705,7 @@ const site=()=>{if(!P||!P.p2||!P.p2c||(P.orb||[]).length>=4)return null;return s
   g.strokeStyle='#d8b0ff';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();g.beginPath();g.arc(x,y,15,0,7);g.stroke();
   g.font='12px '+FN;g.fillStyle='#d8b0ff';g.fillText('目的地: '+t.n,300,344)}}
 {const _sd=sdraw;sdraw=function(){_sd();if(P&&P.p2){const t=site(),o=P.orb||[];g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='13px '+FN;g.fillStyle='#d8b0ff';
-  g.fillText(`オーブ ${ORB.map(x=>(o.includes(x)?'●':'○')+x).join(' ')}${t?' ― 次: '+t.n+'('+dir({x:P.px,y:P.py},t)+')':''}`,24,330)}}}
+  __fitT(`オーブ ${ORB.map(x=>(o.includes(x)?'●':'○')+x).join(' ')}${t?' ― 次: '+t.n+'('+dir({x:P.px,y:P.py},t)+')':''}`,24,330,14,432)}}}
  
 /* ---- ミルド:次のオーブの場所/四つ揃ったあと ---- */
 {const _r=royal;royal=function(n){
@@ -6911,7 +6911,7 @@ const monk=o=>{const L=ML[o.q];ui(`${o.p||'🧔'}修道士「${L[R(L.length)]}�
 const talkJ=()=>{const L=['職業は全部で16種ある。どれも歴史に名を残した「役割」じゃ。','敵を倒すと、いま就いている職業の経験が貯まる。職業レベルが上がると、新しい特技や呪文を覚えるぞ。','Lv2・4・6・8で新しい技を覚える。最後の技は、とてつもない大技じゃ。','別の職業に変わっても、これまでの職業レベルは消えぬ。さらに、職業をLv8までマスターすれば、その職業の特技は転職しても使えるぞ。','おぬしの能力(攻・守・HP)も、職業によって少しずつ変わる。好きなものを選ぶがよい。'];let i=0;
  const nx=()=>{if(i>=L.length)return priest();ui(`🧙神官長「${L[i++]}」`,[['つづき',nx]])};nx()};
 function priest(){syncJ();const c=JN();ui(`🧙神官長「ようこそ、転職の神殿へ。<br>ここでは、歴史に名を残した者たちの『役割』を授けておる。<br>${c?`いまの${P.nm}は ${c.n}(職業Lv${P.jl[c.id]})じゃな。`:`${P.nm}よ、まだ何者でもないようじゃな。`}」`,
- [['職業を変える',()=>jobMenu2(TW.l)],['職業について聞く',talkJ],['やめる',tc]])}
+ [['職業を変える',()=>jobMenu2(TW.l)],...(P.leon?[['レオンの職業を変える',()=>lmenu(TW.l)]]:[]),['職業について聞く',talkJ],['やめる',tc]])}
 const flash=done=>{let k=0;mode='td';const iv=setInterval(()=>{tdraw();const a=k<10?k/10:Math.max(0,(20-k)/10);g.fillStyle=`rgba(255,255,235,${a*.95})`;g.fillRect(0,0,480,352);if(++k>20){clearInterval(iv);done()}},40)};
 /* ---- 転職メニュー(神殿のなかでは、儀式つき) ---- */
 let pg=0;
@@ -6925,6 +6925,20 @@ function info(j,l){const lv=jlv(j.id),inT=TW&&TW.tp;
    const fin=()=>{P.job=j.id;P.hp=Math.min(P.hp,mhp());syncJ();save();ui(`🙏 まばゆい光が${P.nm}を包んだ…<br>${P.nm}は <b>${j.n}</b> になった!<br>敵を倒すと職業経験が貯まり、新しい特技・呪文を覚える。<br>(Lv8までマスターした職業の特技は、転職しても使える)`,[['戻る',()=>jobMenu2(l)]])};
    if(!inT)return fin();
    ui(`🧙神官長「よろしい。祈りの円の中で、目を閉じなさい。…${j.n}の魂が、おぬしに宿るであろう。」`,[['祈る',()=>flash(()=>{mode='t';fin()})],['やめる',()=>jobMenu2(l)]])}],['戻る',()=>jobMenu2(l)]])}
+/* ---- v78: レオンの転職 ---- */
+const ljl=id=>window.__JB.ljl(id);
+const LJc=()=>P&&P.leon&&P.leon.job?JOBS.find(j=>j.id==P.leon.job):null;
+let lpg=0;
+const lback=()=>{mode='td';try{tdraw()}catch(e){}priest()};
+function lmenu(l,p){mode='p';if(p!=null)lpg=p;const per=6,pages=Math.ceil(JOBS.length/per);lpg=(lpg+pages)%pages;const c=LJc();
+ ui(`【転職の神殿】<br>騎士レオン: ${c?`${c.em}${c.n} 職業Lv${ljl(c.id)}`:'職業なし'}<br>どの職業につかせる?(職業ごとに経験は別々に貯まる)  ${lpg+1}/${pages}ページ`,
+  [...JOBS.slice(lpg*per,lpg*per+per).map(j=>[`${j.em}${j.n} Lv${ljl(j.id)}${ljl(j.id)>=8?'★':''}`,()=>linfo(j,l)]),['次のページ',()=>lmenu(l,lpg+1)],['戻る',lback]])}
+function linfo(j,l){const lv=ljl(j.id);
+ ui(`${j.em}<b>${j.n}</b>(${j.s})<br>${j.d}<br>能力:攻×${j.a} 守×${j.f} HP×${j.h}<br>${j.sk.map(k=>`Lv${k[1]} ${lv>=k[1]?'●':'○'}${k[0]}`).join(' / ')}`,
+  [[P.leon.job==j.id?'すでにこの職業':'この職業につかせる',()=>{if(P.leon.job==j.id)return lmenu(l);
+    P.leon.job=j.id;P.leon.jp=P.leon.jp||{};try{if(window.__LM)P.leon.hp=Math.min(P.leon.hp,window.__LM())}catch(e){}
+    try{save()}catch(e){}
+    ui(`🙏 騎士レオンは <b>${j.n}</b> になった!<br>戦闘で敵を倒すと職業経験が貯まり、新しい特技を覚える。<br>(装備は「レオンのそうび」で変えられる。職業によって装備できる種類が変わる)`,[['もどる',()=>lmenu(l)]])}],['もどる',()=>lmenu(l)]])}
 /* ---- 動きの処理・入口 ---- */
 {const _t=tmv;tmv=function(dx,dy){if(mode=='t'&&TW&&TW.tp){const x=TW.x+dx,y=TW.y+dy,o=TW.n.find(o=>o.x==x&&o.y==y);
  if(o&&(o.t=='J'||o.t=='jm')){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return o.t=='J'?priest():monk(o)}
@@ -7010,7 +7024,7 @@ const jpPanel=()=>{const j=JOBS.find(j=>j.id==P.job);if(!j)return;const p=(P.jp|
    g.lineWidth=3;g.strokeStyle='#000';const tx=ax-dx*34,ty=ay-dy*24+4;g.strokeText(`次元の門 ${d}歩`,tx,ty);g.fillStyle='#e8d0ff';g.fillText(`次元の門 ${d}歩`,tx,ty)}
   else{g.strokeStyle='#000';g.strokeText('次元の門',sx,sy-52);g.fillStyle='#e8d0ff';g.fillText('次元の門',sx,sy-52)}g.restore()}}
  if(hud)try{hudDraw()}catch(e){}
- jpPanel()}}
+}}
 /* 世界地図: 神殿のしるし */
 {const _w=wmap;wmap=function(){_w();if(P&&!P.dk&&open()){const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22;LS.forEach(l=>{if(!l.tp)return;const x=ox+(l.x+.5)*s,y=oy+(l.y+.5)*s;g.fillStyle='#fff6d0';g.beginPath();g.moveTo(x-5,y-1);g.lineTo(x,y-6);g.lineTo(x+5,y-1);g.fill();g.fillRect(x-4,y-1,8,5);g.fillStyle='#8a6a20';g.fillRect(x-1,y+1,2,3)})}}}
 /* ---- 忘却界のモンスター(名前も数も刷新) ---- */
@@ -8076,6 +8090,7 @@ const canJ=(it,jid)=>{
  if(it.s=='h')return it.hv?((JA[jid]||[]).includes('重鎧')||(JA[jid]||[]).includes('和装')):true;
  return true};
 const can=it=>canJ(it,P&&P.job);
+const JOBOK=()=>!!(P&&(P.fin||P.p2||(P.cl||[]).includes(4)));window.__JOBOK=JOBOK;
 const jobIcons=it=>{const a=JB().filter(j=>canJ(it,j.id)).map(j=>j.em);return a.length>=JB().length?'全職業':a.slice(0,6).join('')+(a.length>6?'…':'')};
 const own=n=>((P&&P.xo)||[]).includes(n);
 /* ---- 能力値への反映 ---- */
@@ -8099,7 +8114,19 @@ const effVal=s=>{const it=eqAct(s);if(s=='w')return it?it.v:WP[P.w][1];if(s=='a'
 const val=it=>it.s=='w'||it.s=='a'?it.v:(it.v||0)+(it.a||0)+(it.d||0)+(it.h||0)/6;
 const statTxt=it=>{const r=[];if(it.s=='w')r.push('攻+'+it.v);else if(it.s!='x')r.push('守+'+it.v);
  if(it.a&&it.s!='w'||it.s=='w'&&it.a)r.push('攻+'+it.a);if(it.d&&it.s!='a')r.push('守+'+it.d);if(it.h)r.push('HP+'+it.h);return r.join(' ')};
-const nameOf=s=>{const it=eqAct(s);if(it)return it.n;if(s=='w')return WP[P.w][0];if(s=='a')return AR[P.a][0];return 'なし'};
+const nameOf=s=>{const it=eqAct(s);if(it)return it.n;if(s=='w')return WP[P.w][0];if(s=='a')return AR[P.a][0];return 'なし'};window.__EQ={nameOf,eqAct};
+/* ---- v79: レオンの装備(持ち物は主人公とは別。レオン専用の持ち物 P.leon.xo と装備 P.leon.xe) ---- */
+const lown=n=>!!(P&&P.leon&&(P.leon.xo||[]).includes(n));
+const ensureL=()=>{const Ld=P&&P.leon;if(!Ld||Ld.xo)return;Ld.xo=[];Ld.xe={};
+ const tw=Math.max(1,Math.min(7,(P.w===8?(P.bw|0):(P.w|0))||1)),ta=Math.max(1,Math.min(7,(P.a|0)||1));
+ [CAT[WT['剣'].names[tw-1]]||CAT[WT['剣'].names[0]],CAT[AT['重鎧'].names[ta-1]]||CAT[AT['重鎧'].names[0]]].forEach(it=>{if(it){Ld.xo.push(it.n);Ld.xe[it.s]=it.n}})};
+const lgive=it=>{ensureL();const Ld=P.leon;if(!Ld.xo.includes(it.n))Ld.xo.push(it.n)};
+const lact=s=>{ensureL();const Ld=P&&P.leon;if(!Ld||!Ld.xe)return null;const n=Ld.xe[s],it=n&&CAT[n];return it&&lown(n)&&canJ(it,Ld.job)?it:null};
+const lbon=()=>{const r={a:0,d:0,h:0};if(!P||!P.leon)return r;
+ const w=lact('w');if(w){r.a+=(w.v||0)+(w.a||0);r.d+=w.d||0;r.h+=w.h||0}
+ const a=lact('a');if(a){r.d+=a.v||0;r.a+=a.a||0;r.h+=a.h||0}
+ ['s','h','x'].forEach(k=>{const it=lact(k);if(it){r.a+=it.a||0;r.d+=(it.v||0)+(it.d||0);r.h+=it.h||0}});return r};
+window.__LEQ={bon:lbon,act:lact,name:s=>{const it=lact(s);return it?it.n:'なし'},give:lgive,own:lown};
 /* ---- ステータス画面:現在の装備を表示 ---- */
 {const _sd=sdraw;sdraw=function(){_sd();try{
   if(!P||!((P.xo&&P.xo.length)||(P.xe&&Object.values(P.xe).some(Boolean))))return;
@@ -8118,53 +8145,83 @@ const pageMenu=(head,rows,page,again,back)=>{const pages=Math.max(1,Math.ceil(ro
  if(pages>1){b.push([`次の${page+1<pages?'ページ':'ページ(最初へ)'} (${page+1}/${pages})`,()=>again((page+1)%pages)])}
  b.push(['もどる',back]);ui(head,b)};
 /* ---- 装備メニュー(ステータス画面の「そうび」ボタン) ---- */
-const jobLine=()=>{const j=CJ();if(!j)return '職業なし:専用品以外は何でも装備できる';
+let XW='h';
+const LPm=()=>P&&P.leon;
+const xName=s=>XW=='l'?window.__LEQ.name(s):nameOf(s);
+const xJob=()=>XW=='l'?(LPm()&&LPm().job?JO(LPm().job):null):CJ();
+const jobLine=()=>{const j=xJob();if(!j)return JOBOK()?'職業なし:専用品以外は何でも装備できる':'';
  return `${j.em}${j.n}: 武器 ${jwTypes(j.id).join('')} ／ 防具 ${(JA[j.id]||[]).join('')}${JS.includes(j.id)?'盾':''}`};
-const xqMenu=()=>{mode='s';sdraw();
- ui(`【そうび】<br>武器 ${nameOf('w')} ／ 防具 ${nameOf('a')}<br>盾 ${nameOf('s')} ／ 兜 ${nameOf('h')} ／ 飾り ${nameOf('x')}<br>${jobLine()}`,
- [...['w','a','s','h','x'].map(s=>[SL[s]+'を変える',()=>xqList(s,0)]),['もどる',()=>{if(typeof tog=='function'){tog('s');tog('s')}else eqUi()}]])};
+const clampL=()=>{try{const Ld=LPm();Ld.hp=Math.min(Ld.hp,window.__LM())}catch(e){}};
+const lequip=it=>{const Ld=LPm();ensureL();Ld.xe=Ld.xe||{};Ld.xe[it.s]=it.n;clampL();try{save()}catch(e){}};
+const lcur=s=>{const c=lact(s);return c?val(c):-1};
+/* そうび: 主人公とレオンの二人ぶんをまとめて表示し、どちらも変えられる */
+const eqSum=(nm,f)=>`<b>${nm}</b><br>武器 ${f('w')} ／ 防具 ${f('a')}<br>盾 ${f('s')} ／ 兜 ${f('h')} ／ 飾り ${f('x')}`;
+const xqMenu=()=>{mode='s';sdraw();XW='h';
+ ui('【そうび】<br>だれのそうびを変える?<br>(いまの装備は上の画面)',
+  [[`${P.nm}のそうび`,()=>{XW='h';xqSlots()}],...(LPm()?[['レオンのそうび',()=>{XW='l';xqSlots()}]]:[]),['もどる',()=>{XW='h';if(typeof tog=='function'){tog('s');tog('s')}else eqUi()}]]);
+ $('ui').classList.add('cmd')};
+const xqSlots=()=>{mode='s';sdraw();
+ ui(`【${XW=='l'?'騎士レオン':P.nm}のそうび】<br>${jobLine()}`,
+  [...['w','a','s','h','x'].map(s=>[SL[s],()=>xqList(s,0)]),['もどる',xqMenu]]);
+ $('ui').classList.add('cmd')};
 const xqList=(s,page)=>{
- const rows=[],cur=eqAct(s);
- if(s=='w'||s=='a'){eqList(s).forEach(i=>{const T=s=='w'?WP:AR,on=(s=='w'?P.w:P.a)==i&&!cur;
-  rows.push([`${T[i][0]}\u2063${s=='w'?'攻':'守'}+${T[i][1]}\u2063${on?'装備中':''}\u2063${on?'on':''}`,()=>{if(P.xe)P.xe[s]=null;if(s=='w'){if(P.w===8&&i!==8){}P.w=i}else P.a=i;try{save()}catch(e){}sdraw();xqList(s,page)}])})}
- else rows.push([`はずす\u2063\u2063${cur?'':'いま'}\u2063${cur?'':'on'}`,()=>{P.xe=P.xe||{};P.xe[s]=null;try{save()}catch(e){}sdraw();xqList(s,0)}]);
- const mine=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&it.s==s).sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
- mine.forEach(it=>{const ok=can(it),on=cur&&cur.n==it.n;
+ const rows=[],L1=XW=='l'&&!!LPm();if(L1)ensureL();
+ const cur=L1?lact(s):eqAct(s),jid=L1?(LPm().job||null):(P.job||null);
+ if(!L1&&(s=='w'||s=='a')){eqList(s).forEach(i=>{const T=s=='w'?WP:AR,on=(s=='w'?P.w:P.a)==i&&!cur;
+   rows.push([`${T[i][0]}\u2063${s=='w'?'攻':'守'}+${T[i][1]}\u2063${on?'装備中':''}\u2063${on?'on':''}`,()=>{if(P.xe)P.xe[s]=null;if(s=='w'){P.w=i}else P.a=i;try{save()}catch(e){}sdraw();xqList(s,page)}])})}
+ else rows.push([`はずす\u2063\u2063${cur?'':'いま'}\u2063${cur?'':'on'}`,()=>{if(L1){LPm().xe=LPm().xe||{};LPm().xe[s]=null;clampL()}else{P.xe=P.xe||{};P.xe[s]=null}try{save()}catch(e){}sdraw();xqList(s,0)}]);
+ const pool=L1?(LPm().xo||[]):(P.xo||[]);
+ const mine=pool.map(n=>CAT[n]).filter(it=>it&&it.s==s).sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
+ mine.forEach(it=>{const ok=canJ(it,jid),on=cur&&cur.n==it.n;
   rows.push([`${it.n}\u2063${statTxt(it)}${it.only?' 専用':''} ／ ${it.t}\u2063${on?'装備中':ok?'':'装備不可'}\u2063${on?'on':ok?'':'ng'}`,()=>{
-   if(!ok)return ui(`${it.n}は、いまの職業では装備できない。<br>装備できる職業: ${jobIcons(it)}`,[['もどる',()=>xqList(s,page)]]);
-   equip(it);sdraw();xqList(s,page)}])});
- pageMenu(`【${SL[s]}を変える】 いま: ${nameOf(s)}<br>(赤い表示=いまの職業では装備できない)`,rows,page,p=>xqList(s,p),xqMenu)};
-/* 「そうび」ボタンをステータス画面に追加 */
+   if(!ok)return ui(JOBOK()?`${it.n}は、いまの職業では装備できない。<br>装備できる職業: ${jobIcons(it)}`:`${it.n}は、いまは装備できない。`,[['もどる',()=>xqList(s,page)]]);
+   if(L1)lequip(it);else equip(it);sdraw();xqList(s,page)}])});
+ pageMenu(`【${SL[s]}:${L1?'騎士レオン':P.nm}】 いま: ${xName(s)}`,rows,page,p=>xqList(s,p),xqSlots)};
+/* ステータス画面: 「武器◀▶・防具◀▶」ボタンをやめて、「そうび」ボタン1つにまとめる */
 new MutationObserver(()=>{if(mode!=='s'||!P)return;const bs=UI.b||[],u=$('ui');
- if(bs.some(b=>b.textContent==='武器◀')&&!bs.some(b=>b.textContent==='そうび')){const b=document.createElement('button');b.textContent='そうび';b.onclick=xqMenu;
-  const keep=UI.s;u.insertBefore(b,bs.find(x=>x.textContent==='武器◀'));UI.b=[...bs.slice(0,2),b,...bs.slice(2)];if(keep>=2)UI.s=keep+1;uis()}}).observe($('ui'),{childList:true});
+ const ar=bs.filter(b=>/^(武器|防具)[◀▶]$/.test(b.textContent));
+ if(ar.length&&!bs.some(b=>b.textContent==='そうび')){const b=document.createElement('button');b.textContent='そうび';b.onclick=()=>{XW='h';xqMenu()};
+  const keep=UI.s,idx=bs.indexOf(ar[0]);u.insertBefore(b,ar[0]);ar.forEach(x=>x.remove());
+  const nb=[...bs.slice(0,idx),b,...bs.slice(idx).filter(x=>!ar.includes(x))];UI.b=nb;UI.s=Math.min(keep,nb.length-1);uis()}}).observe($('ui'),{childList:true});
 /* ---- お店 ---- */
 const townCap=t=>Math.min(t*2+2,6);
 const stock=(slot,t,l)=>{const cap=townCap(t),lo=Math.max(1,cap-3),nm=(l&&l.n)||'';
  return LIST.filter(it=>it.s==slot&&it.tier>=lo&&it.tier<=cap&&!(it.only&&it.tier>cap-1)&&((it.n.length*7+it.tier*5+nm.length*3)%4!=0))};
-const buy=(l,t,it,back)=>{
+const buyH=(l,t,it,back)=>{
  if(own(it.n))return ui(`${it.n}は もう持っている。`,[['もどる',back]]);
  if(P.g<it.p)return ui('お金が足りないようだね。',[['もどる',back]]);
  P.g-=it.p;give(it);let m=`${it.n}を買った! まいど!`;
- if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>その場で装備した!'}else if(!can(it))m+=`<br>(いまの職業では装備できない。装備できる職業: ${jobIcons(it)})`;else m+='<br>(いまの装備のほうが強いので、持ち物に入れた。ステータス画面の「そうび」で付けかえられる)';
+ if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>その場で装備した!'}else if(!can(it))m+=JOBOK()?`<br>(いまの職業では装備できない。装備できる職業: ${jobIcons(it)})`:'<br>(いまは装備できない)';else m+='<br>(いまの装備のほうが強いので、持ち物に入れた。ステータス画面の「そうび」で付けかえられる)';
+ try{save()}catch(e){}ui(m,[['つづけて見る',back]])};
+const buy=(l,t,it,back)=>{if(!P.leon)return buyH(l,t,it,back);
+ ui(`${it.n}を、だれの持ち物にする?(持ち物は二人別々)`,[[P.nm,()=>buyH(l,t,it,back)],['レオン',()=>buyL(l,t,it,back)],['やめる',back]])};
+const buyL=(l,t,it,back)=>{ensureL();const Ld=P.leon;
+ if(lown(it.n))return ui(`${it.n}は レオンがもう持っている。`,[['もどる',back]]);
+ if(P.g<it.p)return ui('お金が足りないようだね。',[['もどる',back]]);
+ P.g-=it.p;lgive(it);let m=`${it.n}を買った! レオンの持ち物にした。`;const ok=canJ(it,Ld.job);
+ if(ok&&val(it)>lcur(it.s)){lequip(it);m+='<br>その場でレオンが装備した!'}else if(!ok)m+=`<br>(レオンの職業では装備できない。装備できる職業: ${jobIcons(it)})`;else m+='<br>(いまの装備のほうが強いので、持ち物に入れた。「そうび」で付けかえられる)';
  try{save()}catch(e){}ui(m,[['つづけて見る',back]])};
 const shopList=(l,t,slot,type,page)=>{
  let its=stock(slot,t,l);if(type=='JOB')its=its.filter(can);else if(type)its=its.filter(it=>it.t==type);
  its.sort((a,b)=>b.tier-a.tier||a.t.localeCompare(b.t));
  const back=()=>(slot=='w'||slot=='a')?shopType(l,t,slot):xMenu(l,t),rows=its.map(it=>[`${it.n}\u2063${statTxt(it)} ／ ${it.t}${it.only?'(専用)':''}${can(it)?'':' ／ 不可'}\u2063${own(it.n)?'持っている':it.p+'G'}\u2063${own(it.n)?'on':can(it)?'':'ng'}`,()=>
-  ui(`${it.n}<br>種類: ${it.t}${it.only?'(専用)':''} / ${statTxt(it)}<br>装備できる職業: ${jobIcons(it)}<br>値段: ${it.p}G (所持金 ${P.g}G)${can(it)?'':'<br>※いまの職業では装備できない'}`,[['買う',()=>buy(l,t,it,()=>shopList(l,t,slot,type,page))],['やめる',()=>shopList(l,t,slot,type,page)]])]);
+  ui(`${it.n}<br>種類: ${it.t}${it.only?'(専用)':''} / ${statTxt(it)}${JOBOK()?`<br>装備できる職業: ${jobIcons(it)}`:''}<br>値段: ${it.p}G (所持金 ${P.g}G)${can(it)?'':JOBOK()?'<br>※いまの職業では装備できない':'<br>※いまは装備できない'}`,[['買う',()=>buy(l,t,it,()=>shopList(l,t,slot,type,page))],['やめる',()=>shopList(l,t,slot,type,page)]])]);
  if(!rows.length)return ui('いまは ここに その品がない。<br>町が変われば 品ぞろえも変わるぞ。',[['もどる',back]]);
- pageMenu(`${SL[slot]}${type=='JOB'?'(いまの職業で装備可)':type?`(${type})`:''}  所持金 ${P.g}G<br>(赤い値段=いまの職業では装備できない)`,rows,page,p=>shopList(l,t,slot,type,p),back)};
+ pageMenu(`${SL[slot]}${type=='JOB'?(JOBOK()?'(いまの職業で装備可)':'(装備可)'):type?`(${type})`:''}  所持金 ${P.g}G<br>(赤い値段=${JOBOK()?'いまの職業では':''}装備できない)`,rows,page,p=>shopList(l,t,slot,type,p),back)};
 const shopType=(l,t,slot)=>{
  const kinds=slot=='w'?Object.keys(WT):slot=='a'?Object.keys(AT):[];
  if(!kinds.length)return shopList(l,t,slot,null,0);
  const typeMenu=pg=>pageMenu(`${SL[slot]}の種類をえらんでください。`,kinds.map(k=>[k,()=>shopList(l,t,slot,k,0)]),pg,typeMenu,()=>shopType(l,t,slot));
- ui(`${SL[slot]}をどうやって探す?<br>${jobLine()}`,[['いまの職業で装備できるもの',()=>shopList(l,t,slot,'JOB',0)],['ぜんぶ見る',()=>shopList(l,t,slot,null,0)],['種類から選ぶ',()=>typeMenu(0)],['もどる',()=>xMenu(l,t)]])};
-const xMenu=(l,t)=>{mode='p';ui('どの品を見るかね?<br>(職業によって装備できる種類が決まっている)',[['武器の種類を見る',()=>shopType(l,t,'w')],['防具の種類を見る',()=>shopType(l,t,'a')],['盾・兜・飾りを見る',()=>{ui('どれを見るかね?',[['盾',()=>shopList(l,t,'s',null,0)],['兜',()=>shopList(l,t,'h',null,0)],['飾り(アクセサリー)',()=>shopList(l,t,'x',null,0)],['もどる',()=>xMenu(l,t)]])}],['装備を売る',()=>sellMenu(l,t,0)],['もどる',()=>shop2(l,t)]])};
+ ui(`${SL[slot]}をどうやって探す?<br>${jobLine()}`,[[JOBOK()?'いまの職業で装備できるもの':'いま装備できるもの',()=>shopList(l,t,slot,'JOB',0)],['ぜんぶ見る',()=>shopList(l,t,slot,null,0)],['種類から選ぶ',()=>typeMenu(0)],['もどる',()=>xMenu(l,t)]])};
+const xMenu=(l,t)=>{mode='p';ui('どの品を見るかね?'+(JOBOK()?'<br>(職業によって装備できる種類が決まっている)':''),[['武器の種類を見る',()=>shopType(l,t,'w')],['防具の種類を見る',()=>shopType(l,t,'a')],['盾・兜・飾りを見る',()=>{ui('どれを見るかね?',[['盾',()=>shopList(l,t,'s',null,0)],['兜',()=>shopList(l,t,'h',null,0)],['飾り(アクセサリー)',()=>shopList(l,t,'x',null,0)],['もどる',()=>xMenu(l,t)]])}],['装備を売る',()=>sellMenu(l,t,0)],...(P.leon?[['レオンの装備を売る',()=>sellMenuL(l,t,0)]]:[]),['もどる',()=>shop2(l,t)]])};
 const sellMenu=(l,t,page)=>{
  const eq=new Set(Object.values(P.xe||{}).filter(Boolean)),rows=(P.xo||[]).map(n=>CAT[n]).filter(it=>it&&!eq.has(it.n)).map(it=>[`${it.n}\u2063${statTxt(it)}\u2063${Math.floor(it.p/2)}G\u2063`,()=>{P.xo=P.xo.filter(x=>x!==it.n);P.g+=Math.floor(it.p/2);try{save()}catch(e){}sellMenu(l,t,page)}]);
  if(!rows.length)return ui('売れる装備がない。<br>(いま装備中のものは売れない)',[['もどる',()=>shop2(l,t)]]);
  pageMenu(`装備を売る(買値の半分)<br>所持金 ${P.g}G`,rows,page,p=>sellMenu(l,t,p),()=>shop2(l,t))};
+const sellMenuL=(l,t,page)=>{ensureL();const Ld=P.leon,eq=new Set(Object.values(Ld.xe||{}).filter(Boolean));
+ const rows=(Ld.xo||[]).map(n=>CAT[n]).filter(it=>it&&!eq.has(it.n)).map(it=>[`${it.n}\u2063${statTxt(it)}\u2063${Math.floor(it.p/2)}G\u2063`,()=>{Ld.xo=Ld.xo.filter(x=>x!==it.n);P.g+=Math.floor(it.p/2);try{save()}catch(e){}sellMenuL(l,t,page)}]);
+ if(!rows.length)return ui('売れるレオンの装備がない。<br>(いま装備中のものは売れない)',[['もどる',()=>shop2(l,t)]]);
+ pageMenu(`レオンの装備を売る(買値の半分)<br>所持金 ${P.g}G`,rows,page,p=>sellMenuL(l,t,p),()=>shop2(l,t))};
 {const _s2=shop2;shop2=function(l,t,c){
   if(c==='xm')return xMenu(l,t);
   const r=_s2.apply(this,arguments);
@@ -8190,8 +8247,10 @@ const roll=(D,rn=Math.random)=>{const tl=Math.min(7,lvTier()+(D&&D.max&&D.fl==D.
   P.g=q.sn.g;P.h=q.sn.h;P.w=q.sn.w;P.a=q.sn.a;
   const h=hash(q.k),kind=h%8;let m,it=null;
   if(kind>=5)it=roll(q.D,mkRn(h));
-  if(it){give(it);m=`${it.t}「${it.n}」を手に入れた! (${statTxt(it)})`;
-   if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>すぐに装備した!'}else if(!can(it))m+=`<br>(装備できる職業: ${jobIcons(it)})`;else m+='<br>(ステータス画面の「そうび」で付けかえられる)'}
+  if(it&&P.leon&&((h>>9)&1)===1){lgive(it);m=`${it.t}「${it.n}」を手に入れた! (${statTxt(it)})<br>(レオンの持ち物にした)`;const ok=canJ(it,P.leon.job);
+    if(ok&&val(it)>lcur(it.s)){lequip(it);m+='<br>レオンがすぐに装備した!'}else if(!ok)m+=JOBOK()?`<br>(装備できる職業: ${jobIcons(it)})`:'<br>(いまは装備できない)';else m+='<br>(「そうび」で付けかえられる)'}
+   else if(it){give(it);m=`${it.t}「${it.n}」を手に入れた! (${statTxt(it)})`;
+    if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>すぐに装備した!'}else if(!can(it))m+=JOBOK()?`<br>(装備できる職業: ${jobIcons(it)})`:'<br>(いまは装備できない)';else m+='<br>(ステータス画面の「そうび」で付けかえられる)'}
   else if(kind>=3&&kind<5){const c=2+((h>>6)%3);P.h+=c;m=`薬草を${c}個手に入れた!`}
   else{const v=Math.round((50+q.D.id*28+((h>>4)%60))/10)*10;P.g+=v;m=`${v}Gを手に入れた!`}
   p.innerHTML=`🎁 宝箱を開けた!<br>${m}`;try{save()}catch(e){}};
@@ -8316,6 +8375,425 @@ const conv=()=>{const bs=UI.b||[];
 new MutationObserver(conv).observe($('ui'),{childList:true});
 }
 
+})();
+
+
+/* v82: フィールド左上の職業表示を削除/ステータス画面に「職業」欄(主人公・レオン)を追加/魔王を倒すまで「職業」の文字を出さない */
+/* v81: ステータス画面の下の行(所持金)が下の帯に切れないよう、全体を上に寄せた */
+/* v80: そうびメニューの文字を短くして、下のボタンが見切れないようにした */
+/* v79: そうびは二人まとめて/レオン専用の持ち物・買い物/戦闘コマンドを主人公と同じに/武器◀▶防具◀▶ボタン廃止 */
+/* v78: ステータス画面の文字の重なり修正/特技の表示を削除/レオンの装備・職業(神殿でレオンの転職、状態画面の「レオンのそうび」) */
+/* ===== v75 patch: 仲間「騎士レオン」(サポート役)+ 別世界での複数エネミー戦闘 =====
+   ・魔王を倒し、ミルドが次元の門を開いたあと、レオンが仲間になる
+   ・レオンはサポート型。レベルアップで補助系の特技を覚える
+   ・レオンの番では、コマンドを選ぶと問題が出題され、正解すると効果が発動する
+   ・レオンが仲間になったあとは、現世でも別世界でも、通常戦闘で敵が1〜3体まとめて出現する(1体ごとのステータスは通常のまま)
+   ・レオンがフィールド・町・ダンジョンで主人公の後ろをついて歩く / Cキーのステータス画面にレオンのページを追加(切りかえボタン・→キー)
+   ・戦闘中の味方ステータスは画面上部の左右すみに小さく表示 / 特技の選択は1ページ4つずつ(スクロール不要)
+   ・全体攻撃の追加: 主人公「時代の奔流」「大陸の激震」/レオン「閃光の陣」/敵の全体攻撃
+   ・ボス・メタル・宝箱の敵・トンベリ・ばくだんいわなど特殊な戦闘は、これまでどおりの戦闘 */
+(()=>{
+if(window.__LEON75)return;window.__LEON75=1;
+const PB={on:false};
+const rr=n=>Math.floor(Math.random()*n);
+
+/* ---------- レオンの能力 ---------- */
+const L=()=>P&&P.leon;
+const lJ=()=>{const j=L()&&L().job,B=window.__JB;return j&&B?(B.JOBS.find(x=>x.id==j)||null):null},lB=()=>{try{return window.__LEQ.bon()}catch(e){return{a:0,d:0,h:0}}};
+const lmhp=()=>{const j=lJ();return Math.max(10,Math.round((40+L().lv*9+lB().h)*(j?j.h:1)))}, latk=()=>{const j=lJ();return Math.max(1,Math.round((6+L().lv*2+lB().a)*(j?j.a:1)))}, ldef=()=>{const j=lJ();return Math.max(1,Math.round((Math.round((2+L().lv*2)*.7)+lB().d)*(j?j.f:1)))}, lneed=()=>{const v=L().lv;return v*v*6+v*8};
+window.__LM=()=>lmhp();
+const LSK=[
+ {id:'l1',n:'はげましの詩',o:0,cd:2,ds:'味方全員のHPを35%回復'},
+ {id:'l2',n:'鼓舞のラッパ',o:2,cd:4,ds:'3ターン 味方全員の攻撃力1.5倍'},
+ {id:'l3',n:'まもりの陣形',o:4,cd:5,ds:'3ターン 味方全員が受けるダメージ半分'},
+ {id:'l4',n:'まどわしの舞',o:7,cd:5,ds:'3ターン 敵全体の攻撃を弱め、守備を下げる'},
+ {id:'l5',n:'浄化の光',o:10,cd:4,ds:'味方全員の状態異常を治しHP25%回復'},
+ {id:'l6',n:'光のバリア',o:13,cd:6,ds:'味方全員に最大HP25%ぶんのバリア'},
+ {id:'l7',n:'加速の号令',o:17,cd:7,ds:'特技の待ち時間-2+4ターン攻撃UP'},
+ {id:'l8',n:'英雄の凱歌',o:22,cd:9,ds:'味方全員HP60%回復+状態異常治療+3ターン攻撃UP'},
+ {id:'l9',n:'閃光の陣',o:27,cd:5,ds:'敵全体に攻撃'}];
+const lknown=()=>L()?LSK.filter(s=>L().lv>=L().l0+s.o):[];
+const ljs=()=>{const Ld=L(),B=window.__JB;if(!Ld||!B)return[];const out=[];
+ B.JOBS.forEach(j=>j.sk.forEach(([n,Lv,c,o],i)=>{const ok=(Ld.job==j.id&&B.ljl(j.id)>=Lv)||((Ld.jp||{})[j.id]||0)>=180;if(ok)out.push(Object.assign({id:'L'+j.id+i,n,cat:c,job:1,cd:(o&&o.cd)||3},o))}));return out};
+
+/* ---------- 全体攻撃の特技(主人公) ---------- */
+if(window.SKL&&!SKL.some(s=>s.id=='zen1')){
+ SKL.push({id:'zen1',n:'時代の奔流',lv:22,cat:'歴史',t:'atk',m:2,all:1,cd:4},{id:'zen2',n:'大陸の激震',lv:34,cat:'地理',t:'atk',m:2.8,all:1,st:.3,cd:6})}
+
+/* ---------- レオン加入イベント(ミルドが門を開けたあと) ---------- */
+let joining=0;
+setInterval(()=>{
+ if(joining||!P||!P.mgate||P.leon||mode!='map')return;
+ joining=1;
+ P.leon={lv:Math.max(1,P.lv),exp:0,hp:0,l0:Math.max(1,P.lv)};P.leon.hp=lmhp();
+ try{save()}catch(e){}
+ cs([[2,'騎士レオン','「待ってくれ、'+P.nm+'。話は聞かせてもらった。門の向こうへ行くなら、俺も一緒に行く。」'],
+  [2,'騎士レオン','「剣の腕じゃ、とっくにお前に追い越されちまった。だが、背中を支えることならできる。」'],
+  [2,'宮廷賢者ミルド','「レオンには、知識を力に変える古い号令を授けておいた。ただし、その力は“正しい答え”にしか応えぬ。」'],
+  [2,'騎士レオン','「戦いの最中、俺が合図を送る。そのたびに問いが出る。…答えを誤るなよ、相棒。」'],
+  [3,'','騎士レオンが仲間になった!<br>(戦闘中、レオンの番ではコマンドを選ぶと問題が出ます。正解すると効果が発動します)']],
+  ()=>{mode='map';goMap('騎士レオンが仲間に加わった!')});
+},600);
+
+/* ---------- 戦闘用の描画 ---------- */
+const PS={en:[],tg:null,t:0};   /* tg:ターゲット選択中の敵の配列 */
+const dnm=(e,en)=>{const same=en.filter(x=>x.n===e.n);return same.length>1?e.n+'ABC'[same.indexOf(e)]:e.n};
+const _bd=bdraw;
+bdraw=function(){if(!PB.on)return _bd();pdraw()};
+function pdraw(){
+ const en=PS.en,t=++BS.t,n=en.length;
+ let ox=0,oy=0;if(BS.sh>0){ox=BS.sh%2?9:-9;oy=BS.sh%3?-4:4;BS.sh--}
+ g.save();g.translate(ox,oy);
+ const dk=!!P.dk,gr=g.createLinearGradient(0,0,0,230);
+ if(dk){gr.addColorStop(0,'#07040f');gr.addColorStop(1,'#2a1444')}else{gr.addColorStop(0,'#4aa3e8');gr.addColorStop(1,'#cfeaff')}
+ g.fillStyle=gr;g.fillRect(-10,-10,500,372);
+ g.fillStyle=dk?'#160a26':'#3f9a3f';for(let x=-10;x<490;x+=12)g.fillRect(x,200-Math.sin(x/45)*12,12,200);
+ g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-10,225,500,140);
+ if(dk){g.fillStyle='rgba(180,120,255,.5)';for(let i=0;i<24;i++){const x=(i*83+t*.3*(1+i%3))%480,y=(i*47+t*.5)%230;g.fillRect(x,y,2,2)}}
+ const xs=n==1?[240]:n==2?[150,330]:[90,240,390],sz=n==1?160:n==2?140:118;
+ en.forEach((e,i)=>{
+  const cx=xs[i]||240;let al=1;
+  if(e.hp<=0){e._dd=(e._dd||0)+1;al=Math.max(0,1-e._dd/30)}
+  if(e._fl>0){e._fl--;if(e._fl%4<2)al=Math.min(al,.15)}
+  if(al<=0)return;
+  const lu=e._at>0?Math.sin((26-e._at--)/26*Math.PI):0,sc=Math.min(1,Math.max(0,(t-20-i*6)/10));
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(cx,236,sz*.42,9,0,0,7);g.fill();
+  g.save();g.translate(cx,158+lu*40);const z=sc*(1+lu*.3);g.scale(z,z);g.globalAlpha=al;
+  monDraw(e,sz,Math.sin(t/20+i)*3);g.restore();
+  /* 名前(残りHPで色が変わる) */
+  const r=Math.max(0,e.hp/e.mx),col=r<.25?'#ff5a2a':r<.5?'#ffe033':'#ffffff';
+  g.save();g.globalAlpha=Math.min(1,al*1.2);g.font='13px '+FN;g.textAlign='center';
+  const nm=dnm(e,en),w=Math.ceil(g.measureText(nm).width)+18;
+  g.fillStyle='rgba(0,0,0,.78)';g.fillRect(cx-w/2,250,w,22);g.fillStyle=col;g.fillRect(cx-w/2,250,w,2);g.fillRect(cx-w/2,270,w,2);g.fillText(nm,cx,266);
+  if(PS.tg&&PS.tg.includes(e)&&e.hp>0){g.fillStyle='#ffd166';const yy=158-sz/2-26+Math.abs(Math.sin(t/8))*8;g.beginPath();g.moveTo(cx-12,yy);g.lineTo(cx+12,yy);g.lineTo(cx,yy+16);g.fill()}
+  g.restore()});
+ g.restore();
+ /* 味方のステータス(画面の上の左右すみに小さく。敵のじゃまにならない) */
+ const box=(x,nm,hp,mx,ex,col)=>{g.save();g.textAlign='left';g.fillStyle='rgba(0,0,0,.72)';g.fillRect(x,6,120,40);g.strokeStyle=col;g.lineWidth=2;g.strokeRect(x+1,7,118,38);
+  g.font='13px '+FN;g.fillStyle='#fff';g.fillText(nm,x+7,22);g.fillStyle=hp<=0?'#ff6b6b':hp<mx*.3?'#ffb04a':'#fff';g.font='12px '+FN;g.fillText(hp<=0?'戦闘不能':'HP '+hp+'/'+mx,x+7,39);
+  if(ex){g.font='10px '+FN;g.fillStyle='#ff9a9a';g.textAlign='right';g.fillText(ex.trim(),x+114,22)}g.restore()};
+ box(6,P.nm,P.hp,mhp(),(P.deb>0?'攻↓ ':'')+(P.sil>0?'封印 ':'')+(P.gd||PS.gT>0?'防御 ':'')+(PS.ab>0?'攻↑':''),'#fff');
+ if(L())box(354,'騎士レオン',L().hp,lmhp(),(PS.lgT>0||PS.lgd?'防御 ':'')+(PS.cover?'かばう ':'')+(PS.ab>0?'攻↑':''),'#7ad0ff');
+ if(BS.sh>6){g.fillStyle='rgba(255,0,0,.25)';g.fillRect(0,0,480,352)}
+ if(t<18){g.fillStyle=t%6<3?'rgba(255,255,255,.85)':'#000';g.fillRect(0,0,480,352)}
+}
+
+/* ---------- 戦闘本体 ---------- */
+const BAD=/ミミック|パンドラ|ひとくいばこ|箱|トンベリ|メタル|ばくだん/;
+const elig=(e,cb)=>L()&&e&&!e.boss&&!e.metal&&!e.bomb&&!e.ton&&!e.noRun&&!e.arm&&!BAD.test((e.n||'')+(e.b||''))&&!(typeof cb=='function'&&/P\.ch\.push/.test(cb.toString()));
+const NOSEL=new Set(['kn1','kn3','bu1','bu3','ph1','ph2','ph3','st1','sa2','sa3','rv1','rv2','rv3']);
+
+function PF(list,cb,cat){
+ mode='b';PB.on=true;
+ const en=PS.en=list;let tk=0,ph=0;
+ en.forEach(e=>{e.mx=e.hp;e._chg=0;e._skip=0;e._hn=0;e._dd=0;e._fl=0;e._at=0});
+ Object.assign(BS,{e:null,hp:()=>0,t:0,fl:0,sh:0,dd:0,lh:0,lp:P.hp,dun:!!cb,dg:-1,at:0,ps:0});
+ window.JX&&JX.reset();P.deb=0;P.sil=0;P.sl=0;P.gd=0;
+ if(L())L().hp=lmhp();
+ Object.assign(PS,{tg:null,gT:0,ab:0,lgT:0,cover:0,wk:0,bar:0,lbar:0,lgd:0});
+ const cd={},lcd={};let lastT=en[0];
+ const alive=()=>en.filter(e=>e.hp>0),lead=()=>alive()[0]||en[0];
+ const out=()=>{PB.on=false;PS.tg=null;if(L())L().hp=lmhp();try{save()}catch(x){}cb?cb():goMap()};
+ const say=(t,fn,ms)=>{ui(t,[]);const my=++tk;setTimeout(()=>{if(my==tk&&mode=='b')fn()},ms||700)};
+ const known=()=>(window.SKL||[]).filter(s=>s.lv<=P.lv);
+ const pw=()=>atk()*(P.deb>0?.6:1)*(PS.ab>0?1.5:1);
+ const lpw=()=>latk()*(PS.ab>0?1.5:1);
+ const dead=t=>{PB.on=false;PS.tg=null;ui(`${t}<br>${P.nm}は力尽きた…`,[['目を開ける',()=>{if(L())L().hp=lmhp();die()}]])};
+ const pick=(fn,back)=>{const a=alive();if(a.length==1)return fn(a[0]);PS.tg=a;ui('どの敵を狙う?',[...a.map(e=>[dnm(e,en),()=>{PS.tg=null;fn(e)}]),['もどる',()=>{PS.tg=null;back()}]])};
+ const menu=t=>{if(mode!='b')return;++tk;PS.tg=null;
+  const b=[['たたかう',a],['知識魔法',m]];if(known().length)b.push(['特技',skm]);b.push(['ぼうぎょ',gd],['薬草',h],['にげる',f]);ui(t,b)};
+ /* ----- 勝利 ----- */
+ const win=()=>{
+  const ol=P.lv;let ex=0,gg=0;en.forEach(e=>{ex+=e.exp||0;gg+=e.g||0});P.kills+=en.length;P.exp+=ex;P.g+=gg;
+  let s=en.length>1?`敵をすべて倒した! 経験値${ex} / ${gg}G獲得!`:`${en[0].n}を倒した! 経験値${ex} / ${gg}G獲得!`;
+  while(P.exp>=need()){P.exp-=need();P.lv++;P.hp=Math.min(mhp(),P.hp+25);s+=`<br>🎉 Lv${P.lv}に上がった! HP${mhp()} 攻${atk()} 守${def()}`}
+  (window.SKL||[]).filter(k=>k.lv<=P.lv&&k.lv>0&&k.lv>ol).forEach(k=>{s+=`<br>✨ 新しい特技「${k.n}」を覚えた!`});
+  if(L()){const Ld=L(),ol2=Ld.lv;Ld.exp+=ex;while(Ld.exp>=lneed()){Ld.exp-=lneed();Ld.lv++;s+=`<br>🎉 レオンもLv${Ld.lv}に上がった!`}
+   LSK.filter(k=>ol2<Ld.l0+k.o&&Ld.lv>=Ld.l0+k.o).forEach(k=>{s+=`<br>✨ レオンは「${k.n}」を覚えた!`});
+    if(Ld.job&&window.__JB){const B=window.__JB;Ld.jp=Ld.jp||{};const b0=B.ljl(Ld.job);Ld.jp[Ld.job]=(Ld.jp[Ld.job]||0)+en.length*(1+(B.dt?B.dt():0));const a0=B.ljl(Ld.job);
+     if(a0>b0){const j=lJ(),k2=j&&j.sk.find(x=>x[1]==a0);s+=`<br>★ レオンの職業Lv${a0}!${k2?`「${k2[0]}」を覚えた`:''}`}}}
+  if(R(5)==0){P.h++;s+='<br>薬草を拾った!'}
+  ui(s,[['進む',out]])};
+ const chk=(t,next)=>{ /* 敵が全滅したら勝利、そうでなければ next */
+  en.forEach(e=>{if(e.hp<=0&&!e._ann){e._ann=1;if(alive().length)t+=`<br>${dnm(e,en)}を倒した!`}});
+  if(!alive().length)return say(t,win,1100);return say(t,next,1500)};
+ /* ----- 主人公の行動 ----- */
+ const a=()=>pick(tg=>{BS.ps=14;lastT=tg;const d=Math.max(1,(pw()+R(4)-tg.def/2)|0);tg.hp-=d;tg._fl=14;chk(`${P.nm}の攻撃! ${tg.n}に${d}のダメージ!`,leonTurn)},()=>menu('どうする?'));
+ const m=()=>{if(P.sil>0)return say('知識を封じられていて、知識魔法が使えない!',()=>menu('どうする?'),900);
+  pick(tg=>{const z=qz(cat);ui(`【${z[0]}】${z[1]}`,z.o.map(o=>[o,()=>{
+   if(o==z[2]){BS.ps=18;lastT=tg;const d=Math.max(1,(pw()*2.5-tg.def/2+R(10))|0);tg.hp-=d;tg._fl=14;chk(`正解! 知識の魔法が炸裂! ${tg.n}に${d}のダメージ!<br>${z[4]}`,leonTurn)}
+   else say(`不正解…答えは「${z[2]}」。${z[4]}`,leonTurn,1700)}]))},()=>menu('どうする?'))};
+ const PGN=4;   /* 特技は1ページ4つ(スクロールしなくてよいように) */
+ const navB=(pg,n,go)=>{const b=[];if(pg>0)b.push(['◀ 前のページ',()=>go(pg-1)]);if((pg+1)*PGN<n)b.push([`次のページ ▶ (${pg+1}/${Math.ceil(n/PGN)})`,()=>go(pg+1)]);return b};
+ const skm=(pg0)=>{if(P.sil>0)return say('知識を封じられていて、特技が使えない!',()=>menu('どうする?'),900);
+  const Ls=known(),pg=typeof pg0=='number'?pg0:0;ui('どの特技を使う?<br>(問題に正解すると発動)',[...Ls.slice(pg*PGN,pg*PGN+PGN).map(s=>[`${s.n}\u2064${s.all?'敵全体 ':''}${window.JX?JX.ds(s):''}\u2064${cd[s.id]>0?`あと${cd[s.id]}ターン`:'使える'}\u2064${cd[s.id]>0?'ng':''}`,
+   ()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,()=>skm(pg),800):(s.t=='heal'||s.t=='guard'||s.t=='buff'||s.all||NOSEL.has(s.id)?useSk(s,lead()):pick(tg=>useSk(s,tg),()=>skm(pg)))]),...navB(pg,Ls.length,skm),['もどる',()=>menu('どうする?')]])};
+ const useSk=(s,tg)=>{const z=qz(s.cat||cat);ui(`【${z[0]}】${z[1]}<br>(正解で「${s.n}」が発動!)`,z.o.map(o=>[o,()=>{
+  if(o!=z[2])return say(`不正解…答えは「${z[2]}」。${z[4]}<br>「${s.n}」は不発に終わった…`,leonTurn,1900);
+  BS.ps=18;cd[s.id]=s.cd+1;lastT=tg;
+  if(s.all){const pt=[];alive().forEach(t=>{const d=Math.max(1,(pw()*s.m+R(10)-t.def/2)|0);t.hp-=d;t._fl=14;pt.push(`${dnm(t,en)}に${d}`);if(s.st&&t.hp>0&&Math.random()<s.st*(t.boss?.5:1))t._skip=1});return chk(`正解! 「${s.n}」! 敵全体に攻撃!<br>${pt.join('、')}のダメージ!`,leonTurn)}
+  if(window.JX){const r=JX.use(s,tg,tg.hp,tg.mx,pw(),cd);if(r){tg.hp-=r.d;if(r.d>0)tg._fl=14;if(r.gT)PS.gT=Math.max(PS.gT,r.gT);if(r.ab)PS.ab=Math.max(PS.ab,r.ab);if(r.sk)tg._skip=1;return chk(r.m,leonTurn)}}
+  if(s.t=='heal'){const v=Math.min(mhp()-P.hp,(mhp()*s.f)|0);P.hp+=v;if(s.cure){P.deb=0;P.sil=0;P.sl=0}return say(`正解! 「${s.n}」! HPが${v}回復した!${s.cure?'<br>状態異常も治った!':''}`,leonTurn,1400)}
+  if(s.t=='guard'){PS.gT=s.turns;return say(`正解! 「${s.n}」! ${s.turns}ターンのあいだ、受けるダメージが半分になる!`,leonTurn,1400)}
+  if(s.t=='buff'){PS.ab=s.turns+1;return say(`正解! 「${s.n}」! ${s.turns}ターンのあいだ、攻撃力が1.5倍になる!`,leonTurn,1400)}
+  let tot=0,x='';for(let i=0;i<(s.hits||1);i++)tot+=Math.max(1,(pw()*s.m+R(10)-(s.pierce?0:tg.def/2)+(s.hp?tg.mx*s.hp:0))|0);
+  tg.hp-=tot;tg._fl=14;if(s.st&&tg.hp>0&&Math.random()<s.st*(tg.boss?.5:1)){tg._skip=1;x=`<br>${tg.n}は動けなくなった!`}
+  chk(`正解! 「${s.n}」! ${tg.n}に${tot}のダメージ!${x}`,leonTurn)}]))};
+ const gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,leonTurn,600)};
+ const h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',leonTurn,700)};
+ const f=()=>{if(Math.random()<.6)return out();say('逃げられなかった!',leonTurn,700)};
+ /* ----- レオンの番(コマンド→問題→正解で発動) ----- */
+ const leonTurn=()=>{
+  if(!alive().length)return win();
+  if(!L()||L().hp<=0)return ePhase();
+  lMenu('騎士レオン「どうする、'+P.nm+'?」')};
+ const lAfterHero=()=>{if(!L()||L().hp<=0)return ePhase();lMenu('騎士レオン「どうする、'+P.nm+'?」')};
+ const lMenu=t=>{if(mode!='b')return;++tk;PS.tg=null;ui(t+'<br>(レオンの番:知識魔法・特技・かばうは、問題に正解すると発動)',[['こうげき',lAtk],['知識魔法',lMag],['特技',lSkm],['かばう',lCover],['ぼうぎょ',lGd],['薬草',lItem]])};
+ const lq=(label,okfn,ngmsg,ct)=>{const z=qz(ct||cat);ui(`【${z[0]}】${z[1]}<br>(正解で「${label}」が発動!)`,z.o.map(o=>[o,()=>{
+  if(o==z[2]){BS.ps=18;okfn(z)}else say(`不正解…答えは「${z[2]}」。${z[4]}<br>${ngmsg}`,ePhase,1900)}]))};
+ const lBack=()=>lMenu('騎士レオン「どうする?」');
+  const lAtk=()=>pick(tg=>{lastT=tg;BS.ps=14;const d=Math.max(1,(lpw()+R(4)-tg.def/2)|0);tg.hp-=d;tg._fl=14;chk(`レオンの攻撃! ${tg.n}に${d}のダメージ!`,ePhase)},lBack);
+  const lMag=()=>pick(tg=>lq('レオンの知識魔法',z=>{lastT=tg;const d=Math.max(1,(lpw()*2.5-tg.def/2+R(10))|0);tg.hp-=d;tg._fl=14;chk(`正解! レオンの知識魔法が炸裂! ${tg.n}に${d}のダメージ!<br>${z[4]}`,ePhase)},'レオンの魔法は不発に終わった…'),lBack);
+  const lGd=()=>{PS.lgd=1;say('レオンは身を守っている!',ePhase,600)};
+  const lItem=()=>{if(P.h<1)return say('薬草がない!',lBack,700);
+   ui('薬草をだれに使う?',[[P.nm,()=>{P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say(`薬草で${P.nm}のHPを回復した!`,ePhase,800)}],['レオン',()=>{P.h--;const Ld=L();Ld.hp=Math.min(lmhp(),Ld.hp+40+Ld.lv*3);say('薬草でレオンのHPを回復した!',ePhase,800)}],['もどる',lBack]])};
+ const lCover=()=>lq('かばう',z=>{PS.cover=1;say('正解! レオンが仲間の前に立ちはだかった!<br>このターン、敵の攻撃はレオンが引き受ける!(ダメージ半分)',ePhase,1500)},'レオンは身構えただけだった…');
+ const lSkm=(pg0)=>{const Ls=lknown().concat(ljs()),pg=typeof pg0=='number'?pg0:0;ui('レオン「どの号令を出す?」<br>(問題に正解すると発動)',[...Ls.slice(pg*PGN,pg*PGN+PGN).map(s=>[`${s.n}\u2064${s.ds||(window.JX?JX.ds(s):'')}\u2064${lcd[s.id]>0?`あと${lcd[s.id]}ターン`:'使える'}\u2064${lcd[s.id]>0?'ng':''}`,
+   ()=>lcd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${lcd[s.id]}ターン)`,()=>lSkm(pg),800):(s.job?lJobGo(s,pg):lq(s.n,()=>lUse(s),`「${s.n}」は不発に終わった…`))]),...navB(pg,Ls.length,lSkm),['もどる',()=>lMenu('騎士レオン「どうする?」')]])};
+ const lheal=(f)=>{const v1=Math.max(0,Math.min(mhp()-P.hp,Math.round(mhp()*f)));P.hp+=v1;const Ld=L();const v2=Ld.hp>0?Math.max(0,Math.min(lmhp()-Ld.hp,Math.round(lmhp()*f))):0;Ld.hp+=v2;return `${P.nm}のHPが${v1}、レオンのHPが${v2}回復した!`};
+ const lJobGo=(s,pg)=>{const go=tg=>lq(s.n,()=>lUse(s,tg),`「${s.n}」は不発に終わった…`,s.cat);return (['heal','guard','buff'].includes(s.t)||s.all)?go(lead()):pick(go,()=>lSkm(pg))};
+ const lJob=(s,tg)=>{lcd[s.id]=(s.cd||3)+1;
+  if(s.all){const pt=[];alive().forEach(t=>{const d=Math.max(1,(lpw()*(s.m||2)+R(10)-t.def/2)|0);t.hp-=d;t._fl=14;pt.push(`${dnm(t,en)}に${d}`)});return chk(`正解! レオンの「${s.n}」! 敵全体に攻撃!<br>${pt.join('、')}のダメージ!`,ePhase)}
+  if(s.t=='heal'){const v=lheal(s.f||.4);if(s.cure){P.deb=0;P.sil=0;P.sl=0}return say(`正解! レオンの「${s.n}」!<br>${v}${s.cure?'<br>状態異常も治った!':''}`,ePhase,1700)}
+  if(s.t=='guard'){PS.gT=Math.max(PS.gT,s.turns||3);PS.lgT=Math.max(PS.lgT,s.turns||3);return say(`正解! レオンの「${s.n}」!<br>${s.turns||3}ターンのあいだ、味方全員が受けるダメージが半分になる!`,ePhase,1700)}
+  if(s.t=='buff'){PS.ab=Math.max(PS.ab,(s.turns||3)+1);return say(`正解! レオンの「${s.n}」!<br>${s.turns||3}ターンのあいだ、味方全員の攻撃力が1.5倍になる!`,ePhase,1700)}
+  let tot=0;for(let i=0;i<(s.hits||1);i++)tot+=Math.max(1,(lpw()*(s.m||2)+R(10)-(s.pierce?0:tg.def/2)+(s.hp?tg.mx*s.hp:0))|0);
+  tg.hp-=tot;tg._fl=14;lastT=tg;let st='';if(s.st&&tg.hp>0&&Math.random()<s.st*(tg.boss?.5:1)){tg._skip=1;st=`<br>${tg.n}は動けなくなった!`}
+  return chk(`正解! レオンの「${s.n}」! ${tg.n}に${tot}のダメージ!${st}`,ePhase)};
+ const lUse=(s,tg)=>{if(s.job)return lJob(s,tg);lcd[s.id]=s.cd+1;let x='';
+  if(s.id=='l1')x=lheal(.35);
+  else if(s.id=='l2'){PS.ab=Math.max(PS.ab,4);x='3ターン、味方全員の攻撃力が1.5倍になった!'}
+  else if(s.id=='l3'){PS.gT=Math.max(PS.gT,3);PS.lgT=3;x='3ターン、味方全員が受けるダメージが半分になる!'}
+  else if(s.id=='l4'){PS.wk=3;en.forEach(e=>{if(e.hp>0)e.def=Math.max(0,e.def-3)});x='3ターン、敵全体の攻撃が弱まった! 守備も下がった!'}
+  else if(s.id=='l5'){P.deb=0;P.sil=0;P.sl=0;x='状態異常がすべて治った!<br>'+lheal(.25)}
+  else if(s.id=='l6'){PS.bar=Math.round(mhp()*.25);PS.lbar=Math.round(lmhp()*.25);x='味方全員に、最大HP25%ぶんのバリアが張られた!'}
+  else if(s.id=='l7'){PS.ab=Math.max(PS.ab,5);for(const k in cd)if(cd[k]>0)cd[k]=Math.max(0,cd[k]-2);x='4ターン攻撃力が上がった! 特技の待ち時間が2ターン縮んだ!'}
+  else if(s.id=='l8'){P.deb=0;P.sil=0;P.sl=0;PS.ab=Math.max(PS.ab,4);x='状態異常がすべて治った! 3ターン攻撃力が上がった!<br>'+lheal(.6)}
+  if(s.id=='l9'){const pt=[];alive().forEach(t=>{const d=Math.max(1,(lpw()*2.2+R(6)-t.def/2)|0);t.hp-=d;t._fl=14;pt.push(`${dnm(t,en)}に${d}`)});return chk(`正解! レオンの「${s.n}」! 敵全体に攻撃!<br>${pt.join('、')}のダメージ!`,ePhase)}
+  say(`正解! レオンの「${s.n}」!<br>${x}`,ePhase,1700)};
+ /* ----- 敵の番 ----- */
+ let q=[],qi=0,pre='';
+ const ePhase=()=>{
+  if(!alive().length)return win();
+  for(const k in cd)if(cd[k]>0)cd[k]--;
+  for(const k in lcd)if(lcd[k]>0)lcd[k]--;
+  pre='';
+  if(window.JX){const e0=lastT.hp>0?lastT:lead();e0.hp=JX.tick(e0,e0.hp);const tx=JX.take();if(tx)pre=tx.replace(/^<br>/,'')+'<br>';if(e0.hp<=0){e0._ann=1;if(!alive().length)return say(`${pre}${e0.n}は倒れた!`,win,1100);pre+=`${dnm(e0,en)}は倒れた!<br>`}}
+  q=alive();qi=0;runE()};
+ const runE=()=>{
+  if(qi>=q.length)return endRound();
+  const e=q[qi++];if(e.hp<=0)return runE();
+  act(e)};
+ const tgtOf=()=>{const Ld=L(),lal=Ld&&Ld.hp>0;if(PS.cover&&lal)return 'L';if(lal&&Math.random()<.35)return 'L';return 'P'};
+ const hitP=(e,mul,pr)=>{let d=Math.max(1,(e.atk*(ph?1.25:1)*mul+R(5)-def()*(pr?.25:.5))|0);if(P.gd||PS.gT>0)d=Math.max(1,d>>1);if(PS.wk>0)d=Math.max(1,Math.round(d*.7));if(window.JX)d=JX.hit(d);
+  if(PS.bar>0&&d>0){const x=Math.min(d,PS.bar);PS.bar-=x;d-=x}return d};
+ const hitL=(e,mul,pr)=>{let d=Math.max(1,(e.atk*mul+R(5)-ldef()*(pr?.25:.5))|0);if(PS.lgT>0||PS.cover||PS.lgd)d=Math.max(1,d>>1);if(PS.wk>0)d=Math.max(1,Math.round(d*.7));
+  if(PS.lbar>0&&d>0){const x=Math.min(d,PS.lbar);PS.lbar-=x;d-=x}return d};
+ const act=e=>{
+  const nm=dnm(e,en);
+  if(e._skip>0){e._skip--;return say(`${pre}${nm}は動けない!`,()=>{pre='';runE()},900)}
+  let s;
+  if(e.fix&&Math.random()<e.fix.p)s={n:e.fix.n,t:'fix',d:e.fix.d};
+  else if(e._chg){e._chg=0;s={n:'渾身の一撃',t:'hit',m:2.8}}
+  else if(Math.random()<.14){const pl=P.dk?['忘却の波動','闇のうねり','虚無の咆哮']:['地ひびき','荒れ狂う突風','ひろがる炎'];s={n:pl[R(3)],t:'all',m:.7}}
+  else if(e.sk&&e.sk.length&&R(10)<6){s=e.sk[R(e.sk.length)];if(s.t=='heal'&&(e._hn>=2||e.hp>e.mx*.7))s={n:'攻撃',t:'hit',m:1}}
+  else s=R(5)?{n:'攻撃',t:'hit',m:1}:{n:'強い一撃',t:'hit',m:1.4};
+  const go=()=>{pre='';runE()};
+  if(s.t=='chg'){e._chg=1;return say(`${pre}${nm}は${s.n}…!<br>(次の攻撃は強力だ! ぼうぎょで備えよう)`,go,1100)}
+  if(s.t=='heal'){e.hp=Math.min(e.mx,e.hp+(e.mx*.2|0));e._hn++;return say(`${pre}${nm}の${s.n}! HPを回復した!`,go,1100)}
+  e._at=26;ui(`${pre}${nm}の${s.n}!`,[]);const my=++tk;
+  setTimeout(()=>{if(my!=tk||mode!='b')return;
+   if(s.t=='all'){const Ld=L(),lal=Ld&&Ld.hp>0;const dP=hitP(e,s.m);P.hp=Math.max(0,P.hp-dP);BS.sh=12;let x=`${nm}の${s.n}! ${P.nm}に${dP}`;
+    if(lal){const dL=hitL(e,s.m);Ld.hp=Math.max(0,Ld.hp-dL);x+=`、レオンに${dL}`}
+    x+='のダメージ!';if(window.JX){const tx=JX.take();if(tx)x+=tx}
+    if(lal&&Ld.hp<=0)x+='<br>レオンは戦闘不能になった…!';
+    if(P.hp<=0&&window.JX&&JX.rv()){x+=JX.take()}
+    if(P.hp<=0)return dead(x);
+    return say(x,go,1500)}
+   const who=tgtOf();let d=0,x='';
+   if(who=='L'){
+    const Ld=L();
+    if(s.t=='fix')d=s.d;else if(s.t=='cur'||s.t=='sil'||s.t=='stn')d=hitL(e,s.t=='stn'?.6:.5);else for(let i=0;i<(s.t=='dbl'?2:1);i++)d+=hitL(e,s.m||1,s.t=='fire');
+    Ld.hp=Math.max(0,Ld.hp-d);BS.sh=Math.max(BS.sh,6);
+    x=`${nm}の${s.n}! レオンに${d}のダメージ!`;
+    if(s.t=='drn'){e.hp=Math.min(e.mx,e.hp+(d>>1));x+=`<br>${nm}はHPを吸い取った!`}
+    if(Ld.hp<=0)x+='<br>レオンは戦闘不能になった…!';
+    return say(x,go,1500);
+   }
+   if(s.t=='fix')d=s.d;else if(s.t=='cur'||s.t=='sil'||s.t=='stn')d=hitP(e,s.t=='stn'?.6:.5);else for(let i=0;i<(s.t=='dbl'?2:1);i++)d+=hitP(e,s.m||1,s.t=='fire');
+   P.hp=Math.max(0,P.hp-d);BS.sh=12;x=`${nm}の${s.n}! ${P.nm}に${d}のダメージ!`;
+   if(window.JX){const tx=JX.take();if(tx)x+=tx}
+   if(s.t=='drn'){e.hp=Math.min(e.mx,e.hp+(d>>1));x+=`<br>${nm}はHPを吸い取った!`}
+   if(s.t=='cur'){P.deb=3;x+='<br>力が抜けていく…攻撃力が下がった!'}
+   if(s.t=='sil'){P.sil=3;x+='<br>知識を封じられた! 数ターン知識魔法と特技が使えない!'}
+   if(s.t=='stn'&&R(10)<7){P.sl=1;x+='<br>体が動かない…!'}
+   if(P.hp<=0&&window.JX&&JX.rv()){x+=JX.take()}
+   if(P.hp<=0)return dead(x);
+   say(x,go,1500)},560)};
+ const endRound=()=>{
+  let t='';
+  if(window.JX){const e0=lastT.hp>0?lastT:lead();e0.hp=JX.end(e0.hp,e0.mx);t=JX.take();if(!alive().length)return say(t||'…',win,1000);if(P.hp<=0&&JX.rv())t+=JX.take()}
+  P.gd=0;PS.cover=0;PS.lgd=0;if(PS.gT>0)PS.gT--;if(PS.lgT>0)PS.lgT--;if(PS.ab>0)PS.ab--;if(PS.wk>0)PS.wk--;if(P.deb>0)P.deb--;if(P.sil>0)P.sil--;
+  if(P.hp<=0)return dead(t);
+  const nx=()=>{
+   if(P.sl>0){P.sl--;return say(`${t}<br>体がしびれて動けない!`,leonTurn2,900)}
+   menu(t||'どうする?')};
+  nx()};
+ /* しびれ中は主人公の行動を飛ばして、レオンの番へ */
+ const leonTurn2=()=>{if(!alive().length)return win();if(!L()||L().hp<=0)return ePhase();lMenu('騎士レオン「どうする、'+P.nm+'?」')};
+ const names=en.length>1?en.map((e,i)=>dnm(e,en)).join('、'):en[0].n;
+ bloop();
+ menu(en.length>1?`${names}が現れた!`:`${en[0].n}が現れた!`);
+}
+
+/* ---------- uFight の差し替え ---------- */
+const _u=window.uFight;
+window.uFight=function(e,cb,cat){
+ if(!elig(e,cb))return _u.apply(this,arguments);
+ const list=[e],r=Math.random(),n=r<.25?1:r<.7?2:3;
+ for(let i=1;i<n;i++){
+  if(P.dk){let x=null;for(let k=0;k<6&&!x;k++){const c=mk(0);if(elig(c,cb))x=c}if(x)list.push(x)}
+  else list.push(Object.assign({},e,{sk:e.sk?e.sk.map(s=>Object.assign({},s)):e.sk,fix:e.fix?Object.assign({},e.fix):e.fix}));  /* 現世: 同じ種類の仲間(ステータスは同じ) */
+ }
+ return PF(list,cb,cat);
+};
+
+/* ---------- フィールドでレオンが主人公の後ろをついて歩く ---------- */
+const LF={cr:[],area:null,t:0,f:0};
+const hxy=()=>{const mm=typeof MV!='undefined'&&MV;
+ if(mode=='map')return[P.px+(mm?MV.dx*MV.p:0),P.py+(mm?MV.dy*MV.p:0),'map'];
+ if((mode=='t'||mode=='td')&&TW)return[TW.x+(mm&&mode=='t'?MV.dx*MV.p:0),TW.y+(mm&&mode=='t'?MV.dy*MV.p:0),TW];
+ return null};
+const crLen=c=>{let s=0;for(let i=1;i<c.length;i++)s+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);return s};
+const fdir=(dx,dy)=>Math.abs(dy)>=Math.abs(dx)?(dy>0?0:1):(dx<0?2:3);
+function follow(h){
+ const[hx,hy,ar]=h,DV=[[0,1],[0,-1],[-1,0],[1,0]][typeof HF=='number'?HF:0]||[0,1];
+ if(LF.area!==ar){LF.area=ar;LF.cr=[[hx-DV[0],hy-DV[1]],[hx,hy]];LF.f=typeof HF=='number'?HF:0}
+ const c=LF.cr,l=c[c.length-1],d=Math.hypot(hx-l[0],hy-l[1]);
+ if(d>2.5){LF.cr=[[hx-DV[0],hy-DV[1]],[hx,hy]]}
+ else if(d>.01){c.push([hx,hy]);LF.t=Date.now()}
+ while(LF.cr.length>2&&crLen(LF.cr.slice(1))>=1.6)LF.cr.shift();
+ const cr=LF.cr;let need=1,x=cr[0][0],y=cr[0][1],f=LF.f;
+ for(let i=cr.length-1;i>0;i--){const a=cr[i-1],b=cr[i],sl=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(sl>=need){const k=sl?need/sl:0;x=b[0]+(a[0]-b[0])*k;y=b[1]+(a[1]-b[1])*k;f=fdir(b[0]-a[0],b[1]-a[1]);need=0;break}
+  need-=sl;x=a[0];y=a[1];f=fdir(b[0]-a[0],b[1]-a[1])}
+ LF.f=f;return{x,y,f,mv:Date.now()-LF.t<160}}
+const _ch=ch;
+ch=function(X,Y,f,ph,p){
+ if(p===HERO&&L()&&(mode=='map'||mode=='t'||mode=='td')){
+  const h=hxy();
+  if(h){const o=follow(h),lx=X+(o.x-h[0])*T,ly=Y+(o.y-h[1])*T,pal=SP['🤴'];
+   if(o.y>h[1]){_ch.apply(this,arguments);_ch(lx,ly,o.f,o.mv?Date.now()/90:null,pal);return}
+   _ch(lx,ly,o.f,o.mv?Date.now()/90:null,pal)}}
+ return _ch.apply(this,arguments)};
+
+/* ---------- v78: Cキーのステータス画面 ― 主人公とレオンを並べて表示(特技は非表示。職業・装備を表示。文字が重ならないよう幅を計算) ---------- */
+const JT6=[0,6,16,32,55,85,125,180];
+const jlv6=id=>{const p=((P&&P.jp)||{})[id]||0;let l=1;JT6.forEach((t,i)=>{if(p>=t)l=i+1});return Math.min(8,l)};
+{const _sd=sdraw;sdraw=function(){
+ _sd();
+ if(mode!='s'||!P||!L())return;
+ try{
+  const c=g.canvas,k=c.width/480,y0=Math.round(308*k);let tc=null;
+  try{tc=document.createElement('canvas');tc.width=c.width;tc.height=Math.max(1,c.height-y0);tc.getContext('2d').drawImage(c,0,y0,c.width,c.height-y0,0,0,c.width,c.height-y0)}catch(e){tc=null}
+  g.save();g.textAlign='left';
+  const gr=g.createLinearGradient(0,0,0,352);gr.addColorStop(0,'#0a1450');gr.addColorStop(1,'#050a28');g.fillStyle=gr;g.fillRect(0,0,480,352);
+  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,464,336);
+  const tx=(t,x,y,px,col,mw,al)=>{g.fillStyle=col;g.textAlign=al||'left';window.__fitT(t,x,y,px,mw||440);g.textAlign='left'};
+  tx('ステータス',22,36,20,'#ffd166',120);
+  ['大地','風','時','理'].forEach((n,i)=>{const o=(P.em||[]).includes(n+'の紋章');tx('◆',160+i*74,36,13,o?'#ffd166':'#445',16);tx(n,177+i*74,36,13,o?'#fff':'#778',50)});
+  [14,242].forEach(x=>{g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x,44,224,232);g.strokeStyle='rgba(122,143,208,.7)';g.lineWidth=2;g.strokeRect(x,44,224,232)});
+  const JB=window.__JB,JOBS=JB&&JB.JOBS?JB.JOBS:[];
+  const jtxt=(id,lv)=>{const j=id?JOBS.find(q=>q.id==id):null;return j?`${j.em}${j.n} Lv${lv(j.id)}`:'職業なし'};
+  const block=(x0,nm,lv,sub,subCol,hp,mh,ex,ne,a,d)=>{hp=Math.min(hp,mh);
+   tx(nm,x0,68,16,'#fff',120);
+   tx('Lv '+lv,x0+204,68,16,'#fff',72,'right');
+   tx(sub,x0,90,13,subCol,204);
+   tx('HP '+hp+'/'+mh,x0,116,14,'#fff',204);bar(x0,122,204,hp,mh,'#2ecc71');
+   tx('EXP '+ex+'/'+ne,x0,146,14,'#7ad0ff',204);bar(x0,152,204,ex,ne,'#3a86ff');
+   tx('攻撃 '+a,x0,178,15,'#8ab4ff',100);tx('守備 '+d,x0+108,178,15,'#8ab4ff',96)};
+  const equipRows=(x0,rows,note)=>{tx('【そうび】',x0,194,12,'#ffd166',90);if(note)tx(note,x0+204,194,11,'#ff7a7a',110,'right');
+   rows.forEach((t,i)=>tx(t,x0,210+i*14,12,'#9ec4ff',204))};
+  /* --- 主人公(左) --- */
+  const E=window.__EQ,nmOf=s=>E?E.nameOf(s):(s=='w'?WP[P.w][0]:s=='a'?AR[P.a][0]:'なし');
+  const w=E?E.eqAct('w'):null,a=E?E.eqAct('a'):null;
+  block(24,P.nm,P.lv,window.__JOBOK()?'主人公 ／ '+jtxt(P.job,jlv6):'主人公','#ffd166',P.hp,mhp(),P.exp,need(),atk(),def());
+  equipRows(24,['武器 '+nmOf('w')+' (+'+(w?w.v:WP[P.w][1])+')','防具 '+nmOf('a')+' (+'+(a?a.v:AR[P.a][1])+')','盾 '+nmOf('s'),'兜 '+nmOf('h'),'飾り '+nmOf('x')],P.w===8?'※呪い':'');
+  /* --- レオン(右) --- */
+  const Ld=L(),mx=lmhp(),LQ=window.__LEQ,ln=s=>LQ?LQ.name(s):'なし',lw=LQ?LQ.act('w'):null,la=LQ?LQ.act('a'):null;
+  block(252,'騎士レオン',Ld.lv,window.__JOBOK()?'サポート ／ '+jtxt(Ld.job,id=>JB&&JB.ljl?JB.ljl(id):1):'サポート','#7ad0ff',Ld.hp,mx,Ld.exp,lneed(),latk(),ldef());
+  equipRows(252,['武器 '+ln('w')+(lw?' (+'+((lw.v||0)+(lw.a||0))+')':''),'防具 '+ln('a')+(la?' (+'+(la.v||0)+')':''),'盾 '+ln('s'),'兜 '+ln('h'),'飾り '+ln('x')],'');
+  tx(`所持金 ${P.g}G   薬草 ${P.h}個   倒した敵 ${P.kills}体${P.k2?'   ◆古びた不思議な鍵':''}`,22,296,12,'#cfd6ff',440);
+  g.restore();
+  if(tc){g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(tc,0,y0);g.restore()}
+ }catch(e){try{g.restore()}catch(_){}}
+}}
+/* ---------- v82: ステータス画面の「職業」(主人公/レオンを選んで、いまの職業の状況を見る。魔王を倒すまでは出ない) ---------- */
+window.__JV=null;
+{const _sd2=sdraw;sdraw=function(){
+ if(!window.__JV||mode!='s'||!P){return _sd2()}
+ _sd2();
+ try{
+  const who=window.__JV,Ld=L(),isL=who=='l'&&!!Ld,B=window.__JB,JOBS=B.JOBS,id=isL?Ld.job:P.job,j=id?JOBS.find(q=>q.id==id):null;
+  const jp=(isL?Ld.jp:P.jp)||{},lvOf=i=>{const p=jp[i]||0;let l=1;JT6.forEach((t,k)=>{if(p>=t)l=k+1});return Math.min(8,l)};
+  g.save();g.textAlign='left';
+  const gr=g.createLinearGradient(0,0,0,352);gr.addColorStop(0,'#0a1450');gr.addColorStop(1,'#050a28');g.fillStyle=gr;g.fillRect(0,0,480,352);
+  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,464,336);
+  const tx=(t,x,y,px,col,mw,al)=>{g.fillStyle=col;g.textAlign=al||'left';window.__fitT(t,x,y,px,mw||430);g.textAlign='left'};
+  const wrap=(t,px,mw)=>{const est=ch=>ch.charCodeAt(0)<0x80?px*.62:px;const out=[];let cur='',w=0;for(const ch of t){const cw=est(ch);if(w+cw>mw*.9){out.push(cur);cur='';w=0}cur+=ch;w+=cw}if(cur)out.push(cur);return out};
+  tx((isL?'騎士レオン':P.nm)+'の職業',22,36,20,'#ffd166',300);
+  g.fillStyle='rgba(255,255,255,.05)';g.fillRect(14,44,452,248);g.strokeStyle='rgba(122,143,208,.7)';g.lineWidth=2;g.strokeRect(14,44,452,248);
+  if(!j){
+   tx('まだ職業についていない。',30,100,16,'#cfd6ff',420);
+   wrap('神殿で職業を選ぶと、敵を倒すたびに職業経験が貯まり、新しい特技を覚える。',14,420).forEach((t,i)=>tx(t,30,130+i*20,14,'#9ec4ff',420));
+  }else{
+   const lv=lvOf(j.id),p=jp[j.id]||0,nx=lv>=8?null:JT6[lv],pv=JT6[lv-1],w=lv>=8?1:(p-pv)/(nx-pv);
+   tx(`${j.em}${j.n}`,30,74,20,'#fff',200);
+   tx(lv>=8?'職業Lv 8 ★MASTER':`職業Lv ${lv}`,470-30,74,16,'#e8d0ff',200,'right');
+   tx(`(${j.s})`,30,96,12,'#9ec4ff',420);
+   wrap(j.d,13,420).slice(0,2).forEach((t,i)=>tx(t,30,118+i*17,13,'#cfd6ff',420));
+   tx(`攻撃×${j.a}   守備×${j.f}   HP×${j.h}`,30,160,14,'#8ab4ff',420);
+   tx(lv>=8?'職業経験 MAX':`職業経験 ${p}/${nx}(次のLvまで あと${nx-p})`,30,184,13,'#e8d0ff',420);
+   g.fillStyle='#2a2040';g.fillRect(30,190,420,7);g.fillStyle='#b070ff';g.fillRect(30,190,Math.round(420*Math.max(0,Math.min(1,w))),7);
+   tx('【覚える特技】',30,216,13,'#ffd166',200);
+   j.sk.forEach((k,i)=>{const ok=lv>=k[1];tx(`${ok?'●':'○'} Lv${k[1]} ${k[0]}`,30+(i%2)*214,236+(i>>1)*18,13,ok?'#fff':'#667788',204)});
+  }
+  const ms=JOBS.filter(k=>(jp[k.id]||0)>=180);
+  tx(ms.length?'マスター済み: '+ms.map(k=>k.em+k.n).join(' '):'マスター済みの職業: まだなし',22,310,12,'#ffd166',440);
+  g.restore();
+ }catch(e){try{g.restore()}catch(_){}}
+}}
+{const _jb=window.__fitT;void _jb}
+const jobMenuS=(who)=>{mode='s';window.__JV=who;sdraw();const hasL=!!L();
+ ui(`【職業】<br>${who=='l'?'騎士レオン':P.nm}の職業を表示中`,
+  [...(hasL?[[who=='l'?`${P.nm}の職業`:'レオンの職業',()=>jobMenuS(who=='l'?'h':'l')]]:[]),['もどる',()=>{window.__JV=null;tog('s');tog('s')}]]);
+ $('ui').classList.add('cmd')};
+const jobPick=()=>{mode='s';window.__JV=null;sdraw();
+ if(!L())return jobMenuS('h');
+ ui('【職業】<br>だれの職業を見る?',[[`${P.nm}の職業`,()=>jobMenuS('h')],['レオンの職業',()=>jobMenuS('l')],['もどる',()=>{window.__JV=null;tog('s');tog('s')}]]);
+ $('ui').classList.add('cmd')};
+/* ステータス画面に「職業」ボタンを追加(魔王を倒すまでは出さない) */
+new MutationObserver(()=>{if(mode!=='s'||!P||window.__JV)return;if(!window.__JOBOK())return;const bs=UI.b||[],u=$('ui');
+ if(bs.some(b=>b.textContent==='そうび')&&!bs.some(b=>b.textContent==='職業')){const b=document.createElement('button');b.textContent='職業';b.onclick=jobPick;
+  const keep=UI.s,at=bs.find(x=>x.textContent==='そうび'),idx=bs.indexOf(at)+1;u.insertBefore(b,bs[idx]||null);
+  const nb=[...bs.slice(0,idx),b,...bs.slice(idx)];UI.b=nb;UI.s=Math.min(keep,nb.length-1);uis()}}).observe($('ui'),{childList:true});
+/* ---- 文字が枠や隣の文字に重ならないよう、幅を見積もって縮める/省略する ---- */
+window.__fitT=function(t,x,y,px,mw){t=String(t);let f=px;
+ const est=(s,p)=>{let w=0;for(const ch of s)w+=ch.charCodeAt(0)<0x80?p*.62:p;return w};
+ const wd=(s,p)=>{g.font=p+'px '+FN;return Math.max(est(s,p),g.measureText(s).width)};
+ mw=mw*.9;while(f>9&&wd(t,f)>mw)f--;
+ if(wd(t,f)>mw){while(t.length>1&&wd(t+'…',f)>mw)t=t.slice(0,-1);t+='…'}
+ g.font=f+'px '+FN;g.fillText(t,x,y)};
 })();
 
 </script></body></html>
