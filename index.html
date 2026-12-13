@@ -8080,8 +8080,12 @@ SHN.forEach((n,i)=>add({n,s:'s',t:'盾',tier:i+1,v:Math.max(1,Math.round(AV[i+1]
 HDN.forEach(([n,c],i)=>add({n,s:'h',t:c=='hv'?'重兜':'兜',tier:i+1,v:Math.max(1,Math.round(AV[i+1]*.3)),hv:c=='hv',p:Math.round(TP[i+1]*.35)}));
 ACN.forEach(([n,e],i)=>add(Object.assign({n,s:'x',t:'飾り',tier:i+1,v:0,p:Math.round(TP[i+1]*.9)},e)));
 const SL={w:'武器',a:'防具',s:'盾',h:'兜',x:'飾り'};
+/* v85: 一人旅で手に入れた旧装備(銅の剣〜竜牙の剣/革の鎧〜竜鱗の鎧)をレオンも使えるように登録(店の品ぞろえには入れない) */
+WP.slice(1,7).forEach((w,i)=>{if(!CAT[w[0]])CAT[w[0]]={n:w[0],s:'w',t:'旧武器',tier:i+1,v:w[1],d:0,h:0,p:0,legacy:1}});
+AR.slice(1,7).forEach((w,i)=>{if(!CAT[w[0]])CAT[w[0]]={n:w[0],s:'a',t:'旧防具',tier:i+1,v:w[1],a:0,h:0,p:0,legacy:1}});
 /* ---- 使える・使えない ---- */
 const canJ=(it,jid)=>{
+ if(it.legacy)return true;                                /* 旧装備はどの職業でも装備できる */
  if(it.only)return !!jid&&it.only.includes(jid);
  if(!jid)return true;                                   /* 職業についていない間は何でも装備できる(専用品を除く) */
  if(it.s=='w')return jwTypes(jid).includes(it.t);
@@ -8487,7 +8491,7 @@ function PF(list,cb,cat){
  mode='b';PB.on=true;
  const en=PS.en=list;let tk=0,ph=0;
  en.forEach(e=>{e.mx=e.hp;e._chg=0;e._skip=0;e._hn=0;e._dd=0;e._fl=0;e._at=0});
- Object.assign(BS,{e:null,hp:()=>0,t:0,fl:0,sh:0,dd:0,lh:0,lp:P.hp,dun:!!cb,dg:-1,at:0,ps:0});
+ Object.assign(BS,{e:null,hp:()=>0,t:0,fl:0,sh:0,dd:0,lh:0,lp:P.hp,dun:!!cb,dg:-1,won:0,at:0,ps:0});
  window.JX&&JX.reset();P.deb=0;P.sil=0;P.sl=0;P.gd=0;
  if(L())L().hp=lmhp();
  Object.assign(PS,{tg:null,gT:0,ab:0,lgT:0,cover:0,wk:0,bar:0,lbar:0,lgd:0});
@@ -8504,6 +8508,7 @@ function PF(list,cb,cat){
   const b=[['たたかう',a],['知識魔法',m]];if(known().length)b.push(['特技',skm]);b.push(['ぼうぎょ',gd],['薬草',h],['にげる',f]);ui(t,b)};
  /* ----- 勝利 ----- */
  const win=()=>{
+  BS.won=1;
   const ol=P.lv;let ex=0,gg=0;en.forEach(e=>{ex+=e.exp||0;gg+=e.g||0});P.kills+=en.length;P.exp+=ex;P.g+=gg;
   let s=en.length>1?`敵をすべて倒した! 経験値${ex} / ${gg}G獲得!`:`${en[0].n}を倒した! 経験値${ex} / ${gg}G獲得!`;
   while(P.exp>=need()){P.exp-=need();P.lv++;P.hp=Math.min(mhp(),P.hp+25);s+=`<br>🎉 Lv${P.lv}に上がった! HP${mhp()} 攻${atk()} 守${def()}`}
@@ -8796,4 +8801,221 @@ window.__fitT=function(t,x,y,px,mw){t=String(t);let f=px;
  g.font=f+'px '+FN;g.fillText(t,x,y)};
 })();
 
+/* ===== v83 patch: 忘却界のボス5体(ヴォイド・ノーフェイス・ヴァニタス・カラミティ・レーテ)を作り直し =====
+   ・新ドット絵(96x96)/ 前半・後半で変わる技構成 / 毒・暗闇・混乱・攻撃力アップなどの追加効果 / 技ごとの画面演出 / 後半戦への移行セリフ
+   貼る場所:ファイル最後の「})();」の次の行(閉じスクリプトタグの直前) */
+(()=>{
+if(window.__DK83)return;window.__DK83=1;
+/* 忘却界ボス5体の新ドット絵(96x96)。art は v61 の描画ツール */
+function dkBossSprites(art){
+const S={};
+/* ヴォイド: 名を喰らう影の塊。巨大な口と6つの目、うねる触手 */
+S['ヴォイド']=()=>art(({PL,RC,PM,EL,LN,SP,MI,x})=>{
+ LN('#2a1048',[[30,60],[14,66],[8,80],[14,90]],6);LN('#2a1048',[[66,60],[82,66],[88,80],[82,90]],6);
+ LN('#34165a',[[38,70],[30,84],[34,94]],5);LN('#34165a',[[58,70],[66,84],[62,94]],5);LN('#3e1a6a',[[48,74],[48,94]],5);
+ LN('#2a1048',[[24,40],[8,30],[6,16]],5);LN('#2a1048',[[72,40],[88,30],[90,16]],5);
+ EL('#160a26',48,50,32,30);EL('#22103a',40,40,20,16);EL('#22103a',58,38,16,12);
+ PM('#3a1a62',[[22,34],[28,18],[36,30]]);
+ EL('#04000a',48,60,20,13);
+ for(let i=0;i<7;i++){const a=30+i*6.5;PL('#f0ecff',[[a,50],[a+3,50],[a+1.5,57]])}
+ for(let i=0;i<6;i++){const a=31+i*6.5;PL('#f0ecff',[[a,70],[a+3,70],[a+1.5,63]])}
+ LN('#d03a8a',[[36,60],[48,64],[60,60]],1.5);
+ [[34,30],[48,24],[62,30],[28,42],[48,38],[68,42]].forEach(([a,b],i)=>{const s=i==1||i==4?5:4;EL('#6a20b0',a,b,s+2,s+1);EL('#e8b0ff',a,b,s,s-1);EL('#ffffff',a,b,s-2,s-2);RC('#14001e',a-1,b-s+1,2,s*2-2)});
+ SP([[10,50,'#c080ff'],[84,56,'#c080ff'],[16,12,'#e8b0ff']])});
+/* ノーフェイス: 顔のない司祭。逆さの光輪、祈りの手、のっぺらぼうの面 */
+S['ノーフェイス']=()=>art(({PL,RC,PM,EL,LN,SP,MI,x})=>{
+ PL('#1a1636',[[34,38],[62,38],[84,92],[12,92]]);PL('#2c2658',[[38,40],[58,40],[72,90],[24,90]]);
+ PM('#3a3470',[[34,40],[16,56],[10,88],[22,88],[30,64]]);
+ LN('#d8a840',[[48,42],[48,92]],2);LN('#d8a840',[[36,40],[24,90]],1.5);LN('#d8a840',[[60,40],[72,90]],1.5);
+ for(let i=0;i<7;i++){PL('#1a1636',[[14+i*11,92],[20+i*11,92],[17+i*11,96]])}
+ PL('#2a2250',[[30,36],[48,30],[66,36],[62,44],[34,44]]);
+ EL('#1a1636',48,22,18,19);EL('#0c0a1c',48,25,13,14);
+ EL('#ece8f6',48,25,10,12);LN('#9a8cb8',[[48,14],[47,22],[49,30],[48,37]],1);
+ LN('#b8a8d8',[[41,24],[44,25]],1);LN('#b8a8d8',[[52,25],[55,24]],1);
+ x.strokeStyle='#ffd870';x.lineWidth=2.5;x.beginPath();x.ellipse(48,6,15,4.5,0,0,7);x.stroke();
+ x.strokeStyle='#14102a';x.lineWidth=1;x.beginPath();x.ellipse(48,6,17,6,0,0,7);x.stroke();
+ PL('#6a3ab8',[[22,8],[26,2],[30,8]]);PL('#6a3ab8',[[66,8],[70,2],[74,8]]);
+ PM('#2c2658',[[36,44],[30,58],[44,60],[46,50]]);
+ EL('#ece8f6',45,52,4,5);EL('#ece8f6',51,52,4,5);LN('#ece8f6',[[44,48],[48,40]],1.5);
+ for(let i=0;i<6;i++)EL('#ffd870',36+i*4.5,64+Math.sin(i)*2,1.8,1.8);
+ SP([[8,30,'#b8a8ff'],[86,34,'#b8a8ff'],[14,70,'#ffd870']])});
+/* ヴァニタス: 骨の玉座に座す亡き王。王冠、紫の炎の眼窩、突き立てた大剣 */
+S['ヴァニタス']=()=>art(({PL,RC,PM,EL,LN,SP,MI,x})=>{
+ PL('#4a3e50',[[18,92],[18,26],[26,8],[40,18],[48,4],[56,18],[70,8],[78,26],[78,92]]);
+ PL('#a89c84',[[22,92],[22,30],[28,14],[40,24],[48,10],[56,24],[68,14],[74,30],[74,92]]);
+ for(const[a,b] of [[28,34],[68,34],[28,56],[68,56],[48,14]]){EL('#e6dcc4',a,b,5,5.5);RC('#14081e',a-3,b,2,2);RC('#14081e',a+1,b,2,2)}
+ PM('#6a1430',[[34,40],[18,52],[12,92],[28,92],[32,66]]);
+ PL('#3a0c1e',[[30,44],[66,44],[60,92],[36,92]]);
+ for(let i=0;i<5;i++)LN('#e6dcc4',[[38,50+i*7],[48,53+i*7],[58,50+i*7]],2);LN('#e6dcc4',[[48,46],[48,86]],2.5);
+ PM('#c8bca0',[[34,42],[22,46],[20,60],[26,62]]);
+ EL('#e6dcc4',48,26,13,12);RC('#e6dcc4',40,32,16,8);
+ EL('#14081e',42,26,4,5);EL('#14081e',54,26,4,5);EL('#b060ff',42,26,3,4);EL('#b060ff',54,26,3,4);EL('#ffffff',42,26,1.2,2);EL('#ffffff',54,26,1.2,2);
+ PL('#14081e',[[47,31],[49,31],[48,34]]);for(let i=0;i<6;i++)RC('#14081e',42+i*2.4,36,1,4);
+ PL('#f0c040',[[34,16],[36,2],[42,12],[48,0],[54,12],[60,2],[62,16]]);RC('#b88a20',34,14,28,4);EL('#d83a5a',48,8,2.5,2.5);
+ PL('#9aa0b8',[[44,36],[52,36],[51,86],[48,94],[45,86]]);PL('#d8def0',[[48,36],[52,36],[51,86],[48,94]]);
+ RC('#d8a840',38,34,20,4);EL('#d8a840',48,31,4,4);
+ EL('#e6dcc4',44,40,5,4);EL('#e6dcc4',52,40,5,4);
+ SP([[12,20,'#b060ff'],[84,24,'#b060ff'],[10,80,'#e8b0ff']])});
+/* カラミティ: 星墜とし。燃える隕石の巨人。ひび割れた体、掲げた流星 */
+S['カラミティ']=()=>art(({PL,RC,PM,EL,LN,SP,MI,x})=>{
+ PL('#5a2a8a',[[70,10],[96,-4],[96,10],[82,26]]);PL('#ff9a30',[[70,13],[96,2],[86,24]]);PL('#ffe080',[[70,15],[92,8],[82,24]]);PL('#3ad8ff',[[74,22],[96,18],[84,30]]);
+ EL('#2a1844',72,20,13,13);EL('#ff7a20',72,20,9,9);EL('#ffe080',72,20,5,5);
+ PL('#3a2858',[[30,40],[66,40],[74,62],[66,86],[48,94],[30,86],[22,62]]);
+ PL('#4e3874',[[34,42],[56,42],[50,66],[34,76],[26,60]]);
+ PM('#2a1c44',[[30,42],[14,34],[10,16],[20,18],[26,30]]);PM('#3a2858',[[18,34],[8,22],[14,12]]);
+ PM('#3a2858',[[26,66],[12,80],[14,92],[28,90]]);
+ LN('#ff7a20',[[40,46],[46,58],[40,66],[50,80]],2.4);LN('#ffd060',[[58,48],[54,60],[62,70],[56,84]],2);LN('#ffd060',[[30,60],[38,56]],1.6);LN('#ff7a20',[[66,60],[58,62]],1.6);
+ EL('#ff5a1a',48,60,8,8);EL('#ffe080',48,60,5,5);
+ EL('#2a1c44',48,28,15,13);PM('#ff7a20',[[38,17],[34,4],[43,14]]);PL('#ffd060',[[46,14],[48,0],[50,14]]);
+ EL('#ffffff',42,28,4,3);EL('#ffffff',54,28,4,3);EL('#ff7a20',42,28,2,3);EL('#ff7a20',54,28,2,3);
+ PL('#14001e',[[38,36],[58,36],[56,40],[40,40]]);for(let i=0;i<6;i++)PL('#ffe080',[[40+i*3.2,36],[42+i*3.2,36],[41+i*3.2,39]]);
+ SP([[8,52,'#ffb040'],[86,70,'#3ad8ff'],[14,86,'#ff7a20'],[82,48,'#ffe080']])});
+/* レーテ: 忘却の王。巨大な単眼、闇の王冠、星が「忘れられて」欠けた外套 */
+S['レーテ']=()=>art(({PL,RC,PM,EL,LN,SP,MI,x})=>{
+ PL('#120626',[[30,30],[66,30],[92,92],[4,92]]);PL('#22104a',[[34,34],[62,34],[80,90],[16,90]]);
+ [[20,70],[78,66],[26,84],[72,84],[14,86],[86,80]].forEach(([a,b])=>{x.clearRect(a-2,b-2,4,4);PL('#04000a',[[a,b-4],[a+1,b-1],[a+4,b],[a+1,b+1],[a,b+4],[a-1,b+1],[a-4,b],[a-1,b-1]])});
+ PM('#3a1c72',[[34,36],[18,50],[16,66],[28,60],[36,50]]);
+ EL('#d8a840',16,70,5,5);EL('#ffe880',16,70,3,3);EL('#d8a840',80,70,5,5);EL('#ffe880',80,70,3,3);
+ PL('#d8a840',[[36,36],[60,36],[60,41],[36,41]]);LN('#d8a840',[[48,41],[48,90]],2);
+ LN('#6a3ab8',[[38,46],[34,86]],1.5);LN('#6a3ab8',[[58,46],[62,86]],1.5);
+ EL('#1a0a36',48,24,22,18);
+ EL('#f4f0ff',48,24,17,12);EL('#7a30d8',48,24,9,10);EL('#d8a8ff',48,22,6,6);EL('#04000a',48,24,3,9);EL('#ffffff',45,20,2,2);
+ LN('#6a3ab8',[[32,24],[26,30]],1);LN('#6a3ab8',[[64,24],[70,30]],1);
+ PM('#1a0a36',[[34,10],[28,-2],[40,6]]);PM('#2a1450',[[26,16],[16,4],[32,12]]);PL('#1a0a36',[[44,6],[48,-6],[52,6]]);
+ PM('#d8a840',[[36,8],[32,0],[40,6]]);PL('#ffe880',[[46,4],[48,-3],[50,4]]);RC('#d8a840',32,6,32,3);
+ EL('#ffe880',48,10,2.5,2.5);
+ SP([[10,24,'#d8a8ff'],[86,30,'#d8a8ff'],[8,50,'#ffe880']])});
+return S}
+
+const SPR=dkBossSprites(window.__V61.art);
+for(const n in SPR)window.__V61.DK[n]=SPR[n];
+
+/* ---------- 技の構成(前半=p1 / HPが半分を切ったら p2 が加わる) ---------- */
+const K={
+'影喰いのヴォイド':{th:'#b060ff',
+ p1:[{n:'虚無の吸引',t:'drn',m:1.2},{n:'影の触手',t:'dbl',m:.9},{n:'記憶を喰らう',t:'sil'},{n:'闇の咀嚼',t:'hit',m:1.5},{n:'這い寄る影',t:'hit',m:1},{n:'闇をためている',t:'chg'}],
+ p2:[{n:'万の瞳の凝視',t:'stn'},{n:'暗黒の大口',t:'hit',m:2},{n:'名前を喰らう',t:'drn',m:1.5}],
+ ph:'ヴォイド「…ナ…マエ…ナマエ…ナマエェェ…!」<br>(影がふくれあがり、六つの瞳がいっせいに見開かれた!)',
+ chg:'(闇が、巨大な口に集まっていく…! ぼうぎょで備えよう)'},
+'無貌の司祭ノーフェイス':{th:'#ffd870',
+ p1:[{n:'名無しの祝詞',t:'sil'},{n:'反転の光',t:'fire',m:1.5},{n:'顔なき連撃',t:'dbl',m:.95},{n:'忘却の祈り',t:'hit',m:1.2},{n:'無貌の祝福',t:'heal'},{n:'祈りを歪めている',t:'chg'}],
+ p2:[{n:'逆さの審判',t:'hit',m:2},{n:'千の声',t:'cur'},{n:'無貌の分身',t:'dbl',m:1.05}],
+ ph:'無貌の司祭ノーフェイス「…あなたの顔も…声も…すべて、白紙に戻しましょう…。」<br>(司祭の面にひびが走り、逆さの光輪が激しく回りはじめた!)',
+ chg:'(祈りが歪み、光輪が逆回転している…! ぼうぎょで備えよう)'},
+'骸の玉座ヴァニタス':{th:'#c070ff',
+ p1:[{n:'空虚の裁き',t:'hit',m:1.8},{n:'死者の合唱',t:'cur'},{n:'骨の嵐',t:'dbl',m:.9},{n:'腐葬の剣',t:'hit',m:1.2},{n:'玉座の再生',t:'heal'},{n:'魂を集めている',t:'chg'}],
+ p2:[{n:'亡王の号令',t:'dbl',m:1.05},{n:'魂の収穫',t:'drn',m:1.5},{n:'終わらぬ葬列',t:'fire',m:1.6}],
+ ph:'骸の玉座ヴァニタス「…我は…王であった…! 民よ、起きよ…!」<br>(玉座の骨がきしみ、無数のどくろが目を開けた!)',
+ chg:'(骨の玉座に、魂が渦を巻いて集まっている…! ぼうぎょで備えよう)'},
+'星墜としのカラミティ':{th:'#ff9a30',
+ p1:[{n:'星屑の雨',t:'fire',m:1.7},{n:'重力崩壊',t:'hit',m:2.1},{n:'光を呑む',t:'drn',m:1.3},{n:'流星群',t:'dbl',m:1.05},{n:'灼熱の尾',t:'fire',m:1.3},{n:'無明の呪縛',t:'stn'},{n:'星を落としている',t:'chg'}],
+ p2:[{n:'超新星',t:'fire',m:2.2},{n:'隕石衝突',t:'hit',m:2.4},{n:'星の怒り',t:'hit',m:1.3}],
+ ph:'星墜としのカラミティ「…燃えろ。…燃えつきろ。…すべて、流れ星に。」<br>(体のひびが白熱し、空から無数の星が降りはじめた!)',
+ chg:'(空の星が、ひとつ、またひとつと落ちてくる…! ぼうぎょで備えよう)'},
+'忘却の王レーテ':{th:'#d8a8ff',
+ p1:[{n:'忘却の波動',t:'sil'},{n:'存在の抹消',t:'hit',m:2.2},{n:'万象の闇',t:'fire',m:1.8},{n:'名を奪う',t:'cur'},{n:'記憶の吸収',t:'drn',m:1.4},{n:'虚無の連撃',t:'dbl',m:1},{n:'瞳の呪縛',t:'stn'},{n:'世界を忘れている',t:'chg'}],
+ p2:[{n:'忘却の瞳',t:'hit',m:2},{n:'星々の抹消',t:'fire',m:2.2},{n:'王の再生',t:'heal'},{n:'終末の忘却',t:'dbl',m:1.3}],
+ ph:'忘却の王レーテ「…よかろう。ならば、世界ごと忘れさせてやる。」<br>(外套の星々が、ひとつずつ消えていく…! 巨大な瞳が、まっすぐこちらを射抜く!)',
+ chg:'(世界から、音と色が消えていく…! ぼうぎょで備えよう)'}};
+/* 技のおまけ効果: po=毒 bl=暗闇 cf=混乱 up=ボスの攻撃力アップ */
+const EX={'闇の咀嚼':['bl'],'這い寄る影':['po'],'名前を喰らう':['up'],'忘却の祈り':['cf'],'無貌の分身':['up'],'千の声':['cf'],'腐葬の剣':['po'],'亡王の号令':['up'],
+ '灼熱の尾':['po'],'星の怒り':['up'],'瞳の呪縛':['cf'],'忘却の瞳':['bl'],'終末の忘却':['up'],'万の瞳の凝視':['bl'],'死者の合唱':['cf'],'重力崩壊':['bl']};
+const ST={po:['毒をうけた!',4],bl:['目をやられた!(攻撃が外れやすい)',3],cf:['頭が混乱した!(行動に失敗することがある)',3]};
+
+/* 戦闘のはじめ: 技の構成をセット */
+const _f=fight;
+fight=function(e,cb,cat){
+ if(e&&e.boss&&K[e.n]){e.sk=K[e.n].p1.map(s=>Object.assign({},s));e.dkb=1;e.ph2=0;e.atk0=e.atk}
+ FX=null;return _f(e,cb,cat)};
+
+/* ---------- 画面演出 ---------- */
+let FX=null,lastTx='';
+const rn=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+const cur=()=>{const e=(typeof BS!='undefined'&&BS)?BS.e:null;return e&&e.dkb&&K[e.n]?e:null};
+function fxDraw(){
+ const e=cur();if(!e||mode!='b')return;const th=K[e.n].th,now=Date.now();
+ g.save();g.globalCompositeOperation='lighter';
+ if(e.ph2){const a=.1+.05*Math.sin(now/260),gr=g.createRadialGradient(240,176,120,240,176,300);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,th+Math.round(a*255).toString(16).padStart(2,'0'));g.fillStyle=gr;g.fillRect(0,0,480,352)}
+ if(FX){const T=(now-FX.t0)/FX.d;if(T>=1)FX=null;else{
+  const s=FX.s,t=T,al=Math.sin(Math.PI*Math.min(1,t)),c=FX.c;g.strokeStyle=c;g.fillStyle=c;g.lineCap='round';
+  if(s=='fire'){for(let i=0;i<16;i++){const x0=40+rn(i)*400,sp=.5+rn(i+9)*.5,p=(t*1.4-rn(i+3)*.4)/sp;if(p<0||p>1)continue;const x=x0+p*70,y=-20+p*330;g.globalAlpha=.9*(1-p*.3);g.lineWidth=3+rn(i+5)*3;g.beginPath();g.moveTo(x-34,y-70);g.lineTo(x,y);g.stroke();g.fillRect(x-3,y-3,7,7)}}
+  else if(s=='dbl'||s=='hit'){const n=s=='dbl'?2:1,mh=FX.big?1:0;for(let k=0;k<n;k++){const a=(t*n-k);if(a<0||a>1)continue;g.globalAlpha=1-a;g.lineWidth=(mh?10:6)*(1-a)+2;const o=k*60-30;g.beginPath();g.moveTo(130+o,60+a*20);g.lineTo(130+o+a*230+60,60+a*20+a*200);g.stroke();g.beginPath();g.moveTo(350-o,50);g.lineTo(350-o-a*200-40,50+a*220);g.stroke()}
+   if(t>.55){const r=(t-.55)*260;g.globalAlpha=(1-t)*1.6;g.lineWidth=5;g.beginPath();g.arc(240,250,r,0,7);g.stroke()}}
+  else if(s=='drn'||s=='chg'){const dir=s=='chg'?-1:1;for(let i=0;i<30;i++){const a=rn(i)*6.28,d0=60+rn(i+4)*180,p=((t*1.2+rn(i+8))%1),r=s=='chg'?d0*(1-p):d0*p;g.globalAlpha=.9*Math.sin(Math.PI*p);g.fillRect(240+Math.cos(a)*r-2,170+Math.sin(a)*r*.7-2,5,5)}
+   if(s=='chg'){g.globalAlpha=.35*al;g.beginPath();g.arc(240,170,50+30*t,0,7);g.fill()}}
+  else if(s=='heal'){for(let i=0;i<22;i++){const x=150+rn(i)*180,p=((t*1.3+rn(i+2))%1);g.globalAlpha=Math.sin(Math.PI*p);g.fillRect(x,300-p*220,4,9)}}
+  else{/* cur / sil / stn : ひろがる輪 */for(let k=0;k<3;k++){const p=t*1.3-k*.18;if(p<0||p>1)continue;g.globalAlpha=(1-p)*.9;g.lineWidth=6*(1-p)+1;g.beginPath();g.ellipse(240,180,40+p*240,22+p*140,0,0,7);g.stroke()}
+   if(s=='stn'){for(let i=0;i<10;i++){g.globalAlpha=al*.8;const x=rn(i)*480;g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x+(rn(i+5)-.5)*60,352);g.stroke()}}}
+  g.globalAlpha=1}}
+ g.restore()}
+{const _bd=bdraw;bdraw=function(){_bd();try{fxDraw()}catch(er){try{g.restore()}catch(e2){}}}}
+
+/* ---------- メッセージを見て、おまけ効果・演出・セリフを出す ---------- */
+{const u=$('ui');
+ new MutationObserver(()=>{
+  const e=cur();if(!e||mode!='b')return;const p=u.querySelector('p');if(!p)return;const tx=p.textContent||'';if(tx===lastTx)return;lastTx=tx;
+  const k=K[e.n],nm=e.n;
+  /* 後半戦への移行 */
+  if(!e.ph2&&BS.hp()>0&&BS.hp()<e.hp/2){e.ph2=1;e.sk=[...k.p1,...k.p2].map(s=>Object.assign({},s))}
+  if(e.ph2&&tx===`${nm}は怒りに燃えている!`){p.innerHTML=k.ph;lastTx=p.textContent;FX={s:'cur',c:k.th,d:1400,t0:Date.now()};return}
+  /* ためる技の合図 */
+  if(tx.startsWith(`${nm}は`)&&tx.includes('(次の攻撃は強力だ!')){const m=/^(.+?)…!/.exec(tx);p.innerHTML=`${m?m[0]:''}<br>${k.chg}`;lastTx=p.textContent;FX={s:'chg',c:k.th,d:1500,t0:Date.now()};return}
+  /* 技のはじまり(ダメージ表示の前)→ 演出 */
+  let m=new RegExp('^'+nm+'の(.+?)!$').exec(tx);
+  if(m){const s=[...k.p1,...k.p2].find(x=>x.n==m[1]);const big=m[1]=='渾身の一撃'||(s&&(s.m||1)>=2);const ty=s?s.t:'hit';FX={s:ty=='fire'?'fire':ty=='dbl'?'dbl':ty=='drn'?'drn':ty=='hit'?'hit':'cur',c:k.th,d:ty=='fire'?1100:1000,t0:Date.now(),big};return}
+  if(tx.startsWith(`${nm}の`)&&tx.includes('HPを回復した!')){FX={s:'heal',c:k.th,d:1000,t0:Date.now()}}
+  /* 技のおわり(ダメージ表示)→ おまけ効果 */
+  m=new RegExp('^'+nm+'の(.+?)! ?\\d+のダメージ!').exec(tx);
+  if(m&&EX[m[1]]&&P.hp>0){let add='';
+   EX[m[1]].forEach(c=>{if(c=='up'){const cap=Math.round(e.atk0*1.5);if(e.atk<cap){e.atk=Math.min(cap,Math.round(e.atk*1.1)+1);add+=`<br>${nm}の力が高まった!(攻撃力がアップ)`}}
+    else{P[c]=Math.max(P[c]||0,ST[c][1]);add+=`<br>${ST[c][0]}`}});
+   if(add){p.innerHTML+=add;lastTx=p.textContent}}
+ }).observe(u,{childList:true})}
+
+})();
+/* ===== v84/v85 patch: 主人公が持っている装備を、レオンの「そうび」の変更候補にも表示 =====
+   ・主人公の持ち物(新しい装備)と、一人旅で手に入れた旧装備(銅の剣〜竜牙の剣、革の鎧〜竜鱗の鎧)が、レオンの候補に自動で加わる
+   ・主人公の持ち物は減らない。レオン用に買った装備は、これまでどおりレオンだけの持ち物
+   ※旧装備を使うには、v66の中に2か所の追加が必要(全体版のHTMLには入っています):
+     (1) 「const SL={w:'武器',a:'防具',s:'盾',h:'兜',x:'飾り'};」の次の行に、旧装備をCATに登録する2行
+     (2) 「const canJ=(it,jid)=>{」の次の行に「if(it.legacy)return true;」 */
+(()=>{
+if(window.__LSYNC84)return;window.__LSYNC84=1;
+const sync=()=>{try{
+ if(!P||!P.leon||!window.__LEQ)return;
+ const names=[...(Array.isArray(P.xo)?P.xo:[])];
+ const bw=Math.min(6,Math.max(P.bw|0,P.w<=7?P.w|0:0)),ba=Math.min(6,Math.max(P.ba|0,P.a<=7?P.a|0:0));
+ for(let i=1;i<=bw;i++)if(WP[i])names.push(WP[i][0]);
+ for(let i=1;i<=ba;i++)if(AR[i])names.push(AR[i][0]);
+ let ch=0;names.forEach(n=>{if(n&&!window.__LEQ.own(n)){window.__LEQ.give({n});ch=1}});
+ if(ch&&typeof save=='function')save()}catch(e){}};
+setInterval(sync,400);
+})();
+/* ===== v86 patch: BGMの不具合修正 =====
+   ・新しいダンジョン(潮騒の洞窟〜、オーブの4ダンジョン、忘却界の5ダンジョン)で、フィールド曲が流れ続けていた → ダンジョンごとの曲を割り当て
+   ・忘却界のフィールドに、暗い専用曲を追加
+   ・複数の敵(+レオン)との戦闘に勝っても戦闘曲が流れ続けていた → 勝利のファンファーレに切りかえ
+   ・忘却の王レーテ戦はラスボス曲
+   ※複数敵戦の修正のため、v75の中に2か所の追加が必要(全体版のHTMLには入っています):
+     (1) 「Object.assign(BS,{e:null,hp:()=>0,t:0,fl:0,sh:0,dd:0,lh:0,lp:P.hp,dun:!!cb,dg:-1,」の「dg:-1,」の後ろに「won:0,」
+     (2) 複数敵戦の勝利処理(「----- 勝利 -----」という見出しの次の「const win=()=>{」)の直後の行に「BS.won=1;」
+   貼る場所:ファイル最後の「})();」の次の行(閉じスクリプトタグの直前) */
+(()=>{
+if(window.__BGM86)return;window.__BGM86=1;
+TK.dkField={bpm:78,root:47,sc:'m',prog:[0,5,3,6],mot:'s-u-uD-du-u-d-s-',b:1,a:2,pad:1,lw:'triangle',lv:.2};
+TK.dkDun={bpm:62,root:43,sc:'P',prog:[0,1,0,6],mot:'s-u-----d-s---u-',b:0,a:2,pad:1,aw:'sine',lw:'triangle',lv:.2};
+TK.dkField.L=genLead(TK.dkField,93);TK.dkDun.L=genLead(TK.dkDun,94);
+/* ダンジョン番号 → 曲 */
+const DGM={0:'cave',1:'tower',2:'ruins',3:'temple',4:'demon',5:'cave',7:'cave',8:'tower',9:'ruins',10:'temple',11:'cave',12:'temple',13:'tower',14:'ruins',21:'dkDun',22:'dkDun',23:'dkDun',24:'dkDun',25:'demon'};
+const _b=bgmSel;
+bgmSel=function(){
+ const m=mode;
+ if(m=='b'&&typeof BS!='undefined'&&BS){
+  if(!BS.e&&BS.won)return bgmSet('win');                       /* 複数敵戦に勝った */
+  if(BS.e&&BS.e.n=='忘却の王レーテ'&&BS.hp()>0)return bgmSet('last')}
+ if((m=='t'||m=='td'||m=='p')&&TW&&TW.dg&&!TW.ura){
+  const id=TW.dg.id;if(id!=6)return bgmSet(DGM[id]||'cave')}
+ if(m=='map'&&P&&P.dk)return bgmSet('dkField');                  /* 忘却界のフィールド */
+ return _b()};
+})();
 </script></body></html>
