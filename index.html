@@ -9158,4 +9158,343 @@ S['レーテ']=()=>art(({PL,RC,PM,EL,LN,SP})=>{
  SP([[10,24,'#d8a8ff'],[86,40,'#d8a8ff'],[8,80,'#ffe880']])});
 for(const n in S)window.__V61.DK[n]=S[n];
 })();
+/* ===== v89 patch: モンスター図鑑 =====
+   ・倒したモンスターが自動で図鑑に登録される(ドット絵・HP・攻撃・守備・経験値・おかね・倒した数)
+   ・ステータス画面(Cキー)の下のボタン欄に「図鑑」ボタンを追加
+   ・スクロールなし:1ページ8体のページ切り替え式。「まえ」「つぎ」「前の8体」「次の8体」ボタンか、一覧のドット絵をタップして選ぶ
+   ・記録はセーブデータに入る(スロットごと)。このバージョンから先に倒したモンスターが登録される
+   貼る場所:ファイル最後の「})();」の次の行(閉じスクリプトタグの直前)。一番最後に貼ること */
+(()=>{
+if(window.__ZK89)return;window.__ZK89=1;
+const PER=8;
+const seen=new Set(),done=new WeakSet();
+let lastP=null,lastK=0;
+const Z=()=>{if(!P)return[];if(!Array.isArray(P.zk))P.zk=[];return P.zk};
+const num=v=>{v=Math.round(+v);return Number.isFinite(v)?v:null};
+
+/* ---- 1) 戦闘に出た敵を覚えておき、倒した数(P.kills)が増えたら図鑑に登録する ---- */
+const _md=monDraw;
+monDraw=function(e,sz,off){
+ if(mode==='b'&&e&&e.n&&typeof e==='object')seen.add(e);
+ return _md(e,sz,off)};
+const reg=e=>{
+ const k=String(e.b||e.n||'');if(!k)return;
+ const z=Z(),hp=Math.max(e.mx||0,e.hp||0);
+ const d={hp:hp>0?num(hp):null,at:num(e.atk0||e.atk),df:num(e.def),ex:num(e.exp),g:num(e.g)};
+ let r=z.find(q=>q.k===k);
+ if(!r){r={k,c:0};z.push(r)}
+ for(const f in d)if(d[f]!=null)r[f]=d[f];
+ r.boss=e.boss?1:0;
+ r.t=[e.boss?'ボス':'',e.metal?'メタル系':'',e.bomb?'自爆':''].filter(Boolean).join(' ');
+ r.c=(r.c|0)+1};
+setInterval(()=>{try{
+ if(!P){lastP=null;seen.clear();window.__ZV=null;return}
+ if(P!==lastP){lastP=P;lastK=P.kills|0;seen.clear();return}
+ const k=P.kills|0;
+ if(k>lastK){seen.forEach(e=>{if(!done.has(e)){done.add(e);reg(e)}});seen.clear();lastK=k}
+ else if(k<lastK)lastK=k;
+ if(mode!=='b')seen.clear();
+ if(mode!=='s'&&window.__ZV)window.__ZV=null;
+}catch(_){}},50);
+
+/* ---- 2) 図鑑の画面(ステータス画面と同じ青い枠の見た目) ---- */
+window.__ZV=null;
+const sprite=(r,cx,cy,sz)=>{
+ const rec={n:r.k,b:r.k,hp:1,mx:1,boss:r.boss?1:0};
+ const bh=BS.hp;g.save();
+ try{BS.hp=()=>1;g.translate(cx,cy);g.globalAlpha=1;monDraw(rec,sz,0)}catch(_){}
+ finally{BS.hp=bh;g.restore()}};
+const CELL=(i)=>({x:14+(i%4)*114,y:222+((i/4)|0)*58,w:110,h:54});
+const zDraw=()=>{
+ const V=window.__ZV;if(!V||mode!=='s'||!P)return;
+ const z=Z(),n=z.length,T=window.__fitT;
+ if(!T)return;
+ V.i=n?Math.max(0,Math.min(n-1,V.i|0)):0;
+ const pg=Math.floor(V.i/PER),pages=Math.max(1,Math.ceil(n/PER));
+ const tx=(t,x,y,px,col,mw,al)=>{g.fillStyle=col;g.textAlign=al||'left';T(t,x,y,px,mw);g.textAlign='left'};
+ g.save();
+ try{
+  g.textAlign='left';g.globalAlpha=1;
+  const gr=g.createLinearGradient(0,0,0,352);gr.addColorStop(0,'#0a1450');gr.addColorStop(1,'#050a28');g.fillStyle=gr;g.fillRect(0,0,480,352);
+  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,464,336);
+  tx('モンスター図鑑',22,36,20,'#ffd166',190);
+  tx(`ページ ${pg+1}/${pages}`,200,36,13,'#9ec4ff',110);
+  tx(`発見 ${n}体`,458,36,14,'#cfd6ff',120,'right');
+  g.fillStyle='rgba(255,255,255,.05)';g.fillRect(14,44,452,170);g.strokeStyle='rgba(122,143,208,.7)';g.lineWidth=2;g.strokeRect(14,44,452,170);
+  if(!n){
+   tx('まだ記録がありません',240,116,18,'#cfd6ff',420,'center');
+   tx('たたかって倒したモンスターが、ここに登録される。',240,146,13,'#9ec4ff',430,'center');
+  }else{
+   const r=z[V.i];
+   /* ドット絵の枠(夜明け前の空と地面) */
+   const bg=g.createLinearGradient(0,52,0,206);bg.addColorStop(0,'#1c2c78');bg.addColorStop(1,'#0a1038');
+   g.fillStyle=bg;g.fillRect(22,52,152,154);
+   g.fillStyle='rgba(60,110,70,.55)';g.fillRect(22,176,152,30);
+   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(98,186,46,7,0,0,7);g.fill();
+   g.strokeStyle=r.boss?'#ffd166':'#7a8fd0';g.lineWidth=2;g.strokeRect(22,52,152,154);
+   g.save();g.beginPath();g.rect(22,52,152,154);g.clip();sprite(r,98,124,128);g.restore();
+   /* 名前・番号・種別 */
+   tx(r.k,184,78,20,'#fff',200);
+   tx('No.'+String(V.i+1).padStart(3,'0'),458,78,14,'#9ec4ff',90,'right');
+   if(r.t)tx(r.t,184,100,13,r.boss?'#ffd166':'#ff9a9a',270);
+   /* ステータス(2列×3行) */
+   const rows=[['HP',r.hp,''],['攻撃',r.at,''],['守備',r.df,''],['経験値',r.ex,''],['おかね',r.g,'G'],['倒した数',r.c,'体']];
+   rows.forEach(([lb,v,u],i)=>{
+    const col=i>=3?1:0,row=i%3,x=184+col*146,y=132+row*26;
+    tx(lb,x,y,14,'#8ab4ff',70);
+    tx(v==null?'？':v+u,x+128,y,16,'#fff',70,'right');
+    g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x,y+6,128,1);
+   });
+   tx('※ステータスは最後に倒したときの値',184,206,11,'#7f8ab8',280);
+  }
+  /* 一覧(1ページ8体) */
+  for(let i=0;i<PER;i++){
+   const c=CELL(i),idx=pg*PER+i,r=z[idx];
+   g.fillStyle='rgba(255,255,255,.05)';g.fillRect(c.x,c.y,c.w,c.h);
+   if(!r){g.strokeStyle='rgba(122,143,208,.25)';g.lineWidth=1;g.strokeRect(c.x+.5,c.y+.5,c.w-1,c.h-1);continue}
+   const sel=idx===V.i;
+   g.strokeStyle=sel?'#ffd166':'rgba(122,143,208,.6)';g.lineWidth=sel?3:1.5;g.strokeRect(c.x+(sel?1.5:.75),c.y+(sel?1.5:.75),c.w-(sel?3:1.5),c.h-(sel?3:1.5));
+   g.save();g.beginPath();g.rect(c.x+2,c.y+2,c.w-4,c.h-4);g.clip();sprite(r,c.x+c.w/2,c.y+19,34);g.restore();
+   tx(r.k,c.x+c.w/2,c.y+48,11,sel?'#ffd166':'#fff',c.w-6,'center');
+  }
+ }catch(_){}
+ g.restore();
+};
+/* ステータス画面は毎フレームは描き直されないので、図鑑が開いている間だけ少しずつ描き直す(ボスのオーラが動く) */
+setInterval(()=>{if(window.__ZV&&mode==='s')zDraw()},90);
+{const _sd=sdraw;sdraw=function(){if(window.__ZV&&mode==='s'&&P){zDraw();return}return _sd()}}
+/* Cキーなどでステータス画面を閉じ開きするときは、図鑑の表示を必ず解除する */
+{const _tg=tog;tog=function(){window.__ZV=null;return _tg.apply(this,arguments)}}
+
+/* ---- 3) ボタンと操作 ---- */
+const zText=()=>{
+ const p=$('ui').querySelector('p'),V=window.__ZV,z=Z();
+ if(p)p.textContent=z.length?`【図鑑】No.${String(V.i+1).padStart(3,'0')} ${z[V.i].k}(${V.i+1}/${z.length}体)`:'【図鑑】まだ記録がありません';
+};
+const zRefresh=()=>{zText();zDraw()};
+const mvOne=d=>{const V=window.__ZV,n=Z().length;if(!V||!n)return;V.i=((V.i+d)%n+n)%n;zRefresh()};
+const mvPage=d=>{const V=window.__ZV,n=Z().length;if(!V||!n)return;
+ const pg=Math.floor(V.i/PER),pages=Math.ceil(n/PER),np=((pg+d)%pages+pages)%pages;
+ V.i=Math.min(n-1,np*PER+(V.i%PER));zRefresh()};
+const zBack=()=>{window.__ZV=null;tog('s');tog('s')};
+const zOpen=()=>{
+ mode='s';window.__JV=null;window.__ZV={i:0};
+ ui('',[['◀ まえ',()=>mvOne(-1)],['つぎ ▶',()=>mvOne(1)],['もどる',zBack],['◀◀ 前の8体',()=>mvPage(-1)],['次の8体 ▶▶',()=>mvPage(1)]]);
+ const u=$('ui');u.insertAdjacentHTML('afterbegin','<p></p>');u.style.display='block';u.classList.add('cmd');
+ zRefresh()};
+/* 一覧のドット絵をタップ(クリック)して選ぶ */
+const cvs=g.canvas||c;
+cvs.addEventListener('click',ev=>{
+ const V=window.__ZV;if(!V||mode!=='s')return;
+ const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;
+ const x=(ev.clientX-r.left)/r.width*480,y=(ev.clientY-r.top)/r.height*352,z=Z(),pg=Math.floor(V.i/PER);
+ for(let i=0;i<PER;i++){const q=CELL(i);
+  if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h&&pg*PER+i<z.length){V.i=pg*PER+i;zRefresh();return}}
+});
+/* ステータス画面の下のボタン欄に「図鑑」を追加(「閉じる」の前) */
+new MutationObserver(()=>{
+ if(mode!=='s'||!P||window.__ZV||window.__JV)return;
+ const bs=UI.b||[],u=$('ui');
+ if(!bs.some(b=>b.textContent==='そうび')||bs.some(b=>b.textContent==='図鑑'))return;
+ const b=document.createElement('button');b.textContent='図鑑';b.onclick=zOpen;
+ const cl=bs.find(x=>x.textContent==='閉じる'),cur=bs[UI.s];
+ u.insertBefore(b,cl||null);
+ const at=cl?bs.indexOf(cl):bs.length,nb=[...bs.slice(0,at),b,...bs.slice(at)];
+ UI.b=nb;UI.s=Math.max(0,nb.indexOf(cur));uis();
+}).observe($('ui'),{childList:true});
+})();
+/* ===== v90 patch: ゲーム設定(BGM音量・効果音音量・戦闘演出の速さ・難易度)+ 図鑑ボタンを1列表示 =====
+   ・ステータス画面(Cキー)の下のボタン欄に「設定」ボタンを追加(「図鑑」の隣)
+   ・BGM音量 / 効果音音量(0〜10)/ 戦闘演出の速さ(ゆっくり・ふつう・はやい・とてもはやい)を、ボタンまたは画面のバーをタップして変更
+   ・難易度(やさしい・ふつう・むずかしい)は「はじめから」でゲームを始めるときに選ぶ。あとから変更はできない(設定画面では表示のみ)
+     やさしい :敵のHP・こうげきが約3割ダウン、問題は2択
+     ふつう   :今まで通り(問題は3択)
+     むずかしい:敵のHP・こうげきが約4割アップ、経験値とおかねが1.25倍、問題は4択(似た選択肢が混ざる)
+   ・今まで効果音がなかったので、ボタン音・正解/不正解・ダメージ・レベルアップの効果音も追加
+   ・図鑑のボタンを1列(5個)に並べ直す
+   ・音量と速さは端末に保存、難易度はセーブデータごとに保存。古いセーブデータは「ふつう」あつかい
+   貼る場所:v89パッチの「})();」の次の行(閉じスクリプトタグの直前)。一番最後に貼ること */
+(()=>{
+if(window.__ST90)return;window.__ST90=1;
+const KEY='wsset90';
+const CFG={bgm:7,se:7,spd:1};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(_){}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v|0));
+CFG.bgm=cl(CFG.bgm,0,10);CFG.se=cl(CFG.se,0,10);CFG.spd=cl(CFG.spd,0,3);
+const saveCfg=()=>{try{localStorage.setItem(KEY,JSON.stringify(CFG))}catch(_){}};
+const SPD=[1.6,1,.6,.35],SPN=['ゆっくり','ふつう','はやい','とてもはやい'];
+const DIFN=['やさしい','ふつう','むずかしい'];
+const dif=()=>P&&P.dif!=null?cl(P.dif,0,2):1;
+document.head.insertAdjacentHTML('beforeend','<style>'
++'#wrap #ui.set4:not([style*="none"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}'
++'#wrap #ui.set4 p{grid-column:1/-1}'
++'#wrap #ui.set4 button{margin:0!important;padding:8px 0!important;text-align:center!important;font-size:12px!important;white-space:nowrap}'
++'#wrap #ui.zk5:not([style*="none"]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}'
++'#wrap #ui.zk5 p{grid-column:1/-1}'
++'#wrap #ui.zk5 button{margin:0!important;padding:8px 0!important;text-align:center!important;font-size:12px!important;white-space:nowrap}'
++'</style>');
+
+/* ---- 1) 音量:BGMと効果音を別々のつまみにする ---- */
+let BM=null,SM=null;
+const applyVol=()=>{if(!AC)return;const t=AC.currentTime;
+ if(BM)BM.gain.setTargetAtTime(CFG.bgm/7,t,.03);
+ if(SM)SM.gain.setTargetAtTime(CFG.se/7,t,.03)};
+const hookBus=()=>{if(BM&&BUS&&!BUS.__bm){try{BUS.disconnect();BUS.connect(BM);BUS.__bm=1}catch(_){}}};
+const ensureAudio=()=>{
+ if(!AC||!MG)return;
+ if(!BM){BM=AC.createGain();SM=AC.createGain();BM.connect(MG);SM.connect(MG);BM.gain.value=CFG.bgm/7;SM.gain.value=CFG.se/7}
+ hookBus()};
+{const _bs=bgmSet;bgmSet=function(){const r=_bs.apply(this,arguments);try{ensureAudio()}catch(_){}return r}}
+const nt=(f,d,ty,v,at)=>{const t=AC.currentTime+(at||0),o=AC.createOscillator(),gn=AC.createGain();
+ o.type=ty;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.005);
+ gn.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(gn);gn.connect(SM);o.start(t);o.stop(t+d+.02)};
+const nz=(d,v,fq,at)=>{const t=AC.currentTime+(at||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();
+ s.buffer=NB;f.type='highpass';f.frequency.value=fq;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+ s.connect(f);f.connect(gn);gn.connect(SM);s.start(t);s.stop(t+d)};
+const SX={
+ sel:()=>nt(880,.06,'square',.10),
+ ok:()=>{nt(784,.12,'square',.12);nt(1175,.28,'square',.12,.1)},
+ ng:()=>{nt(150,.3,'sawtooth',.14);nt(105,.34,'sawtooth',.12,.12)},
+ hit:()=>{nz(.12,.28,900);nt(190,.12,'square',.12)},
+ dmg:()=>{nz(.2,.38,300);nt(90,.22,'triangle',.24)},
+ lv:()=>[[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,a])=>nt(f,.3,'square',.11,a))};
+const sx=k=>{try{if(!AC||!MG||!NB)return;ensureAudio();if(SM&&CFG.se>0)SX[k]()}catch(_){}};
+
+/* ---- 2) 効果音を鳴らすタイミング(ボタン・画面のメッセージ) ---- */
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#ui button'))sx('sel')},true);
+{let last='';
+ new MutationObserver(()=>{
+  const t=($('ui').textContent||'').trim();if(!t||t===last)return;last=t;
+  if(/^不正解/.test(t))return sx('ng');
+  if(/^正解/.test(t))return sx('ok');
+  if(/レベルアップ|レベルが.{0,4}上が|LEVEL ?UP/i.test(t))return sx('lv');
+  if(/のダメージ/.test(t))return sx(P&&t.startsWith(P.nm+'の')?'hit':'dmg');
+ }).observe($('ui'),{childList:true,subtree:true,characterData:true})}
+setInterval(()=>{try{ensureAudio();applyVol()}catch(_){}},400);
+
+/* ---- 3) 戦闘演出の速さ(戦闘中のメッセージの待ち時間を変える) ---- */
+{const _st=window.setTimeout.bind(window);
+ window.setTimeout=function(f,ms,...rest){
+  if(typeof f==='function'&&typeof ms==='number'&&ms>=150&&ms<=4000&&ms!==800&&mode==='b'&&CFG.spd!==1){
+   ms=Math.max(60,Math.round(ms*SPD[CFG.spd]))}
+  return _st(f,ms,...rest)}}
+
+/* ---- 4) 難易度:敵のステータス ---- */
+const DIFM=[{hp:.7,atk:.7,def:.8,rw:1},{hp:1,atk:1,def:1,rw:1},{hp:1.4,atk:1.35,def:1.2,rw:1.25}];
+const dz=e=>{
+ if(!e||typeof e!=='object'||e._dz)return;e._dz=1;
+ const d=dif();if(d===1)return;const m=DIFM[d];
+ const sc=(k,f,mn)=>{if(typeof e[k]==='number'&&isFinite(e[k]))e[k]=Math.max(mn,Math.round(e[k]*f))};
+ sc('hp',m.hp,1);sc('mx',m.hp,1);sc('atk',m.atk,1);sc('atk0',m.atk,1);
+ if(!e.metal)sc('def',m.def,0);
+ sc('exp',m.rw,1);sc('g',m.rw,0)};
+/* ステータスは戦闘が始まる直前に別の処理(レベル合わせ)で決まるので、最初に敵が画面に出た瞬間に倍率をかける */
+{const _m=monDraw;monDraw=function(e,sz,off){if(mode==='b'&&e&&typeof e==='object'&&e.n&&!e._dz){try{dz(e)}catch(_){}}return _m(e,sz,off)}}
+
+/* ---- 5) 難易度:問題(やさしい=2択 / ふつう=3択 / むずかしい=4択で似た選択肢) ---- */
+const cls=s=>{const c=String(s).charCodeAt(0);return c>=0x30A0&&c<=0x30FF?'k':c>=0x3040&&c<=0x309F?'h':c>=0x4E00&&c<=0x9FFF?'j':c>=0x30&&c<=0x39?'n':'o'};
+const sim=(a,b)=>(cls(a)===cls(b)?10:0)-Math.abs(String(a).length-String(b).length)+(String(a).slice(-1)===String(b).slice(-1)?3:0);
+const POOL=new Map();
+const poolOf=r=>{const key=r[5]||r[0];let p=POOL.get(key);if(p)return p;
+ const s=new Set();Q.forEach(q=>{if((q[5]||q[0])!==key)return;if(typeof q[2]==='string')s.add(q[2]);if(Array.isArray(q[3]))q[3].forEach(x=>{if(typeof x==='string')s.add(x)})});
+ p=[...s];POOL.set(key,p);return p};
+const shuf=a=>a.sort(()=>Math.random()-.5);
+{const _q=qz;qz=function(cat){
+ const r=_q(cat),d=dif();
+ try{
+  if(d===1||!r||!Array.isArray(r[3])||typeof r[2]!=='string')return r;
+  if(d===0){
+   if(r[3].length>1){const w=r[3].slice().sort((a,b)=>sim(a,r[2])-sim(b,r[2]))[0];r[3]=[w];r.o=shuf([r[2],w])}
+  }else{
+   const have=new Set([r[2],...r[3]]),cand=poolOf(r).filter(x=>!have.has(x)&&!r[2].includes(x)&&!x.includes(r[2]));
+   if(cand.length){const top=cand.map(x=>[x,sim(x,r[2])+Math.random()*2]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const x=top[Math.floor(Math.random()*top.length)][0];r[3]=[...r[3],x];r.o=shuf([r[2],...r[3]])}
+  }
+ }catch(_){}
+ return r}}
+
+/* ---- 6) 難易度をゲーム開始時に選ぶ ---- */
+const difSelect=done=>{
+ mode='pro';
+ const info=['敵のHP・こうげきが約3割ダウン。問題は2択。','敵の強さは標準。問題は3択。','敵のHP・こうげきが約4割アップ(経験値・おかね1.25倍)。問題は4択で、似た選択肢が混ざる。'];
+ ui('<b>難易度を選んでください</b><br>あとから変更はできません。',DIFN.map((n,i)=>[n,()=>ui(`「${n}」で始めますか?<br>${info[i]}`,
+  [['はい',()=>{P.dif=i;P.dsel=1;try{save()}catch(e){}done()}],['選びなおす',()=>difSelect(done)]])]))};
+{const _pr=prologue;prologue=function(){if(P&&P.dif==null&&!P.dsel)difSelect(()=>_pr());else _pr()}}
+
+/* ---- 7) 設定画面(ステータス画面と同じ青い枠の見た目) ---- */
+window.__SV=null;
+const sDraw=()=>{
+ if(!window.__SV||mode!=='s'||!P)return;
+ const T=window.__fitT;if(!T)return;
+ const tx=(t,x,y,px,col,mw,al)=>{g.fillStyle=col;g.textAlign=al||'left';T(t,x,y,px,mw);g.textAlign='left'};
+ g.save();
+ try{
+  g.textAlign='left';g.globalAlpha=1;
+  const gr=g.createLinearGradient(0,0,0,352);gr.addColorStop(0,'#0a1450');gr.addColorStop(1,'#050a28');g.fillStyle=gr;g.fillRect(0,0,480,352);
+  g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,464,336);
+  tx('ゲーム設定',22,36,20,'#ffd166',190);
+  const box=(y,h)=>{g.fillStyle='rgba(255,255,255,.05)';g.fillRect(14,y,452,h);g.strokeStyle='rgba(122,143,208,.7)';g.lineWidth=2;g.strokeRect(14,y,452,h)};
+  const vol=(y,label,v)=>{box(y,56);tx(label,28,y+36,16,'#fff',130);
+   for(let i=0;i<10;i++){g.fillStyle=i<v?'#ffd166':'rgba(255,255,255,.14)';g.fillRect(170+i*26,y+17,22,22)}
+   tx(String(v),462,y+36,16,'#fff',34,'right')};
+  vol(48,'BGM音量',CFG.bgm);vol(110,'効果音音量',CFG.se);
+  box(172,56);tx('戦闘演出の速さ',28,208,16,'#fff',128);
+  SPN.forEach((n,i)=>{const x=160+i*74,s=i===CFG.spd;g.fillStyle=s?'#ffd166':'rgba(255,255,255,.1)';g.fillRect(x,189,70,24);tx(n,x+35,206,11,s?'#1a1a1a':'#cfd6ff',66,'center')});
+  box(234,102);tx('難易度',28,262,16,'#fff',80);tx(DIFN[dif()],110,262,18,'#ffd166',100);
+  tx('(ゲーム開始時にだけ決められます)',212,262,11,'#7f8ab8',246);
+  const ds=[['敵のHP・こうげきが約3割ダウン','問題は2択でかんたん'],['敵の強さは標準','問題は3択'],['敵のHP・こうげきが約4割アップ(経験値・おかね1.25倍)','問題は4択で、似た選択肢が混ざる']][dif()];
+  tx('・'+ds[0],28,292,13,'#cfd6ff',430);tx('・'+ds[1],28,316,13,'#cfd6ff',430);
+ }catch(_){}
+ g.restore()};
+{const _sd=sdraw;sdraw=function(){if(window.__SV&&mode==='s'&&P){sDraw();return}return _sd()}}
+{const _tg=tog;tog=function(){window.__SV=null;return _tg.apply(this,arguments)}}
+const sText=()=>{const p=$('ui').querySelector('p');
+ if(p)p.textContent=`【設定】BGM ${CFG.bgm} / 効果音 ${CFG.se} / 戦闘の速さ ${SPN[CFG.spd]} / 難易度 ${DIFN[dif()]}`};
+const sRefresh=()=>{sText();sDraw()};
+const chg=(k,d)=>{const mx=k==='spd'?3:10;CFG[k]=cl(CFG[k]+d,0,mx);saveCfg();applyVol();if(k==='se')sx('ok');sRefresh()};
+const sTest=()=>{sx('sel');setTimeout(()=>sx('hit'),180);setTimeout(()=>sx('ok'),420)};
+const sBack=()=>{window.__SV=null;tog('s');tog('s')};
+const sOpen=()=>{
+ mode='s';window.__JV=null;window.__ZV=null;window.__SV={};
+ ui('',[['BGM −',()=>chg('bgm',-1)],['BGM ＋',()=>chg('bgm',1)],['効果音 −',()=>chg('se',-1)],['効果音 ＋',()=>chg('se',1)],
+  ['速さ ◀',()=>chg('spd',-1)],['速さ ▶',()=>chg('spd',1)],['ためす',sTest],['もどる',sBack]]);
+ const u=$('ui');u.insertAdjacentHTML('afterbegin','<p></p>');u.style.display='block';u.classList.add('set4');
+ sRefresh()};
+/* 画面のバー・ボタンを直接タップして決める */
+{const cvs=g.canvas;
+ cvs.addEventListener('click',ev=>{
+  if(!window.__SV||mode!=='s')return;
+  const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;
+  const x=(ev.clientX-r.left)/r.width*480,y=(ev.clientY-r.top)/r.height*352;
+  const setv=(k,v)=>{CFG[k]=v;saveCfg();applyVol();if(k==='se')sx('ok');sRefresh()};
+  if(y>=48&&y<=104&&x>=160&&x<=436)return setv('bgm',cl(Math.round((x-170)/26),0,10));
+  if(y>=110&&y<=166&&x>=160&&x<=436)return setv('se',cl(Math.round((x-170)/26),0,10));
+  if(y>=172&&y<=228&&x>=160&&x<=456){const i=Math.floor((x-160)/74);if(i>=0&&i<=3)setv('spd',i)}
+ })}
+
+/* ---- 8) ステータス画面に「設定」ボタンを追加 / 図鑑のボタンを1列に ---- */
+const fixZk=u=>{
+ const b=UI.b||[];if(b.length!==5)return;
+ const nb=[b[3],b[0],b[1],b[4],b[2]],lb=['◀◀8体','◀まえ','つぎ▶','8体▶▶','もどる'];
+ nb.forEach((x,i)=>{x.textContent=lb[i];u.appendChild(x)});
+ UI.b=nb;UI.s=2;uis();u.classList.add('zk5')};
+new MutationObserver(()=>{
+ const u=$('ui');
+ if(window.__ZV){if(!u.classList.contains('zk5'))fixZk(u);return}
+ if(mode!=='s'||!P||window.__SV||window.__JV)return;
+ const bs=UI.b||[];
+ if(!bs.some(b=>b.textContent==='図鑑')||bs.some(b=>b.textContent==='設定'))return;
+ const b=document.createElement('button');b.textContent='設定';b.onclick=sOpen;
+ const cl2=bs.find(x=>x.textContent==='閉じる'),cur=bs[UI.s];
+ u.insertBefore(b,cl2||null);
+ const at=cl2?bs.indexOf(cl2):bs.length,nb=[...bs.slice(0,at),b,...bs.slice(at)];
+ UI.b=nb;UI.s=Math.max(0,nb.indexOf(cur));uis();
+}).observe($('ui'),{childList:true});
+setInterval(()=>{try{
+ const u=$('ui');
+ if(mode!=='s'&&window.__SV)window.__SV=null;
+ if(!window.__SV)u.classList.remove('set4');
+ if(!window.__ZV)u.classList.remove('zk5');
+}catch(_){}},60);
+})();
 </script></body></html>
