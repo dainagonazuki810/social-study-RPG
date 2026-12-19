@@ -96,10 +96,13 @@ function wmap(){mode='w';g.fillStyle='#000';g.fillRect(0,0,480,352);const o=96;f
 LS.forEach(l=>{g.fillStyle=l.k=='D'?'#f33':'#ff0';g.fillRect(o+l.x*3-1,l.y*3+29,5,5)});g.fillStyle='#0ff';g.fillRect(o+P.px*3-2,P.py*3+28,7,7);g.fillStyle='#fff';g.font='13px '+FN;g.fillText('世界地図  赤=ダンジョン 黄=町 水色=あなた',90,18);ui('世界は広い。迷ったら地図を見よう。',[['戻る',()=>goMap()]])}
 function goMap(t='冒険を続けよう。'){mode='map';draw();ui(t,[['つよさ',stat],['世界地図',wmap],['薬草を使う',herb],['セーブ',()=>{save();goMap('セーブしました。')}]])}
 function stat(){ui(`${P.nm} Lv${P.lv} (次のLvまで${need()-P.exp})<br>HP ${P.hp}/${mhp()} 攻撃${atk()} 守備${def()}<br>武器:${WP[P.w][0]} 防具:${AR[P.a][0]}<br>薬草${P.h}個 倒した敵${P.kills}体<br>紋章:${P.em.join('・')||'なし'}`,[['戻る',()=>goMap()]])}
-function herb(){if(P.h<1)return goMap('薬草がない。');if(P.hp>=mhp())return goMap('HPは満タンだ。');P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);goMap('薬草を使った。HPが回復した。')}
+function herb(){if(P.h<1)return goMap('薬草がない。');
+ if(P.leon&&window.__LM){const lm=window.__LM(),Ld=P.leon;   /* v96: レオンがいるときは回復する相手を選べる */
+  return ui(`薬草をだれに使う?<br>${P.nm} HP${P.hp}/${mhp()} ・ レオン HP${Ld.hp}/${lm}`,[[P.nm,()=>{if(P.hp>=mhp())return goMap(P.nm+'のHPは満タンだ。');P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);goMap('薬草を使った。'+P.nm+'のHPが回復した。')}],['レオン',()=>{if(Ld.hp>=lm)return goMap('レオンのHPは満タンだ。');P.h--;Ld.hp=Math.min(lm,Ld.hp+40+Ld.lv*3);goMap('薬草を使った。レオンのHPが回復した。')}],['もどる',()=>goMap()]])}
+ if(P.hp>=mhp())return goMap('HPは満タンだ。');P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);goMap('薬草を使った。HPが回復した。')}
 function mvm(dx,dy){if(mode!='map')return;const x=P.px+dx,y=P.py+dy;if(x<0||y<0||x>=W||y>=H||!M[y][x])return;P.px=x;P.py=y;draw();const l=LC[y*W+x];if(l){grace=3;return enter(l)}
 if(grace>0){grace--;return}const t=M[y][x];if(Math.random()<[0,.03,.035,.06,.07,.07][t])return fight(mk(tierAt(x,y)));if(Math.random()<.012)evt()}
-function evt(){mode='e';const r=R(4);if(r==0){P.hp=mhp();ui('✨ 森の泉を見つけた。水を飲むとHPが全回復した!',[['進む',()=>goMap()]])}
+function evt(){mode='e';const r=R(4);if(r==0){P.hp=mhp();window.__healLeon&&__healLeon();ui('✨ 森の泉を見つけた。水を飲むとHPが全回復した!',[['進む',()=>goMap()]])}
 else if(r==1){P.h+=2;ui('🧳 旅の商人に出会った。「道中の無事を祈るよ」薬草を2つもらった!',[['進む',()=>goMap()]])}
 else if(r==2){const g2=(tierAt(P.px,P.py)+1)*25;P.g+=g2;ui(`🎁 宝箱を見つけた! ${g2}Gを手に入れた!`,[['進む',()=>goMap()]])}
 else{const z=qz();ui(`🦁 スフィンクスが現れた。「謎に答えよ」<br>【${z[0]}】${z[1]}`,z.o.map(o=>[o,()=>{if(o==z[2]){P.g+=60+P.lv*5;goMap(`正解! 報酬をもらった。${z[4]}`)}else goMap(`不正解…答えは「${z[2]}」。${z[4]}`)}]))}}
@@ -769,7 +772,7 @@ function prologue(){const nm=P.nm;P.ch=[];mode='map';TW=null;townInit(LS[7]);con
  ['国王レグナス','「だが封印は破れた。余の知識も、闇に少しずつ奪われておる。…頼む、王子よ。紋章を集め、魔王を討て。」'],
  ['宮廷賢者ミルド','「王子、ご安心を。このミルドが旅のしるべをお教えしましょう。」'],
  ['宮廷賢者ミルド','「魔王は知識を食らって強くなる。ですが、正しい答えを知る者の言葉は魔王の力を弱めます。戦いでは“知識魔法”をお使いなされ。」'],
- ['宮廷賢者ミルド','「最初の紋章は、この城の南にある“目覚めの洞窟”に眠っております。地図はMキー、目的地は画面の矢印がお示しします。」'],
+ ['宮廷賢者ミルド','「最初の紋章は、この城の南にある“目覚めの洞窟”に眠っております。地図はMキーで開けます。地図の印をタップすると、場所の名前が出ますぞ。」'],
  ['王女セレナ','「お兄様、これを持っていって。きっと道中の役に立つわ。」(薬草を受け取った)'],
  ['','広間の扉が開き、騎士レオンが駆け込んできた。'],
  ['騎士レオン','「王子、俺も後から追いかける。先に行ってくれ。必ず追いつくさ。」'],
@@ -2710,7 +2713,7 @@ const secretChest=n=>{const id=n.sid;P.sb=P.sb||[];
  if(P.sb.includes(id))return ui('宝箱は空っぽだ。(激しい戦いの跡が残っている)',[['閉じる',tc]]);
  ui(`🎁 ${TW.l.n}の奥深くに、特別な宝箱がある。<br>中から、とてつもない気配があふれ出している…<br>開けますか?(開けると戦闘から逃げられません)`,[['開ける',()=>secOpen(id)],['やめる',tc]])};
 const secOpen=id=>{const s=SEC[id];evs(s.intro.map(a=>[a[0],a[1]]),()=>{mode='b';fight(xboss(id),()=>secWin(id),DU[id].c||undefined)})};
-const secWin=id=>{const s=SEC[id],hb=3+id*2;P.sb=P.sb||[];if(!P.sb.includes(id))P.sb.push(id);P.hp=mhp();P.h+=hb;save();mode='t';
+const secWin=id=>{const s=SEC[id],hb=3+id*2;P.sb=P.sb||[];if(!P.sb.includes(id))P.sb.push(id);P.hp=mhp();window.__healLeon&&__healLeon();P.h+=hb;save();mode='t';
  ui(`🎁 ${s.n}を倒した!<br>${s.rw}<br>薬草${hb}個を手に入れた! HPが全回復した。<br>(裏ボス討伐 ${P.sb.length}/5)${P.sb.length>=5?'<br>✨ すべての裏ボスを倒した! あなたこそ真の勇者だ!':''}`,[['閉じる',tc]])};
 const _tmv=tmv;
 tmv=function(dx,dy){
@@ -4474,15 +4477,30 @@ const openItems = (gb, herbBtn, herbBase) => {                                //
   const box = document.createElement('div'), btns = [];
   const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; box.appendChild(b); btns.push(b); };
   const back = () => { box.remove(); saved.forEach(b => b.style.removeProperty('display')); if (p) p.innerHTML = oldTxt; UI.b = saved; UI.s = 0; uis(); };
-  if (P.h > 0) add(`薬草 ×${P.h}`, () => { const m = stBlock('どうぐ'); if (m) return skipTurn(gb, m); herbBase.call(herbBtn); });
-  ITEMS.forEach(it => { if (cnt(it.id) > 0) add(`${it.n} ×${cnt(it.id)}`, () => {
-    const m = stBlock('どうぐ') || curseBlock(); if (m) return skipTurn(gb, m);
-    const t = itemUse(it.id); skipTurn(gb, `${P.nm}は ${it.n}を使った!<br>${t}`);
-  }); });
-  if (!btns.length) { if (p) p.innerHTML = 'どうぐを持っていない…'; } else if (p) p.innerHTML = 'どの道具を使う?';
-  add('もどる', back);
+  const show = txt => { if (p) p.innerHTML = txt; UI.b = btns; UI.s = 0; uis(); };
+  const pf = () => !!(P.leon && window.__LM && BS && !BS.e);                    // v96: レオン同行の連戦のときだけ、回復する相手を選べる
+  const pickWho = it => {
+    box.innerHTML = ''; btns.length = 0;
+    add(P.nm, () => { const t = itemUse(it.id); skipTurn(gb, `${P.nm}は ${it.n}を使った!<br>${t}`); });
+    add('レオン', () => { const lm = window.__LM(), Ld = P.leon; P.it[it.id]--; let t;
+      if (it.id === 'j') { const v = Math.max(0, Math.min(lm - Ld.hp, Math.max(120, (lm * 0.5) | 0))); Ld.hp += v; t = `レオンのHPが${v}回復した!`; }
+      else { Ld.hp = lm; t = 'レオンのHPが全回復した!'; }
+      skipTurn(gb, `${P.nm}は レオンに${it.n}を使った!<br>${t}`); });
+    add('もどる', render); show('だれに使う?');
+  };
+  const render = () => {
+    box.innerHTML = ''; btns.length = 0;
+    if (P.h > 0) add(`薬草 ×${P.h}`, () => { const m = stBlock('どうぐ'); if (m) return skipTurn(gb, m); herbBase.call(herbBtn); });
+    ITEMS.forEach(it => { if (cnt(it.id) > 0) add(`${it.n} ×${cnt(it.id)}`, () => {
+      const m = stBlock('どうぐ') || curseBlock(); if (m) return skipTurn(gb, m);
+      if ((it.id === 'j' || it.id === 'e') && pf()) return pickWho(it);
+      const t = itemUse(it.id); skipTurn(gb, `${P.nm}は ${it.n}を使った!<br>${t}`);
+    }); });
+    const txt = btns.length ? 'どの道具を使う?' : 'どうぐを持っていない…';
+    add('もどる', back); show(txt);
+  };
   saved.forEach(b => b.style.setProperty('display', 'none', 'important'));
-  u.appendChild(box); UI.b = btns; UI.s = 0; uis();
+  u.appendChild(box); render();
 };
 new MutationObserver(() => {
   if (!P || mode !== 'b') return;
@@ -4530,8 +4548,22 @@ const fieldItems = () => {                                                     /
   if (!rows.length) return ui('いま使えるどうぐは ない。<br>(毒消し・気付け薬・聖水は戦闘中に使う)', [['もどる', eqUi]]);
   rows.push(['もどる', eqUi]); ui('どの道具を使う?', rows);
 };
-const useField = id => {
-  if (P.hp >= mhp()) return ui('HPは満タンだ。', [['もどる', fieldItems]]);
+const useField = (id, who) => {
+  if (P.leon && window.__LM && who == null) {                                   // v96: レオンがいるときは回復する相手を選べる
+    const lm = window.__LM(), Ld = P.leon;
+    return ui(`だれに使う?<br>${P.nm} HP${P.hp}/${mhp()} ・ レオン HP${Ld.hp}/${lm}`, [[P.nm, () => useField(id, 0)], ['レオン', () => useField(id, 1)], ['もどる', fieldItems]]);
+  }
+  if (who === 1) {
+    const lm = window.__LM(), Ld = P.leon;
+    if (Ld.hp >= lm) return ui('レオンのHPは満タンだ。', [['もどる', fieldItems]]);
+    let t;
+    if (id === 'h') { P.h--; Ld.hp = Math.min(lm, Ld.hp + 40 + Ld.lv * 3); t = '薬草を使った。レオンのHPが回復した。'; }
+    else { P.it[id]--; const nm = ITEMS.find(i => i.id === id).n;
+      if (id === 'j') { const v = Math.min(lm - Ld.hp, Math.max(120, (lm * 0.5) | 0)); Ld.hp += v; t = `${nm}を使った。<br>レオンのHPが${v}回復した!`; }
+      else { Ld.hp = lm; t = `${nm}を使った。<br>レオンのHPが全回復した!`; } }
+    sdraw(); return ui(t, [['つづける', fieldItems]]);
+  }
+  if (P.hp >= mhp()) return ui(`${P.leon ? P.nm + 'の' : ''}HPは満タンだ。`, [['もどる', fieldItems]]);
   let t;
   if (id === 'h') { P.h--; P.hp = Math.min(mhp(), P.hp + 40 + P.lv * 3); t = '薬草を使った。HPが回復した。'; }
   else t = `${ITEMS.find(i => i.id === id).n}を使った。<br>${itemUse(id)}`;
@@ -5096,20 +5128,18 @@ fightUra=function(cb){
    ()=>say(`不正解…答えは「${z[1][0]}」。`,()=>{BS.at=26;ui(`${e.n}の全知の裁き!`,[]);const my=++tk;setTimeout(()=>{if(my!=tk||mode!='b')return;const d=Math.max(1,(Math.floor(mhp()*(.65+R(11)/100))*(P.gd?.5:1))|0);P.hp=Math.max(0,P.hp-d);after(`全知の裁き! ${d}の大ダメージ!`)},600)},1400)),900)}
  menu(`${e.n}が立ちはだかる!`)};
 }
-/* ===== 魔王とすべてをしるものに何度でも挑める + 裏ボス撃破後の流れの変更 =====
+/* ===== すべてをしるものと忘却の王レーテに何度でも挑める(魔王ガルバドスは再戦なし) + 裏ボス撃破後の流れの変更 =====
    貼る場所:最後の「requestAnimationFrame(tick);」の直前
    ※ 既存の裏ボス撃破の演出(bossWin の id==6 の部分)は、このパッチが置き換える
    ※ 前に渡した rematch_patch.js を貼ってある場合は、丸ごとこれに置き換える */
 {
-const REM=[4,6];
+const REM=[6,25];   /* 何度でも挑めるボス:すべてをしるもの(6)と忘却の王レーテ(25)。魔王ガルバドス(4)は一度倒したら再戦なし */
 /* 1) ダンジョンを作るときだけ「まだ倒していない」扱いにして、ボスを毎回置く(P.clそのものは変えない) */
 const _dgR=dgLoad;
 dgLoad=function(l,fl,via){const sv=P.cl;P.cl=sv.filter(x=>!REM.includes(x));try{_dgR(l,fl,via)}finally{P.cl=sv}};
 
 const _bwR=bossWin;
 bossWin=function(id){
- /* 魔王:何度倒しても今までどおりエンディング(撃破記録が重複しないようにだけする) */
- if(id==4){P.cl=P.cl.filter(x=>x!=4);return _bwR(4)}
  /* すべてをしるもの:謎の力で王城アテナイの前へ送り返す */
  if(id==6){if(!P.cl.includes(6))P.cl.push(6);P.hp=mhp();save();
   return cs([[5,URAN,'「…見事だ。余を倒す人間が現われようとは...じゃが、今度は負けぬように力を付けておこう。」'],
@@ -6383,7 +6413,7 @@ setInterval(ens,200);
 let gx=S.x+9,gy=S.y+5,bg=1e9;for(const i of RE){const x=i%W,y=i/W|0;if(M[y][x]!=2||LS.some(l=>Math.hypot(l.x-x,l.y-y)<6))continue;const d=Math.hypot(x-S.x-9,y-S.y-5);if(d<bg){bg=d;gx=x;gy=y}}
 const lg={k:'G',n:'次元の門',x:gx,y:gy,dg:0};LS.push(lg);LC[gy*W+gx]=lg;
 const JN=()=>JOBS.find(j=>j.id==P.job);
-const go=()=>{P.lx=P.px;P.ly=P.py;P.dk=1;setW(true);P.px=dS.x;P.py=dS.y;P.hp=mhp();save();
+const go=()=>{P.lx=P.px;P.ly=P.py;P.dk=1;setW(true);P.px=dS.x;P.py=dS.y;P.hp=mhp();window.__healLeon&&__healLeon();save();
  cs([[4,'','四つのオーブが輝き、門が開いた。——光が、音が、色が、反転していく。'],[4,'','気がつくと、そこは、一筋の光もない闇の世界だった。'],[4,'','ここが、忘却界。知識も、名前も、記憶さえも「忘れられた」者たちの世界。'],[4,'宮廷賢者ミルド','「聞こえるか、王子。……この先は、わしの声も届かぬ。…お主自身の知識で、進め。」'],[4,'','(足もとの小さな灯りだけが頼りだ。まずは、近くの村を探そう。「ノクス村」で、新しい力──“職業”に目覚められるという。)']],()=>goMap('【忘却界】町や城、ダンジョンを巡り、忘却の王レーテを倒そう。(職業は町や村の神殿で変更できる)'))};
 {const _e=enter;enter=function(l){
  if(l.k=='G'){mode='p';if(l.dg){return ui('次元の門。帰りの扉が、かすかに光っている。',[['現世へ戻る',()=>{P.dk=0;setW(false);P.px=P.lx;P.py=P.ly;save();goMap('現世に戻ってきた。')}],['引き返す',()=>goMap()]])}
@@ -6968,7 +6998,7 @@ const gate=()=>LS.find(l=>l.k=='G'&&!l.dg),on=()=>P&&!P.dk&&P.p2&&(P.orb||[]).le
 {const _w=wmap;wmap=function(){_w();const l=on();if(l){const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22,x=ox+(l.x+.5)*s,y=oy+(l.y+.5)*s;
  g.save();g.strokeStyle='rgba(216,176,255,.95)';g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.stroke();
  g.fillStyle='#b070ff';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+4,y);g.lineTo(x,y+5);g.lineTo(x-4,y);g.fill();
- g.font='bold 12px '+FN;g.textAlign='left';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('次元の門',x+11,y+4);g.fillStyle='#fff';g.fillText('次元の門',x+11,y+4);g.restore()}}}
+ g.font='bold 12px '+FN;g.textAlign='left';g.lineWidth=3;g.strokeStyle='#000';g.restore()}}}
 /* フィールド:画面内なら光る輪、画面の外なら方角の矢印と距離 */
 
 /* ミルドの台詞:地図に印がついたことを伝える */
@@ -7018,10 +7048,10 @@ const jpPanel=()=>{const j=JOBS.find(j=>j.id==P.job);if(!j)return;const p=(P.jp|
   if(l.k=='G'){if(l.dg||opened())vortex(sx,sy,t,46);else sealed(sx,sy)}
   else if(l.tp&&open())window.__V60.templeIcon((l.x-cx)*T,(l.y-cy)*T,M[l.y][l.x])});
  let hud=0;
- if(dkw()){g.globalCompositeOperation='multiply';g.fillStyle='#7a5aa8';g.fillRect(0,0,480,352);g.globalCompositeOperation='source-over';
+ if(dkw()&&!(window.__dkBright&&window.__dkBright())){g.globalCompositeOperation='multiply';g.fillStyle='#7a5aa8';g.fillRect(0,0,480,352);g.globalCompositeOperation='source-over';
   const gr=g.createRadialGradient(240,176,26,240,176,210);gr.addColorStop(0,'rgba(10,0,30,0)');gr.addColorStop(.3,'rgba(6,0,20,.6)');gr.addColorStop(1,'rgba(0,0,6,.98)');g.fillStyle=gr;g.fillRect(0,0,480,352);hud=1}
  else if(!open()){fogDraw(cx,cy);hud=1}
- else{/* 門の方角(開いたあと・現世) */const gt=LS.find(l=>l.k=='G'&&!l.dg);if(gt&&opened()&&!P.dk){const sx=(gt.x-cx)*T+16,sy=(gt.y-cy)*T+16,d=Math.round(Math.hypot(gt.x-fx,gt.y-fy));g.save();g.textAlign='center';g.font='bold 13px '+FN;g.lineWidth=3;
+ else{/* 門の方角(開いたあと・現世) */const gt=LS.find(l=>l.k=='G'&&!l.dg);if(false&&gt&&opened()&&!P.dk){const sx=(gt.x-cx)*T+16,sy=(gt.y-cy)*T+16,d=Math.round(Math.hypot(gt.x-fx,gt.y-fy));g.save();g.textAlign='center';g.font='bold 13px '+FN;g.lineWidth=3;
   if(!(sx>0&&sx<480&&sy>0&&sy<352)){const px=(fx-cx)*T+16,py=(fy-cy)*T+16,a=Math.atan2(gt.y-fy,gt.x-fx),dx=Math.cos(a),dy=Math.sin(a);let k=1e9;
    if(dx>0)k=Math.min(k,(450-px)/dx);else if(dx<0)k=Math.min(k,(30-px)/dx);if(dy>0)k=Math.min(k,(322-py)/dy);else if(dy<0)k=Math.min(k,(30-py)/dy);
    const ax=px+dx*k,ay=py+dy*k;g.translate(ax,ay);g.rotate(a);g.fillStyle='#b070ff';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,0);g.lineTo(-8,-10);g.lineTo(-3,0);g.lineTo(-8,10);g.closePath();g.fill();g.stroke();g.rotate(-a);g.translate(-ax,-ay);
@@ -8254,12 +8284,12 @@ const roll=(D,rn=Math.random)=>{const tl=Math.min(7,lvTier()+(D&&D.max&&D.fl==D.
   if(!/宝箱を開けた/.test(msg)||/出てきた|混沌|ミミック|ひとくい/.test(msg)||!/(Gを手に入れた|薬草を.個手に入れた|を手に入れて装備した)/.test(msg))return;
   P.g=q.sn.g;P.h=q.sn.h;P.w=q.sn.w;P.a=q.sn.a;
   const h=hash(q.k),kind=h%8;let m,it=null;
-  if(kind>=5)it=roll(q.D,mkRn(h));
+  if(kind==7)it=roll(q.D,mkRn(h));   /* v94: 装備は1/8(以前は3/8) */
   if(it&&P.leon&&((h>>9)&1)===1){lgive(it);m=`${it.t}「${it.n}」を手に入れた! (${statTxt(it)})<br>(レオンの持ち物にした)`;const ok=canJ(it,P.leon.job);
     if(ok&&val(it)>lcur(it.s)){lequip(it);m+='<br>レオンがすぐに装備した!'}else if(!ok)m+=JOBOK()?`<br>(装備できる職業: ${jobIcons(it)})`:'<br>(いまは装備できない)';else m+='<br>(「そうび」で付けかえられる)'}
    else if(it){give(it);m=`${it.t}「${it.n}」を手に入れた! (${statTxt(it)})`;
     if(can(it)&&val(it)>effVal(it.s)){equip(it);m+='<br>すぐに装備した!'}else if(!can(it))m+=JOBOK()?`<br>(装備できる職業: ${jobIcons(it)})`:'<br>(いまは装備できない)';else m+='<br>(ステータス画面の「そうび」で付けかえられる)'}
-  else if(kind>=3&&kind<5){const c=2+((h>>6)%3);P.h+=c;m=`薬草を${c}個手に入れた!`}
+  else if(kind==4||kind==5){const c=2+((h>>6)%3);P.h+=c;m=`薬草を${c}個手に入れた!`}
   else{const v=Math.round((50+q.D.id*28+((h>>4)%60))/10)*10;P.g+=v;m=`${v}Gを手に入れた!`}
   p.innerHTML=`🎁 宝箱を開けた!<br>${m}`;try{save()}catch(e){}};
  dchest=function(n){
@@ -8499,11 +8529,11 @@ function PF(list,cb,cat){
  en.forEach(e=>{e.arm=0;e.gone=null;e.mx=e.hp;e._chg=0;e._skip=0;e._hn=0;e._dd=0;e._fl=0;e._at=0});
  Object.assign(BS,{e:null,hp:()=>0,t:0,fl:0,sh:0,dd:0,lh:0,lp:P.hp,dun:!!cb,dg:-1,won:0,pb:(en.find(x=>x.boss)||{}).n||'',shin:en.some(x=>x.shin),at:0,ps:0});window.__PFE=en[0];
  window.JX&&JX.reset();P.deb=0;P.sil=0;P.sl=0;P.gd=0;
- if(L())L().hp=lmhp();
+ if(L()&&L().hp>lmhp())L().hp=lmhp();   /* v94: 戦闘のたびの全回復はやめた(HPは次の戦闘へ持ち越す。最大HPを超えていたら最大に合わせるだけ) */
  Object.assign(PS,{tg:null,gT:0,ab:0,lgT:0,cover:0,wk:0,bar:0,lbar:0,lgd:0});
  const cd={},lcd={};let lastT=en[0];
  const alive=()=>en.filter(e=>e.hp>0),lead=()=>alive()[0]||en[0];
- const out=()=>{PB.on=false;PS.tg=null;if(L())L().hp=lmhp();try{save()}catch(x){}cb?cb():goMap()};
+ const out=()=>{PB.on=false;PS.tg=null;if(L()&&L().hp<=0)L().hp=1;try{save()}catch(x){}cb?cb():goMap()};   /* v94: 全回復→やめた。戦闘不能で終わったときだけHP1で意識を取り戻す */
  const say=(t,fn,ms)=>{ui(t,[]);const my=++tk;setTimeout(()=>{if(my==tk&&mode=='b')fn()},ms||700)};
  const known=()=>(window.SKL||[]).filter(s=>s.lv<=P.lv);
  const pw=()=>atk()*(P.deb>0?.6:1)*(PS.ab>0?1.5:1);
@@ -8552,9 +8582,10 @@ function PF(list,cb,cat){
  const navB=(pg,n,go)=>{const b=[];if(pg>0)b.push(['◀ 前のページ',()=>go(pg-1)]);if((pg+1)*PGN<n)b.push([`次のページ ▶ (${pg+1}/${Math.ceil(n/PGN)})`,()=>go(pg+1)]);return b};
  const skm=(pg0)=>{if(P.sil>0)return say('知識を封じられていて、特技が使えない!',()=>menu('どうする?'),900);
   const Ls=known(),pg=typeof pg0=='number'?pg0:0;ui('どの特技を使う?<br>(問題に正解すると発動)',[...Ls.slice(pg*PGN,pg*PGN+PGN).map(s=>[`${s.n}\u2064${s.all?'敵全体 ':''}${window.JX?JX.ds(s):''}\u2064${cd[s.id]>0?`あと${cd[s.id]}ターン`:'使える'}\u2064${cd[s.id]>0?'ng':''}`,
-   ()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,()=>skm(pg),800):(s.t=='heal'||s.t=='guard'||s.t=='buff'||s.all||NOSEL.has(s.id)?useSk(s,lead()):pick(tg=>useSk(s,tg),()=>skm(pg)))]),...navB(pg,Ls.length,skm),['もどる',()=>menu('どうする?')]])};
- const useSk=(s,tg)=>{ask2(`<br>(正解で「${s.n}」が発動!)`,s.cat||cat,ex=>{
+   ()=>cd[s.id]>0?say(`「${s.n}」はまだ使えない!(あと${cd[s.id]}ターン)`,()=>skm(pg),800):(s.t=='heal'&&L()?ui('だれを回復する?',[[P.nm,()=>useSk(s,lead(),0)],['レオン',()=>useSk(s,lead(),1)],['もどる',()=>skm(pg)]]):s.t=='heal'||s.t=='guard'||s.t=='buff'||s.all||NOSEL.has(s.id)?useSk(s,lead()):pick(tg=>useSk(s,tg),()=>skm(pg)))]),...navB(pg,Ls.length,skm),['もどる',()=>menu('どうする?')]])};
+ const useSk=(s,tg,who)=>{ask2(`<br>(正解で「${s.n}」が発動!)`,s.cat||cat,ex=>{
 BS.ps=18;cd[s.id]=s.cd+1;lastT=tg;
+   if(s.t=='heal'&&who===1&&L()){const Ld=L(),v=Math.max(0,Math.min(lmhp()-Ld.hp,(lmhp()*(s.f||.4))|0));Ld.hp+=v;return say(`正解! 「${s.n}」! レオンのHPが${v}回復した!`,leonTurn,1400)}
   if(s.all){const pt=[];alive().forEach(t=>{const d=Math.max(1,(pw()*s.m+R(10)-t.def/2)|0);t.hp-=d;t._fl=14;pt.push(`${dnm(t,en)}に${d}`);if(s.st&&t.hp>0&&Math.random()<s.st*(t.boss?.5:1))t._skip=1});return chk(`正解! 「${s.n}」! 敵全体に攻撃!<br>${pt.join('、')}のダメージ!`,leonTurn)}
   if(window.JX){const r=JX.use(s,tg,tg.hp,tg.mx,pw(),cd);if(r){tg.hp-=r.d;if(r.d>0)tg._fl=14;if(r.gT)PS.gT=Math.max(PS.gT,r.gT);if(r.ab)PS.ab=Math.max(PS.ab,r.ab);if(r.sk)tg._skip=1;return chk(r.m,leonTurn)}}
   if(s.t=='heal'){const v=Math.min(mhp()-P.hp,(mhp()*s.f)|0);P.hp+=v;if(s.cure){P.deb=0;P.sil=0;P.sl=0}return say(`正解! 「${s.n}」! HPが${v}回復した!${s.cure?'<br>状態異常も治った!':''}`,leonTurn,1400)}
@@ -8564,7 +8595,9 @@ BS.ps=18;cd[s.id]=s.cd+1;lastT=tg;
   tg.hp-=tot;tg._fl=14;if(s.st&&tg.hp>0&&Math.random()<s.st*(tg.boss?.5:1)){tg._skip=1;x=`<br>${tg.n}は動けなくなった!`}
   chk(`正解! 「${s.n}」! ${tg.n}に${tot}のダメージ!${x}`,leonTurn)},(an,ex)=>say(`不正解…答えは「${an}」。${ex}<br>「${s.n}」は不発に終わった…`,leonTurn,1900))};
  const gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,leonTurn,600)};
- const h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',leonTurn,700)};
+ const h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);
+   if(!L()){P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);return say('薬草でHPを回復した!',leonTurn,700)}
+   ui('薬草をだれに使う?',[[P.nm,()=>{P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say(`薬草で${P.nm}のHPを回復した!`,leonTurn,700)}],['レオン',()=>{P.h--;const Ld=L();Ld.hp=Math.min(lmhp(),Ld.hp+40+Ld.lv*3);say('薬草でレオンのHPを回復した!',leonTurn,700)}],['もどる',()=>menu('どうする?')]])};
  const f=()=>{if(en.some(x=>x.boss||x.noRun))return say('ここからは逃げられない!',()=>menu('どうする?'),800);if(Math.random()<.6)return out();say('逃げられなかった!',leonTurn,700)};
  /* ----- レオンの番(コマンド→問題→正解で発動) ----- */
  const leonTurn=()=>{
@@ -10026,4 +10059,941 @@ const finish=()=>{
   if(TW&&TW.n)TW.n=TW.n.filter(o=>!(o.t=='B'&&o.id==25));
   cs(d.win,()=>flash(()=>cs(EP1(),()=>cs(EP2(),finish))))}}
 })();
+/* ===== v94 patch: 別世界ボスの見た目 / レオンのHPの持ち越し ===== */
+(()=>{
+if(window.__LT94)return;window.__LT94=1;
+const ND=window.__ND;
+/* ① 別世界(忘却界)のボスが、ダンジョンの中で緑のスライムになっていた:
+   マップは正式名(例「影喰いのヴォイド」)で絵を探すが、絵は短い名前(「ヴォイド」)で登録されていたため */
+{const al={};
+ [21,22,23,24,25].forEach(id=>{const d=ND&&ND[id];if(d&&d.boss&&d.boss.b&&d.boss.b!==d.boss.n)al[d.boss.n]=d.boss.b});
+ al['忘却の王レーテ']='レーテ・黒衣';   /* 玉座で待つレーテは、最初の形態(黒衣の王)の姿 */
+ const _m=monCv;monCv=function(n){return(typeof n=='string'&&al[n])?_m(al[n]):_m(n)}}
+/* ② レオンのHPは戦闘のたびに全回復しない。主人公が全回復する場面(宿屋・ボス撃破・全滅して戻ったとき等)ではレオンも回復する */
+window.__healLeon=()=>{try{if(P&&P.leon&&window.__LM)P.leon.hp=window.__LM()}catch(e){}};
+{const _b=bossWin;bossWin=function(){window.__healLeon();return _b.apply(this,arguments)}}
+{const _d=die;die=function(){window.__healLeon();return _d.apply(this,arguments)}}
+{const _i=inn;inn=function(){const g=P.g,r=_i.apply(this,arguments);if(P.g<g)window.__healLeon();return r}}
+})();
+/* ===== v95 patch: ①ラスボス撃破後に戦闘曲が鳴り続けるのを修正 ②ラスボス以外は戦闘前に画面回転演出(ドラクエ3風)。「!」マーク・暗転・BOSS BATTLE表示はなし =====
+   貼る場所:ファイル最後の「})();」の次の行(閉じスクリプトタグの直前) */
+(()=>{
+if(window.__V94)return;window.__V94=1;
+const FIN=['黒衣の王レーテ','忘却の王レーテ','虚ろなるもの'];   /* ラスボス(レーテ3形態) */
+let SKIP=false,SPIN=0;
+/* ② 戦闘の入り口:ラスボス以外は、フィールド/町からの「!」演出を飛ばしてすぐ戦闘へ */
+{const _f=fight;fight=function(e,cb,cat){
+  const fin=false;   /* ラスボスも、戦闘前の画面切り替え(暗転・BOSS BATTLE表示など)はなし。回転暗転だけが入る */
+  SKIP=!fin;
+  const args=arguments,self=this;
+  if(!fin&&!SPIN&&P&&(mode=='map'||mode=='t')){
+   /* ファミコン版ドラクエ3風:画面が渦を巻きながら暗転 → 戦闘へ */
+   SPIN=1;HK.length=0;PD=null;MV=null;
+   const W=g.canvas.width,H=g.canvas.height,sn=document.createElement('canvas');sn.width=W;sn.height=H;
+   sn.getContext('2d').drawImage(g.canvas,0,0);
+   mode='enc';const t0=Date.now(),D=1500;
+   const lp=()=>{const k=Math.min(1,(Date.now()-t0)/D);
+    /* なめらかな渦:外側は止まり、中心に近いほど大きく回る。ゆっくり一回転しながら暗くなる */
+    const e=k*k*(3-2*k),R=Math.hypot(W,H)/2+4,M=56;
+    g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+    for(let i=M;i>=1;i--){const r=R*i/M,f=Math.pow(1-(i-.5)/M,1.4),a=e*Math.PI*2*f;
+     g.save();g.beginPath();g.arc(W/2,H/2,r,0,Math.PI*2);g.clip();
+     g.translate(W/2,H/2);g.rotate(a);g.drawImage(sn,-W/2,-H/2);g.restore()}
+    g.globalAlpha=Math.min(1,Math.pow(k,1.3)*1.05);g.fillStyle='#000';g.fillRect(0,0,W,H);
+    g.restore();
+    if(k<1)requestAnimationFrame(lp);
+    else{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);g.restore();
+     SPIN=0;mode='b';SKIP=true;_f.apply(self,args)}};
+   lp();return}
+  if(!fin&&(mode=='map'||mode=='t'))mode='b';
+  return _f.apply(this,arguments)}}
+/* ② 戦闘画面:始まりの暗転・白黒の点滅・BOSS BATTLE表示は、経過フレームが小さい間だけ出る。ラスボス以外は最初から経過済みにする */
+{const _d=bdraw;bdraw=function(){
+  if(SKIP&&typeof BS!='undefined'&&BS&&BS.t<70)BS.t=70;
+  return _d.apply(this,arguments)}}
+/* ① ラスボス撃破後(連戦形式の勝利後)は、戦闘曲ではなく勝利の曲へ */
+{const _b=bgmSel;bgmSel=function(){
+  if(mode=='b'&&typeof BS!='undefined'&&BS&&!BS.e&&BS.won&&FIN.includes(BS.pb))return bgmSet('win');
+  return _b.apply(this,arguments)}}
+/* ③ 戦闘勝利のBGM:ドラクエ風に、1秒足らずの短いファンファーレ(ファ・ラ・ド・ファー) */
+fan=function(){const t=AC.currentTime+.05,ld=(o,m,d,v)=>tone(t+o,mf(m),d,'square',v||.1,.005,.1);   /* ファ・ラ・ド・ファー(F A C F)約2秒 */
+ ld(0,65,.2);ld(.26,69,.2);ld(.52,72,.2);ld(.78,77,1.1);ld(.78,81,1.1,.05);ld(.78,84,1.1,.04);
+ tone(t,mf(41),.7,'triangle',.2,.005,.15);tone(t+.78,mf(41),1.15,'triangle',.2,.005,.3)};
+})();
+/* ===== v97 patch: 全滅したら「GAME OVER」画面 →「コンティニュー」「タイトルへ」を選ぶ =====
+   (コンティニューは、これまでの「目を開ける」と同じ。所持金が半分になって、町や城の前から再開する)
+   文字は5×7のドット文字を大きく表示。BGMはFFのゲームオーバー風に、ニ短調のゆっくりした悲しい曲をループ */
+{const _die=die;
+const GF={G:'01110,10001,10000,10111,10001,10001,01110',A:'01110,10001,10001,11111,10001,10001,10001',M:'10001,11011,10101,10101,10001,10001,10001',E:'11111,10000,10000,11110,10000,10000,11111',O:'01110,10001,10001,10001,10001,10001,01110',V:'10001,10001,10001,10001,10001,01010,00100',R:'11110,10001,10001,11110,10100,10010,10001'};
+const dotWord=(g,w,x0,y0,c,col,sh)=>{   /* ドット文字を1マスずつ四角で描く */
+  for(let i=0;i<w.length;i++){const rows=GF[w[i]].split(',');
+   rows.forEach((r,y)=>{for(let x=0;x<5;x++)if(r[x]=='1'){const X=x0+(i*6+x)*c,Y=y0+y*c;
+    g.fillStyle=sh;g.fillRect(X+(c/4|0)+1,Y+(c/4|0)+1,c+1,c+1);g.fillStyle=col;g.fillRect(X,Y,c,c)}})}};
+/* BGM: ニ短調 ゆっくり(Dm → B♭ → Gm → A)。低音+和音のパッド+ハープ風のアルペジオ+悲しい旋律 */
+const BEAT=1.15,CH=[[38,[62,65,69]],[34,[58,62,65]],[43,[58,62,67]],[45,[61,64,69]]],
+ ML=[[[0,69,2],[2,70,1],[3,69,1]],[[0,70,2],[2,69,1],[3,67,1]],[[0,65,2],[2,67,1],[3,65,1]],[[0,64,3],[3,61,1]]];
+const playBar=(i,first)=>{
+  if(mode!='over')return;
+  const t=AC.currentTime+(first?.4:.05),[bs,pad]=CH[i%4];
+  tone(t,mf(bs),BEAT*4.1,'triangle',.22,.05,.9);
+  pad.forEach(m=>tone(t,mf(m),BEAT*4,'sine',.05,.6,1.1));
+  for(let k=0;k<8;k++)tone(t+k*BEAT/2,mf(pad[[0,1,2,1,0,1,2,1][k]]+12),BEAT*.9,'sine',.05,.01,.5);
+  ML[i%4].forEach(([o,m,d])=>{tone(t+o*BEAT,mf(m),d*BEAT*.97,'triangle',.11,.06,.45);tone(t+o*BEAT,mf(m-12),d*BEAT*.97,'sine',.04,.06,.45)});
+  setTimeout(()=>playBar(i+1,false),BEAT*4*1000-60)};
+die=function(){
+  if(mode=='over')return;
+  const nm=(P&&P.nm)||'主人公',W=g.canvas.width,H=g.canvas.height,t0=Date.now();
+  mode='over';
+  try{bgmSet('over');playBar(0,true)}catch(e){}   /* 戦闘曲を止めて、ゲームオーバーの曲へ */
+  const c=Math.max(4,Math.min(Math.floor(W*.82/23),Math.floor(H*.27/7))),lw=23*c,x0=((W-lw)/2)|0,y1=(H*.07)|0,y2=y1+7*c+(c*1.6|0);
+  const sub=document.createElement('canvas');sub.width=(W/2)|0;sub.height=20;
+  const sx=sub.getContext('2d');sx.font='bold 13px monospace';sx.textAlign='center';sx.textBaseline='middle';sx.fillStyle='#fff';sx.fillText(`${nm}は力尽きた…`,sub.width/2,10);
+  const frame=()=>{if(mode!='over')return;
+   const k=Math.min(1,(Date.now()-t0)/1800);
+   g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+   g.globalAlpha=k;
+   dotWord(g,'GAME',x0,y1,c,'#e02818','#400000');dotWord(g,'OVER',x0,y2,c,'#e02818','#400000');
+   g.imageSmoothingEnabled=false;g.globalAlpha=k*.9;g.drawImage(sub,0,(y2+7*c+c*1.2)|0,W,40);
+   g.restore();
+   if(k<1)requestAnimationFrame(frame)};
+  frame();
+  ui('',[['コンティニュー',()=>{mode='e';_die.apply(this,arguments)}],['タイトルへ',()=>title()]]);
+}}
+
+/* ===== v106 patch: シナリオ改善(v98のパッチブロックと「丸ごと」置き換え。v99〜v105を貼っていた場合も、そのブロックを消してこれに置き換え) =====
+   方針:新しい人物・国・過去・組織は足さない/感動系の演出や、敵の悲しい過去は入れない。既存の設定や伏線を整理するだけ。
+    ・ガルバドス:レーテに使われ、逆らえなかった配下の一人(駒)。特別な因縁は作らない
+    ・レーテ:知識を奪い、すべてを忘れさせて支配しようとする黒幕。悲しい過去の話は外した
+    ・最終戦の「名前を思い出す」演出はなし。決着後は、よくある断末魔の会話のみ
+    ・形態変化(第一→第二・第二→第三)に、モーション・アニメーションの演出と、合成の効果音を追加
+    ・レーテ戦のBGM:第一形態=ボス戦の曲/第二形態=ガルバドス戦と同じ曲/第三形態=オリジナル曲(静かな旋律→突然の変調で盛り上がり、一周したら途中から繰り返す)
+    ・レオン:先に旅立ったのに追い越された悔しさ→相棒。セレナ:牢での機転と調べもの。王家の血=鍵の伏線を回収
+   貼る場所:ファイル最後(閉じスクリプトタグの直前)。一番最後に貼ること */
+(()=>{
+if(window.__V106)return;window.__V106=1;
+const NM=()=>(P&&P.nm)||'ユウ';
+const V=()=>{P.v98=P.v98||{};return P.v98};
+const tx=(pg,i)=>(pg&&pg[i]&&typeof pg[i][2]=='string')?pg[i][2]:'';
+const find=(pg,s)=>pg.findIndex(p=>p&&typeof p[2]=='string'&&p[2].includes(s));
+const ins=(pg,i,ex)=>pg.slice(0,i).concat(ex,pg.slice(i));
+
+/* ---------- 場面の背景:話している人が画面に出るようにする(70=玉座の間+セレナ / 71=牢+セレナ / 74=玉座の間+セレナ+レオン) ---------- */
+{const _ps=pscene;pscene=function(k){
+  if(k>=70&&k<=74){
+   _ps(k==71?4:2);
+   try{const x=g,sp=(X,Y,f,p)=>{x.save();x.translate(X,Y);x.scale(4,4);ch(0,0,f,null,p);x.restore()};
+    if(k==70)sp(236,168,1,SP['👸']);
+    else if(k==71)sp(290,150,3,SP['👸']);
+    else if(k==74){sp(236,168,1,SP['👸']);sp(396,150,3,SP['🤴'])}}catch(e){}
+   return}
+  return _ps(k)}}
+
+/* ---------- 会話文の差しかえ(cs):合図の文章が一致したときだけ、場面を差しかえ・追加する ---------- */
+const CSP=[];
+{const _c=cs;
+ const csRun=(self,pg,done)=>{
+  const i=Array.isArray(pg)?pg.findIndex(p=>p&&(p[0]===65||p[0]===66)):-1;
+  if(i<0)return _c.call(self,pg,done);
+  const a=pg.slice(0,i),b=pg.slice(i+1),k=pg[i][0];
+  const go=()=>{if(window.__formAnim)window.__formAnim(k,()=>csRun(self,b,done));else csRun(self,b,done)};
+  return a.length?_c.call(self,a,go):go()};
+ cs=function(pg,done){let q=pg;try{if(Array.isArray(pg))for(const f of CSP){const r=f(q);if(r)q=r}}catch(e){}return csRun(this,q,done)}}
+
+/* ===== 1. はじまり(玉座の間):主人公の人物像・ミルドの信条・セレナの役割・レオンの宣戦布告 ===== */
+const OPEN=nm=>[
+ ['','アテナイ王国。知識の光で栄えた大陸一の王国。人々は地図を描き、歴史を語り、よりよい社会を築いてきた。'],
+ ['','だが、魔王ガルバドスの来襲とともに、世界から知識が奪われはじめた。人々は文字を忘れ、地図を読めなくなり、国々は争いを始めている。'],
+ ['','——そして今日。アテナイ城の玉座の間に、王子は呼び出された。'],
+ ['国王レグナス',`「${nm}、よく来た。我が息子、アテナイの王子よ。」`],
+ ['国王レグナス','「古の伝承はこうだ。初代王は、大地・風・時・理の四つの紋章の力で、世界の外から迫る闇を封じた。紋章は、王家の血と、正しい知識にだけ応える。」'],
+ ['国王レグナス','「だが封印は破れた。余の知識も、闇に少しずつ奪われておる。…頼む、王子よ。紋章を集め、魔王を討て。」'],
+ [nm,'「…はい、父上。ただ、正直に言えば、少し怖いです。僕が知っているのは、ミルド先生に教わったことだけですから。」'],
+ ['国王レグナス','「それでよい。怖さを知らぬ者は、剣を抜く前に折れる。…お前が学んできた知識は、必ずお前の力になる。」'],
+ ['宮廷賢者ミルド','「王子、ご安心を。このミルドが旅のしるべをお教えしましょう。」'],
+ ['宮廷賢者ミルド','「魔王は知識を食らって強くなる。ですが、正しい答えを知る者の言葉は魔王の力を弱めます。戦いでは“知識魔法”をお使いなされ。」'],
+ ['宮廷賢者ミルド','「最初の紋章は、この城の南にある“目覚めの洞窟”に眠っております。地図はMキーで開けます。地図の印をタップすると、場所の名前が出ますぞ。」'],
+ ['王女セレナ','「お兄様、これを持っていって。きっと道中の役に立つわ。」(薬草を受け取った)'],
+ ['王女セレナ','「それとね、お兄様が旅をしている間、私は城に残って、紋章の伝承を調べておくわ。」'],
+ ['王女セレナ','「お兄様は“旅をして、確かめる人”。私は“城で、調べる人”。二人で一つの冒険よ。」'],
+ ['','広間の扉が開き、騎士レオンが駆け込んできた。'],
+ ['騎士レオン','「待て、王子! ひとりで行くつもりか。…いや、違うな。言いたいのは、そうじゃない。」'],
+ ['騎士レオン','「紋章集めは勝負だ。どちらが先に紋章を手に入れるか。俺は、お前の影で終わる気はない。」'],
+ ['国王レグナス','「ふっ…よかろう。競うがよい。だが忘れるな、二人とも。争う相手は、魔王ひとりじゃ。」'],
+ ['騎士レオン','「…承知しました。では先に行ってる。必ず追い抜いてやるさ、王子。」'],
+ ['国王レグナス',`「行くのだ、${nm}。世界の命運を、お前に託す。」`]];
+{const _e=evs;evs=function(pg,done){
+  try{if(pg&&pg[0]&&typeof pg[0][1]=='string'&&pg[0][1].startsWith('アテナイ王国。知識の光で栄えた大陸一の王国')&&pg.length>=12)pg=OPEN(NM())}catch(e){}
+  return _e.call(this,pg,done)}}
+
+/* ===== 2. 紋章ダンジョンの場面(主人公の気づき・ガレンとミルド・牢のセレナ・魔王の素顔) ===== */
+BW[0]=()=>{const nm=NM();return[
+ [4,'','ゴブリン王が倒れると、額に埋まっていた黒い宝石が砕け散った。…彼は魔王に操られていたのだ。'],
+ [4,'','祭壇の奥で、大地の紋章がやさしく輝いた。(大地の紋章を手に入れた!)'],
+ [4,nm,'「…教わった知識は、頭の中にあるだけだった。暗くて、冷たくて、音がこだまして。来てみなければ、何も分からなかったんだな。」'],
+ [4,'','王子は、震える手を見つめた。それでも、足は前へ進んでいた。——“知っている”と“分かっている”は、違う。']]};
+BW[1]=()=>{const nm=NM();return[
+ [4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],
+ [4,'','風の紋章を手に入れた!'],
+ [4,nm,'「この人は、悪者じゃなかった。風の守り神だったんだ。…僕は、戦う前に“どうして暴れているのか”を聞いてあげられなかった。」'],
+ [4,'','——倒す前に、知ろうとする。王子は、そのことを胸に刻んだ。']]};
+BW[2]=()=>{const nm=NM();return[
+ [4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],
+ [4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],
+ [4,'','時の紋章を手に入れた!'],
+ [4,nm,'「分かち合う者…。僕は、教わった知識を、ひとりで抱えているだけだった。知識は、分かち合ってこそ力になるんだな。」'],
+ [4,'碑文','「魔王ガルバドスは、この世の者ではない。“外の世界”の主に遣わされ、この世界を支配するために来た——」'],
+ [4,'碑文','「王家の娘は、封印を解く“鍵”となる——」'],
+ [4,'','外の世界の主…? 魔王の背後には、誰かがいるのか。セレナがさらわれたのは、王家の血が封印の鍵だからか。']]};
+BI[3]=[[13,'偽りの賢者','「ようこそ、王子。私はガレン。宮廷賢者ミルドのかつての弟子だ。」'],
+ [13,'ガレン','「師は知識を王家のものにした。私はそれが許せなかった。魔王は“すべての者に知識を”と約束したのだ。」'],
+ [13,'ガレン','「…ふん。師は、私にすべてを教えてはくれなかった!」'],
+ [13,'','それは魔王のいつわりだ。知識を奪って、誰が幸せになる!'],
+ [13,'ガレン','「ならば証明してみせよ。その“知識”でな!」']];
+BW[3]=()=>{const nm=NM();return[
+ [4,'ガレン','「…魔王の約束は、偽りだったのか。私は、駒にされただけ…」'],
+ [4,'ガレン','「王女は魔王城にいる。魔将ヴェルザが、城の中ほどで見張っているはずだ…」'],
+ [4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!'],
+ [4,'','四つの紋章が揃った。一度、王城へ戻ろう。国王が待っているはずだ。']]};
+BW[5]=()=>{const nm=NM();return[
+ [4,'魔将ヴェルザ','「…見事だ。魔王様は…最上階で…待っておられる…」'],
+ [71,'','ヴェルザの背後の牢に、セレナが囚われていた。'],
+ [71,'王女セレナ','「お兄様! 来てくれると信じていたわ!」'],
+ [71,'王女セレナ','「魔王は、王家の光を恐れているの。私の血を使って、お兄様の力を封じようとしたのよ。」'],
+ [71,'王女セレナ','「でも、ただ待っていたわけじゃないわ。見張りの兵に、毎晩ひとつ、解けない謎かけを出してやったの。おかげでこの階の兵は寝不足よ。」'],
+ [71,nm,'「…セレナらしいな。心配して損をした。」'],
+ [71,'王女セレナ','「それと、気づいたことがあるの。魔王は、牢の前を通るたび“あのお方に報告を”とつぶやいていたわ。魔王も、誰かの命令で動いているのよ。」'],
+ [71,'王女セレナ','「牢で拾った魔王軍の見取り図の切れ端も、渡しておくわ。最上階への近道が描いてあるの。私は、お兄様の足を引っぱるだけの妹じゃないもの。」'],
+ [71,'王女セレナ','「私は転移の魔法で城へ戻るわ。戻ったら、“あのお方”のことを、碑文の伝承と照らして調べてみる。…お兄様、最後まで頑張って!」'],
+ [71,'','セレナは光に包まれて消えた。いよいよ最上階、魔王のもとへ——。']]};
+BI[4]=[[14,'魔王ガルバドス','「来たか、初代王の血を引く者よ。」'],
+ [14,'魔王ガルバドス','「余は、あるお方よりこの世界を支配する任を授かった。そのために、まず知識を奪ったのだ。」'],
+ [14,'魔王ガルバドス','「知識を持たぬ者は、疑うことも、逆らうこともない。支配するには、これほど都合のよいことはあるまい!」'],
+ [14,'','違う! 知識は人をつなぐ光だ。奪うものではなく、分かち合うものなんだ!'],
+ [14,'','…だが、王子には分かっていた。魔王もまた、誰かの命令で動く“駒”にすぎないことを。'],
+ [14,'魔王ガルバドス','「余は、あのお方の駒。駒は、命じられたとおりに動くのみよ。」'],
+ [14,'魔王ガルバドス','「綺麗事を…! ならばその光で、余を倒してみせよ!」']];
+CSP.push(pg=>{ /* 魔王の最期:あの方の駒 */
+  if(pg.length!=3||!tx(pg,0).includes('あのお方は止まらない'))return null;const nm=NM();
+  return[pg[0],
+   [5,nm,'「ガルバドス。あなたを遣わしたのは、誰なんだ?」'],
+   [5,'ガルバドス','「あのお方の名は、口にできぬ。余は、盤上の駒にすぎぬ。駒が倒れても、あのお方は次の駒を置くだけだ。」'],
+   [5,'ガルバドス','「覚えておけ。本当の敵は、余ではない。あのお方を止められなければ、世界はすべて、白紙に戻される。」'],
+   pg[1],pg[2]]});
+
+/* ===== 3. 城の人々に話しかけると、人物ごとの場面がはじまる ===== */
+const inTown=()=>{try{return !!(TW&&TW.m&&TW.n)}catch(e){return false}};
+const scene=(pg,flag)=>{V()[flag]=1;try{save()}catch(e){}evs(pg,()=>tc())};
+const LEON={
+ L1:nm=>[
+  ['騎士レオン','「…聞いたぞ。洞窟のゴブリン王を倒して、大地の紋章を持ち帰ったそうだな。」'],
+  ['騎士レオン','「俺は、洞窟の入口でゴブリン兵の相手をしていた。気づけば、お前が先に奥へ行っていた。」'],
+  [nm,'「レオンが入口を食い止めてくれたから、奥へ進めたんだよ。」'],
+  ['騎士レオン','「…慰めるな。余計に惨めになる。」'],
+  ['騎士レオン','「いいか。城を出たのは、俺のほうが先だ。“必ず追いつく”と言ったのに、このざまだ。」'],
+  ['騎士レオン','「だから、お前に勝ちたい。先に行ったはずの俺が、追い越されたままで終われるか。」'],
+  [nm,'「僕は、ただ前に進むのに必死で…勝負だなんて、考える余裕もなかったよ。」'],
+  ['騎士レオン','「…そういう奴に追い越されたのが、いちばん悔しいんだ。まあいい。勝負は続行だ。次の紋章は、俺が先に取る。」']],
+ L2:nm=>[
+  ['騎士レオン','「…塔の巨人に挑んで、返り討ちだ。力で押せば勝てると思っていた。」'],
+  ['騎士レオン','「それに、城を任されたのに、セレナ様を守れなかった。…俺は、何をやっているんだ。」'],
+  ['騎士レオン','「兵から聞いたぞ。お前は、あの巨人を倒したあと“悪者じゃなかった”と言ったそうだな。」'],
+  [nm,'「うん。戦う前に、なぜ暴れているのか、聞いてあげたかった。」'],
+  ['騎士レオン','「…俺には、そんな発想はなかった。敵は倒す。それだけだった。」'],
+  ['騎士レオン','「悔しいが、認める。お前の強さは、剣じゃない。“知ろうとすること”なんだな。」'],
+  ['騎士レオン','「次の遺跡には“記録の番人”がいる。力だけでは勝てない。知識を使え。…これは勝負じゃない。ただの忠告だ。」']],
+ L3:nm=>[
+  ['騎士レオン','「碑文の話は聞いた。魔王は、この世の者じゃない。“外の世界の主”に遣わされた、と。」'],
+  ['騎士レオン','「…なあ。もし魔王が、命令されて動いているだけだとしたら。俺たちが倒そうとしているのは、何なんだ?」'],
+  [nm,'「分からない。でも、魔王に会って、確かめたい。なぜ知識を奪うのか。」'],
+  ['騎士レオン','「…お前らしいな。昔の俺なら“倒せば同じだ”と言っていた。今は、それが少し怖い。」']],
+ L4:nm=>[
+  ['騎士レオン','「四つ揃ったな。…ここまで来るとは思わなかった、なんて言ったら怒るか?」'],
+  [nm,'「怒らないよ。僕も、思っていなかったから。」'],
+  ['騎士レオン','「これを持っていけ。薬草だ。俺なりの餞別だと思え。」'],
+  ['','レオンは、薬草を3つ手渡してくれた。(薬草を3つ手に入れた!)'],
+  ['騎士レオン','「勘違いするなよ。貸しだ。…必ず、返しに来い。」']],
+ LS:nm=>[
+  ['騎士レオン','「…セレナ様が、お戻りになったと聞いた。礼を言う。」'],
+  ['騎士レオン','「勝負は、一旦お預けだ。魔王を倒すまでは、お前の味方をしてやる。」'],
+  [nm,'「うん。心強いよ、レオン。」']]};
+const SERENA={
+ S1:nm=>[
+  ['王女セレナ','「おかえりなさい、お兄様! 洞窟の紋章、見せて?」'],
+  [nm,'「ほら。…暗くて、怖かったよ。」'],
+  ['王女セレナ','「ふふ、ちゃんと“怖い”って言えるのね。それは、前に進んでいる証拠よ。」'],
+  ['王女セレナ','「ゴブリン王が操られていたって聞いて、思ったの。魔王は、人を駒にして知識を奪っているのね。」'],
+  ['王女セレナ','「私は城で、紋章の伝承を調べるわ。お兄様が見たものと、私が調べたことを、あとで合わせましょう。」']],
+ S2:nm=>[
+  ['王女セレナ','「おかえりなさい、お兄様。…ううん、ただいま、かしら。」'],
+  ['王女セレナ','「牢で聞いた“あのお方”のこと、ゴーレムの碑文と照らして調べてみたわ。“外の世界の主に遣わされた”…やっぱり、魔王の背後に誰かがいるのよ。」'],
+  ['王女セレナ','「魔王は、その命令を受けて動く駒にすぎないのかもしれない。倒すだけでは、終わらないわ。」'],
+  [nm,'「うん。魔王の先にいる誰かを、突き止めないといけないんだね。」'],
+  ['王女セレナ','「行ってらっしゃい。私は、ここから調べつづけるわ。」']]};
+const p2S=c=>[
+ '霧が濃くなってきたわ。人々が、少しずつ物忘れをするようになっているの。城のみんなは、私がまとめておくわ。',
+ '炎帝のお話、聞いたわ。初代王は、忘却の王を退けて、その力をオーブに封じていたのね。',
+ '霧が濃くなるたびに、みんな名前や日付を忘れていくの。このままじゃ、世界じゅうが何も思い出せなくなってしまう。急いで、お兄様。',
+ 'ガルバドスも、レーテに使われていた駒だったなんて。…本当の敵に、やっと近づけたのね。',
+ '門が開いても、私は城に残るわ。お兄様が帰ってくる場所は、私が守るから。'][Math.min(c,4)];
+{const _r=royal;royal=function(n){
+  try{
+   if(P&&n&&n.w&&inTown()){
+    const w=n.w,em=(P.em||[]).length,cl=P.cl||[],v=V(),nm=NM();
+    if(!P.p2){
+     /* 第一部 */
+     if(w=='L'&&!P.leon){
+      const pick=!v.L1&&em>=1?'L1':!v.L2&&(em>=2||P.sg)?'L2':!v.L3&&em>=3?'L3':!v.L4&&em>=4?'L4':!v.LS&&P.sr?'LS':null;
+      if(pick){if(pick=='L4')P.h=(P.h||0)+3;return scene(LEON[pick](nm),pick)}}
+     if(w=='S'){
+      const pick=!v.S1&&em>=1&&!P.sg?'S1':!v.S2&&P.sr?'S2':null;
+      if(pick)return scene(SERENA[pick](nm),pick)}
+     if(w=='K'&&em==3){ /* 碑文の内容が変わったので、国王の台詞も合わせる */
+      const _u=ui;const fix=ui=function(t,b){ui=_u;if(typeof t=='string')t=t.replace('魔王が我が一族の者だったとは…','魔王が、この世の者ではなかったとは…');return _u.call(this,t,b)};
+      try{return _r.apply(this,arguments)}finally{if(ui===fix)ui=_u}}}
+    else{
+     /* 第二部 */
+     if(w=='S')return ui(`王女セレナ「${p2S((P.orb||[]).length)}」`,[['閉じる',tc]]);
+     if(w=='L'&&!P.leon)return ui('騎士レオン「オーブ集めは、お前に任せる。俺は城と、霧にのまれそうな人々を守る。…門が開いたら、迎えに来い。そのときは、俺も行く。」',[['閉じる',tc]])}}
+  }catch(e){}
+  return _r.apply(this,arguments)}}
+
+/* ===== 4. 第一部のおわり → 第二部(セレナが「待つだけ」をやめる) ===== */
+CSP.push(pg=>{
+  if(!tx(pg,0).includes('祝宴の夜'))return null;const nm=NM();let q=pg.slice();
+  const e=find(q,'私、待っているわ');if(e>=0)q.splice(e,1,
+   [2,nm,'「…行こう。魔王の背後にいる“あのお方”を、僕たちの手で止めるんだ。」'],
+   [2,'王女セレナ','「待っているだけなんて、いや。私は城に残って、門のことを調べるわ。お兄様が帰ってくる場所は、私が守るから。」']);
+  return q});
+
+/* ===== 5. オーブの旅:主人公の変化・レーテとガルバドスの過去 ===== */
+CSP.push(pg=>{ /* オーブを手に入れた場面:主人公のひとこと */
+  if(pg.length<2||tx(pg,0).search(/^.+のオーブを手に入れた!\(\d\/4\)$/)<0)return null;
+  const nm=NM(),n=(P.orb||[]).length;
+  const m=[null,'「炎は、使い方しだいで、照らすことも焼くこともできる。…知識も、同じなんだ。」',
+   '「忘却の王は、世界ごと忘れさせようとしているのか。…止めなければ。」',
+   '「魔王ですら、駒にすぎなかった。…本当に向き合うべきなのは、その主だ。」',
+   '「次元の門か。ここから先は、本当に未知の世界だ。…気を引き締めていこう。」'][Math.min(n,4)];
+  return m?ins(pg,1,[[4,nm,m]]):null});
+CSP.push(pg=>{ /* ライガの台詞:ガルバドスは「レーテに使われ、逆らえなかった一人」(故郷の話は入れない) */
+  const i=pg.findIndex(p=>p&&typeof p[2]=='string'&&p[2].includes('レーテに故郷を滅ぼされた男'));if(i<0)return null;
+  const q=pg.slice();q[i]=[q[i][0],q[i][1],'「ひとつ教えてやろう。魔王ガルバドスもまた、レーテに使われた配下の一人にすぎん。…命令に逆らえず、この世界を支配しに来たのだ。」'];return q});
+CSP.push(pg=>{ /* フリージアの台詞:レーテの「悲しい過去」ではなく、支配の狙いだけを語る */
+  const i=find(pg,'レーテはかつて、知識にあふれた世界の王でした');if(i<0)return null;
+  const q=pg.slice();q[i]=[q[i][0],q[i][1],'「教えましょう。レーテは、世界から知識を奪い、すべてを忘れさせて支配しようとしている者です。」'];
+  const j=find(q,'彼はそれを、知識のせいだと信じてしまった');
+  if(j>=0)q[j]=[q[j][0],q[j][1],'「知識を持たぬ世界は、疑わず、逆らわない。彼にとって、これ以上都合のよい世界はないのです。」'];
+  return q});
+if(window.__HALF)window.__HALF['魔王ガルバドス']='魔王ガルバドス「ククク…初代王の血を引く者よ。余の真の力を、とくと味わうがいい!」';   /* 旧設定(兄)の台詞が残っていたので修正 */
+
+/* ===== 6. 門を開く(王家の血=鍵の伏線の回収)と、レオンの加入 ===== */
+CSP.push(pg=>{
+  if(!tx(pg,0).includes('四つのオーブ…確かに。これで、次元の門が開いたぞ'))return null;const nm=NM();
+  return[
+    [70,'宮廷賢者ミルド','「四つのオーブ…確かに。これより、次元の門を開く儀式を行う。」'],
+    [70,'宮廷賢者ミルド','「門を開くには、四つのオーブのほかに“王家の血”の力が要る。巨神ガイアスも、そう言っておったな。」'],
+    [70,'王女セレナ','「ヴェルザたちが狙っていた“鍵”は、この血のことだったのね。…なら、今度は私たちの意思で使うわ。」'],
+    [70,'宮廷賢者ミルド','「うむ。同じ血でも、誰が、何のために使うかで、意味はまるで変わる。」'],
+    [70,'','オーブが共鳴し、王女の血が一滴、光の中へ落ちた。——世界の東南に、紫に光る大きな渦が現れた。'],
+    [70,'宮廷賢者ミルド','「…成功じゃ。門は、この城のすぐそば、東南に現れた。世界地図に印をつけておいた。紫に光るのが、そうじゃ。」'],
+    [70,'宮廷賢者ミルド',`「門の向こうは、光も名前も忘れられた闇の世界じゃ。薬草と装備を整え、心して進むのじゃぞ、${nm}。」`]]});
+CSP.push(pg=>{
+  if(pg[0]&&pg[0][1]!=='騎士レオン'||!tx(pg,0).includes('待ってくれ'))return null;const nm=NM();
+  return[
+   [74,'騎士レオン',`「待ってくれ、${nm}。話は聞かせてもらった。門の向こうへ行くなら、俺も一緒に行く。」`],
+   [74,'騎士レオン','「正直に言う。俺は、お前に勝ちたかった。先に旅立ったのに、追い越されたままで終われなかった。」'],
+   [74,'騎士レオン','「だが、お前は紋章も魔王も、勝ち負けじゃなく“なぜ”で向き合ってきた。俺には、できなかった発想だ。」'],
+   [74,'騎士レオン','「勝負は、俺の負けでいい。そのかわり、背中を預けてくれ。城を守れなかった借りも、返したい。」'],
+   [74,nm,'「…ありがとう、レオン。君がいてくれたら、心強い。」'],
+   [74,'宮廷賢者ミルド','「レオンも、知識魔法の理は心得ておる。正しい答えを知る者の言葉は、仲間の力にもなるのじゃ。」'],
+   [74,'騎士レオン','「戦いの最中、俺が合図を送る。そのたびに問いが出る。…答えを誤るなよ、相棒。」'],
+   [74,'騎士レオン',`「それと、もう“王子”とは呼ばない。…行こう、${nm}。」`],
+   [3,'','騎士レオンが仲間になった!<br>(戦闘中、レオンの番ではコマンドを選ぶと問題が出ます。正解すると効果が発動します)']]});
+
+/* ===== レーテ戦のBGM:第一形態=ボス戦の曲 / 第二形態=ガルバドス戦と同じ曲 / 第三形態=オリジナル曲「忘却の彼方に」 =====
+   第三形態の曲の構成(A短調):
+    ①静かな旋律(8小節・ゆっくり。やわらかい音色でアルペジオに乗る美しいメロディ)
+    ②突然の断絶(最後の小節の途中でぴたりと止まる)→ 2小節のかけ上がり(スネアのロールとせり上がる音階)
+    ③一気に曲調が変わり、速いテンポで盛り上がる(16小節・ドラムと疾走するベース、ギラつく主旋律)
+    ④曲が一周したら、①には戻らず、③の頭(盛り上がる部分)から繰り返す。2周目以降は音を厚くする */
+{
+const NB1='黒衣の王レーテ',NB3='虚ろなるもの';
+const CH={Am:[45,52,57,60,64,69],F:[41,48,53,57,60,65],C:[48,55,60,64,67,72],G:[43,50,55,59,62,67],E:[40,47,52,56,59,64],Dm:[38,45,50,53,57,62]};
+/* ①静かな部分(和音・メロディ[開始16分, 音高(MIDI), 長さ16分]) */
+const QA=[
+ ['Am',[[0,76,6],[6,74,2],[8,72,4],[12,71,4]]],
+ ['F',[[0,69,6],[6,72,2],[8,77,8]]],
+ ['C',[[0,76,6],[6,72,2],[8,79,4],[12,76,4]]],
+ ['G',[[0,74,8],[8,71,4],[12,74,4]]],
+ ['Am',[[0,76,4],[4,79,4],[8,81,8]]],
+ ['F',[[0,81,6],[6,79,2],[8,77,4],[12,76,4]]],
+ ['E',[[0,74,4],[4,76,4],[8,80,8]]],
+ ['E',[[0,81,12]],1]];
+/* ③盛り上がる部分(16小節) */
+const QB=[
+ ['Am',[[0,76,2],[2,81,2],[4,79,2],[6,76,2],[8,81,4],[12,79,2],[14,76,2]]],
+ ['F',[[0,77,2],[2,81,2],[4,77,2],[6,72,2],[8,77,4],[12,76,2],[14,77,2]]],
+ ['C',[[0,79,2],[2,84,2],[4,79,2],[6,76,2],[8,79,4],[12,76,2],[14,72,2]]],
+ ['G',[[0,74,2],[2,79,2],[4,83,2],[6,79,2],[8,86,6],[14,83,2]]],
+ ['Am',[[0,81,2],[2,84,2],[4,88,4],[8,84,2],[10,81,2],[12,84,4]]],
+ ['F',[[0,81,2],[2,84,2],[4,89,4],[8,88,2],[10,84,2],[12,81,4]]],
+ ['G',[[0,83,2],[2,86,2],[4,86,4],[8,83,2],[10,79,2],[12,83,4]]],
+ ['E',[[0,80,2],[2,83,2],[4,88,4],[8,86,2],[10,83,2],[12,80,4]]],
+ ['Dm',[[0,81,4],[4,77,2],[6,81,2],[8,86,4],[12,84,2],[14,81,2]]],
+ ['Am',[[0,84,4],[4,81,2],[6,84,2],[8,88,4],[12,86,2],[14,84,2]]],
+ ['F',[[0,89,4],[4,84,2],[6,81,2],[8,84,4],[12,81,2],[14,77,2]]],
+ ['C',[[0,79,4],[4,84,4],[8,88,4],[12,84,4]]],
+ ['Dm',[[0,86,2],[2,89,2],[4,86,2],[6,81,2],[8,86,2],[10,89,2],[12,86,4]]],
+ ['F',[[0,84,2],[2,89,2],[4,84,2],[6,81,2],[8,89,6],[14,88,2]]],
+ ['E',[[0,88,2],[2,83,2],[4,80,2],[6,83,2],[8,88,2],[10,83,2],[12,80,2],[14,83,2]]],
+ ['E',[[0,80,8],[8,83,4],[12,80,2],[14,76,2]]]];
+const bars=[];
+QA.forEach(([c,m,cut],i)=>bars.push({k:'A',bpm:58,c:CH[c],m,cut:!!cut,n:i}));
+bars.push({k:'R',bpm:168,c:CH.E,n:0},{k:'R',bpm:168,c:CH.E,n:1});
+const LOOP=bars.length;   /* 一周したら、ここ(③の頭)から繰り返す */
+QB.forEach(([c,m],i)=>bars.push({k:'B',bpm:168,c:CH[c],m,n:i}));
+const RUN=[57,59,60,62,64,65,68,69,71,72,74,76,77,80,81,83,84,86,88,89,92,93,95,96];
+const ARP=[1,2,3,4,5,4,3,2];
+const play=(B,st,t,sd,lp)=>{
+ const c=B.c;
+ if(B.k=='A'){
+  const lim=B.cut?12:16;
+  if(st<lim)for(const[s,m,l]of B.m)if(s==st){const d=sd*Math.min(l,lim-st)*.97;tone(t,mf(m),d,'triangle',.17,.04,.18,8);tone(t,mf(m+12),d,'sine',.025,.04,.2)}
+  if(st<lim&&st%2==0)tone(t,mf(c[ARP[st>>1]]),sd*3.4,'sine',.07,.006,.3);
+  if(st==0){tone(t,mf(c[0]),sd*(B.cut?12:15),'triangle',.2,.05,B.cut?.05:.4);[2,3,4].forEach(k=>tone(t,mf(c[k]),sd*(B.cut?12:16),'sine',.035,.3,B.cut?.05:.6))}
+  if(st==8&&!B.cut)tone(t,mf(c[5]+12),sd*8,'sine',.022,.01,.6);
+ }else if(B.k=='R'){
+  if(B.n==0){
+   if(st%2==0){const i=st>>1;tone(t,mf(RUN[i]),sd*2.2,'sawtooth',.03+.004*i,.004,.05)}
+   if(st==0||st==8)kick(t,.4);
+   if(st>=8&&st%2==0)nzs(t,.1,.1+.02*((st-8)>>1),1800,1);
+   if(st==0)tone(t,mf(28),sd*30,'sawtooth',.035,.5,.2);
+  }else{
+   if(st<15){const i=8+st;tone(t,mf(RUN[i]),sd*1.4,'sawtooth',.045+.004*st,.003,.04);tone(t,mf(RUN[i]-12),sd*1.4,'square',.025,.003,.04);nzs(t,.07,.12+.016*st,1800,1)}
+   if(st%4==0&&st<15)kick(t,.42);
+  }
+ }else{
+  const n=B.n,bass=mf(c[0]);
+  for(const[s,m,l]of B.m)if(s==st){const d=sd*l*.93;tone(t,mf(m),d,'sawtooth',.06,.008,.06);tone(t,mf(m),d,'p125',.045,.008,.06);if(lp>0)tone(t,mf(m-12),d,'square',.03,.008,.06)}
+  if(st%2==0)tone(t,(st%8==6||st==14)?bass*2:bass,sd*1.9,'triangle',.24,.004,.05);
+  if(st%4==0)tone(t,bass,sd*1.5,'sawtooth',.05,.004,.05);
+  tone(t,mf(c[ARP[st%8]]+12),sd*1.1,'square',.026,.003,.04);
+  if(st==0||st==6||st==10)[2,3,4].forEach(k=>tone(t,mf(c[k]),sd*(st==0?3:1.4),'sawtooth',.03,.004,.06));
+  const fill=(n==7||n==15)&&st>=12;
+  if(st%4==0)kick(t,.42);
+  if(st==4||st==12||fill)nzs(t,fill?.08:.14,fill?.18:.22,1800,1);
+  if(st%2==0)nzs(t,.04,.06,7000,0);
+  if(st==14&&!fill)nzs(t,.12,.07,6000,0);
+  if(st==0&&(n==0||n==8)){nzs(t,.9,.14,5000,0);if(n==0){kick(t,.6);tone(t,mf(28),sd*6,'sine',.3,.005,.3)}}
+ }};
+let SG=null;
+const songSched=()=>{
+ if(!AC||!CUR||!CUR.song)return;
+ if(!SG||SG.cur!==CUR)SG={cur:CUR,bar:0,st:0,loop:0};
+ while(NEXT<AC.currentTime+.3){
+  const B=bars[SG.bar],sd=60/B.bpm/4;
+  play(B,SG.st,NEXT,sd,SG.loop);
+  NEXT+=sd;SG.st++;
+  if(SG.st>=16){SG.st=0;SG.bar++;if(SG.bar>=bars.length){SG.bar=LOOP;SG.loop++}}}};
+TK.lethe3={bpm:168,root:57,sc:'m',song:1};
+{const _s=sched;sched=function(){if(CUR&&CUR.song)return songSched();return _s.apply(this,arguments)}}
+{const _b=bgmSet;bgmSet=function(n){const was=NAME;const r=_b.apply(this,arguments);if(NAME!==was)SG=null;return r}}
+/* 戦闘中の曲の選び方:第一形態=ボス戦の曲、第二形態=ガルバドス戦と同じ曲(従来どおり)、第三形態=オリジナル曲 */
+{const _bs=bgmSel;bgmSel=function(){
+  if(mode=='b'&&typeof BS!='undefined'&&BS){
+   if(BS.e){   /* ふつうの1対1の戦闘 */
+    if(BS.hp()>0){if(BS.e.n===NB1)return bgmSet('boss');if(BS.e.n===NB3)return bgmSet('lethe3')}
+   }else if(BS.pb&&!BS.won){   /* レオンが仲間にいる戦闘(敵は BS.pb にボス名が入る) */
+    if(BS.pb===NB1)return bgmSet('boss');if(BS.pb===NB3)return bgmSet('lethe3')}}
+  return _bs.apply(this,arguments)}}
+}
+
+/* ===== 形態変化の効果音(Web Audioで合成。ピッチの変化・フィルターの開閉・金属の倍音・残響を重ねて、厚みと奥行きを出す) =====
+   65:第一→第二形態(低い唸り→せり上がる緊張→衣が裂ける→衝撃→闇の和音と余韻)
+   66:第二→第三形態(デジタルなひび割れ→音が失われる下降→白い空白への吸いこみ→全面が白くなって静かに現れる)
+   ・設定の「効果音音量」とミュート(Nキー)に連動。スキップしたときは音もすぐ消える */
+{
+let REVB=null;
+const seVol=()=>{try{const c=JSON.parse(localStorage.getItem('wsset90')||'{}');return (c.se==null?7:Math.max(0,Math.min(10,c.se|0)))/7}catch(e){return 1}};
+const revBuf=()=>{if(REVB)return REVB;const sr=AC.sampleRate,len=Math.floor(sr*2.6),b=AC.createBuffer(2,len,sr);
+ for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/len;lp+=((Math.random()*2-1)-lp)*(.36-.3*t);d[i]=lp*Math.pow(1-t,2.2)*(i<sr*.02?i/(sr*.02):1)*2.4}}
+ return REVB=b};
+const chain=()=>{
+ const out=AC.createGain(),comp=AC.createDynamicsCompressor(),dry=AC.createGain(),wet=AC.createGain(),bus=AC.createGain(),cv=AC.createConvolver();
+ comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.25;
+ dry.gain.value=.9;wet.gain.value=.5;cv.buffer=revBuf();
+ bus.connect(dry);bus.connect(cv);cv.connect(wet);dry.connect(comp);wet.connect(comp);comp.connect(out);out.connect(MG);
+ return{bus,out}};
+const env=(gn,t,pts)=>{const p=gn.gain;p.setValueAtTime(0,t);pts.forEach(([dt,v])=>p.linearRampToValueAtTime(v,t+dt))};
+const outTo=(bus,last,o)=>{if(o&&o.pan!=null&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));last.connect(p);last=p}last.connect(bus)};
+const osc=(bus,type,f0,f1,t,d,pts,o)=>{o=o||{};const s=AC.createOscillator(),gn=AC.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);
+ if(f1&&f1!==f0)s.frequency.exponentialRampToValueAtTime(f1,t+d);if(o.det)s.detune.value=o.det;
+ env(gn,t,pts);s.connect(gn);let last=gn;
+ if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.Q.value=o.q||1;f.frequency.setValueAtTime(o.lp[0],t);if(o.lp[1]!==o.lp[0])f.frequency.exponentialRampToValueAtTime(o.lp[1],t+d);gn.connect(f);last=f}
+ outTo(bus,last,o);s.start(t);s.stop(t+d+.05)};
+const nz=(bus,t,d,pts,o)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=NB;s.loop=true;
+ f.type=o.type||'bandpass';f.Q.value=o.q||1;f.frequency.setValueAtTime(o.f0,t);if(o.f1)f.frequency.exponentialRampToValueAtTime(o.f1,t+d);
+ env(gn,t,pts);s.connect(f);f.connect(gn);outTo(bus,gn,o);s.start(t,Math.random()*.5);s.stop(t+d+.05)};
+const R=(a,b)=>a+Math.random()*(b-a);
+/* 第一→第二形態 */
+const se65=(bus,T)=>{
+ osc(bus,'sawtooth',49,98,T,1.46,[[0,0],[1.2,.2],[1.46,0]],{lp:[140,900],q:4});
+ osc(bus,'sawtooth',49,98,T,1.46,[[0,0],[1.2,.16],[1.46,0]],{lp:[140,900],q:4,det:9,pan:-.3});
+ osc(bus,'sine',49,98,T,1.46,[[0,0],[1.2,.34],[1.46,0]]);
+ [-12,12].forEach((dt,i)=>osc(bus,'sawtooth',220,880,T+.1,1.36,[[0,0],[1.0,.07],[1.36,0]],{lp:[400,5200],q:2,det:dt,pan:i?.55:-.55}));
+ nz(bus,T,1.46,[[0,0],[1.25,.3],[1.46,0]],{f0:300,f1:6500,q:3});
+ nz(bus,T+.3,1.16,[[0,0],[1.1,.22],[1.16,0]],{type:'highpass',f0:4200});
+ [[0,.3],[.55,.38],[.95,.46],[1.25,.55],[1.4,.62]].forEach(([dt,g])=>osc(bus,'sine',85,45,T+dt,.2,[[0,0],[.01,g],[.2,0]]));
+ for(let i=0;i<16;i++)nz(bus,T+1.0+i*.028+R(0,.02),.05,[[0,0],[.004,R(.14,.24)],[.05,0]],{f0:R(1200,3800),q:1.5,pan:R(-.7,.7)});
+ const H=T+1.46;
+ osc(bus,'sine',130,32,H,1.1,[[0,0],[.005,.95],[1.1,0]]);
+ osc(bus,'sine',66,28,H,1.4,[[0,0],[.01,.6],[1.4,0]]);
+ osc(bus,'sawtooth',110,40,H,.5,[[0,0],[.005,.5],[.5,0]],{lp:[2000,150],q:2});
+ nz(bus,H,.12,[[0,0],[.002,.8],[.12,0]],{type:'highpass',f0:2500});
+ nz(bus,H,1.0,[[0,0],[.01,.55],[1.0,0]],{type:'lowpass',f0:5000,f1:200});
+ [[1,.18],[2.76,.12],[5.4,.08],[8.93,.05],[13.3,.03]].forEach(([r,g],i)=>osc(bus,'sine',196*r,196*r,H,2.2,[[0,0],[.003,g],[1.1,g*.3],[2.2,0]],{pan:(i%2?1:-1)*(.15+i*.12)}));
+ nz(bus,H+.02,1.3,[[0,0],[.03,.4],[1.3,0]],{f0:7000,f1:250,q:1.5});
+ [[73.4,0],[110,7],[174.6,-6],[220,5],[293.7,-8]].forEach(([f,dt],i)=>osc(bus,'sawtooth',f,f,H+.04,1.3,[[0,0],[.35,.05],[1.3,0]],{lp:[500,1800],q:1,det:dt,pan:(i-2)*.25}));
+ [1568,2093,2637,3136].forEach((f,i)=>osc(bus,'sine',f,f,H+.04,1.3,[[0,0],[.02,.035],[1.3,0]],{pan:(i%2?1:-1)*(.3+i*.1)}))};
+/* 第二→第三形態 */
+const se66=(bus,T)=>{
+ for(let i=0;i<70;i++){const dt=2.0*Math.pow(i/70,1.25);
+  nz(bus,T+dt,R(.02,.04),[[0,0],[.002,R(.12,.24)],[.04,0]],{type:'highpass',f0:R(3000,9000),pan:R(-.8,.8)});
+  if(i%4==0)osc(bus,'square',R(600,3000),0,T+dt,.03,[[0,0],[.002,.04],[.03,0]],{pan:R(-.5,.5)})}
+ for(let i=0;i<24;i++)osc(bus,'square',Math.random()<.3?164.8:82.4,0,T+i*.065,.04,[[0,0],[.004,.08],[.04,0]],{lp:[1500,1500]});
+ osc(bus,'sawtooth',110,41,T,2.2,[[0,0],[.3,.15],[1.8,.19],[2.2,0]],{lp:[900,120],q:3});
+ osc(bus,'sine',55,28,T,2.2,[[0,0],[.4,.3],[1.8,.34],[2.2,0]]);
+ [.35,.7,1.05].forEach(dt=>{nz(bus,T+dt,.09,[[0,0],[.002,.45],[.09,0]],{type:'highpass',f0:1800});osc(bus,'sine',200,60,T+dt,.15,[[0,0],[.003,.3],[.15,0]])});
+ nz(bus,T+.9,1.34,[[0,0],[.9,.4],[1.34,.1]],{f0:5500,f1:160,q:4});
+ [220,329.6,440,659.3,880].forEach((f,i)=>osc(bus,'sine',f,f,T+.8,1.46,[[0,0],[1.3,.1],[1.46,0]],{pan:(i-2)*.3}));
+ osc(bus,'sine',1000,4500,T+.9,1.34,[[0,0],[1.2,.05],[1.34,0]]);
+ const Q=T+2.26;
+ osc(bus,'sine',62,38,Q,1.0,[[0,0],[.03,.5],[1.0,0]]);
+ [[1760,.1],[2349.3,.07],[2960,.05],[3520,.035]].forEach(([f,g],i)=>osc(bus,'sine',f,f,Q,1.6,[[0,0],[.004,g],[1.6,0]],{pan:(i%2?1:-1)*(.25+i*.15)}));
+ osc(bus,'sine',110,110,Q,.95,[[0,0],[.2,.08],[.95,0]]);
+ osc(bus,'sine',165,165,Q,.95,[[0,0],[.2,.06],[.95,0]])};
+window.__formSE=k=>{
+ if(!AC||!MG||!NB)return null;const vol=seVol();if(vol<=0)return null;
+ try{if(AC.state==='suspended')AC.resume()}catch(e){}
+ const C=chain(),n=AC.currentTime,T=n+.03;
+ C.out.gain.setValueAtTime(0,n);C.out.gain.linearRampToValueAtTime(vol*.85,n+.03);
+ (k==65?se65:se66)(C.bus,T);
+ setTimeout(()=>{try{C.out.disconnect()}catch(e){}},9000);
+ return()=>{try{const m=AC.currentTime;C.out.gain.cancelScheduledValues(m);C.out.gain.setValueAtTime(C.out.gain.value,m);C.out.gain.linearRampToValueAtTime(0,m+.25);setTimeout(()=>{try{C.out.disconnect()}catch(e){}},600)}catch(e){}}};
+}
+
+/* ===== 形態変化の演出(クリックで切り替わるだけでなく、モーションを付ける) =====
+   第一→第二形態:黒衣が震え、紫のオーラと粒子が集まり、閃光とともにローブがはじけて素顔があらわれる(衝撃波つき)
+   第二→第三形態:画面が乱れてひび割れ、白い空白が広がって全体を飲みこみ、そこから第三形態が現れる
+   ・会話の途中に、番号65(第一→第二)・66(第二→第三)の「演出ページ」を差しこんで流す。演出中は「スキップ」できる */
+{
+let tok=0;const W=480,H=352,CX=240,CY=176;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const rnd=i=>((Math.sin(i*127.1+11)*43758.5)%1+1)%1;
+const snap=k=>{pscene(k);const cv=g.canvas,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c};
+const shake=a=>[(Math.random()-.5)*2*a,(Math.random()-.5)*2*a];
+const white=a=>{if(a>0){g.fillStyle=`rgba(255,255,255,${Math.min(1,a)})`;g.fillRect(0,0,W,H)}};
+const drawZ=(img,dx,dy,s)=>{g.save();g.translate(CX+dx,CY+dy);g.scale(s,s);g.translate(-CX,-CY);g.drawImage(img,0,0,W,H);g.restore()};
+/* 第一→第二:衣がはじけて素顔があらわれる */
+const f12=(A,B,t)=>{
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ if(t<.52){
+  const p=t/.52,[dx,dy]=shake(2+9*p*p);
+  drawZ(A,dx,dy,1+.07*p);
+  const gr=g.createRadialGradient(CX,CY+10,10,CX,CY+10,60+250*p);gr.addColorStop(0,`rgba(190,120,255,${.6*p})`);gr.addColorStop(1,'rgba(190,120,255,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(let i=0;i<46;i++){const a=rnd(i)*6.283,r=(120+rnd(i+9)*260)*(1-ease(p))+14;g.fillStyle=`rgba(${i%3?210:255},${i%3?160:230},255,${.25+.6*p})`;const s=2+(i%3);g.fillRect(CX+Math.cos(a)*r,CY+Math.sin(a)*r*.8,s,s)}
+  white((t-.36)/.16);
+ }else{
+  const p=(t-.52)/.48,[dx,dy]=shake(9*(1-p));
+  drawZ(B,dx,dy,1.1-.1*ease(p));
+  const rr=20+520*ease(p);
+  g.lineWidth=14*(1-p)+2;g.strokeStyle=`rgba(230,190,255,${.9*(1-p)})`;g.beginPath();g.arc(CX,CY,rr,0,6.283);g.stroke();
+  g.lineWidth=4;g.strokeStyle=`rgba(255,255,255,${.8*(1-p)})`;g.beginPath();g.arc(CX,CY,rr*.82,0,6.283);g.stroke();
+  for(let i=0;i<50;i++){const a=rnd(i+20)*6.283,r=30+(60+rnd(i+3)*300)*ease(p);g.fillStyle=`rgba(${i%2?255:210},${i%2?230:170},255,${.9*(1-p)})`;const s=2+(i%3);g.fillRect(CX+Math.cos(a)*r,CY+Math.sin(a)*r*.8,s,s)}
+  white(1-p*1.6);
+ }};
+/* 第二→第三形態:ひび割れ、白い空白に飲みこまれる */
+const f23=(A,B,t)=>{
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ if(t<.7){
+  const p=t/.7,n=22,hh=H/n,kx=A.height/H,fr=Math.floor(t*30);
+  for(let i=0;i<n;i++){const off=(rnd(i*7+fr)-.5)*2*(3+60*p*p)*(rnd(i+3+fr)<.6?1:.2);g.drawImage(A,0,i*hh*kx,A.width,hh*kx,off,i*hh,W,hh+1)}
+  g.strokeStyle=`rgba(255,255,255,${.4+.5*p})`;g.lineWidth=2;
+  for(let c=0;c<9;c++){let a=rnd(c+40)*6.283,x=CX,y=CY+30;const st=(30+300*p)/8;g.beginPath();g.moveTo(x,y);for(let s=0;s<8;s++){a+=(rnd(c*13+s)-.5)*.9;x+=Math.cos(a)*st;y+=Math.sin(a)*st;g.lineTo(x,y)}g.stroke()}
+  const rad=ease(Math.max(0,(p-.25)/.75))*520;
+  if(rad>1){const gr=g.createRadialGradient(CX,CY,rad*.6,CX,CY,rad);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(CX,CY,rad,0,6.283);g.fill()}
+  white(.25*p);
+  for(let i=0;i<30;i++){g.fillStyle=`rgba(255,255,255,${.3+.5*p})`;g.fillRect((rnd(i)*W+t*200*(1+i%3))%W,H-((rnd(i+5)*H+t*300*(1+i%4))%H),2+i%3*2,2+i%3*2)}
+  white(ease((t-.58)/.12));
+ }else{
+  const p=(t-.7)/.3;
+  g.drawImage(B,0,0,W,H);
+  white(1-ease(p));
+  for(let r=0;r<3;r++){g.strokeStyle=`rgba(255,255,255,${.5*(1-p)})`;g.lineWidth=2;g.beginPath();g.arc(CX,CY,(1-p)*(120+r*80)+10,0,6.283);g.stroke()}
+ }};
+window.__formAnim=(k,done)=>{
+ const my=++tok;let ended=0,A,B;
+ try{if(k==65){A=snap(60);B=snap(61)}else{A=snap(61);B=snap(62)}}catch(e){return done()}
+ const dur=k==65?2800:3200,t0=performance.now(),fn=k==65?f12:f23;
+ let stopSE=null;try{stopSE=window.__formSE?window.__formSE(k):null}catch(e){}
+ const end=sk=>{if(ended||tok!==my)return;ended=1;if(sk===true&&stopSE)stopSE();try{pscene(k==65?61:62)}catch(e){}ui('');done()};
+ ui('<span style="opacity:.6">…</span>',[['スキップ',()=>end(true)]]);
+ const frame=now=>{if(ended||tok!==my)return;const t=(now-t0)/dur;if(t>=1)return end();
+  try{g.save();fn(A,B,Math.max(0,t));g.restore()}catch(e){try{g.restore()}catch(e2){}return end()}
+  requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)};
+}
+
+/* ===== 7. 真のラスボス:レーテ(悲しい過去・感動の演出は入れない。「すべてを忘れさせて支配する」黒幕) ===== */
+const N2='忘却の王レーテ',LT='レーテ';
+CSP.push(pg=>{ /* 戦いの前(黒衣のレーテ):ガルバドスの伝言 */
+  if(!tx(pg,0).includes('玉座の間。黒いローブをまとった人影')||pg.length<3)return null;
+  return ins(pg,3,[
+   [60,'？？？','「ガルバドスは倒れたか。…駒は、いくらでも替えがきく。惜しむほどのものではない。」'],
+   [60,'？？？','「だが、お前たちはここまで来た。ならば、私自身が相手をしよう。」'],
+   [60,'？？？','「私は、すべての世界から知識を奪い、すべてを忘れさせる。知識なき世界は、疑わず、逆らわず、ただ私に従う。」']])});
+CSP.push(pg=>{ /* 第二形態:国が滅んだ話をやめ、支配の狙いに */
+  if(!tx(pg,0).includes('黒衣の王レーテが、ゆっくりと片手をあげた'))return null;
+  const i=find(pg,'その国は、ある朝、すべてを忘れて滅んだ');if(i<0)return null;
+  const q=pg.slice();q[i]=[q[i][0],q[i][1],'「…その知識ごと、お前たちを忘却の彼方へ送ってやろう。」'];
+  const f=q.findIndex(p=>p&&p[0]===61);if(f>=0)q.splice(f,0,[65,'','']);   /* 素顔があらわれる前に、変身の演出 */
+  const k=find(q,'かつて私は、知識の国の王だった');if(k>=0)q[k]=[q[k][0],q[k][1],'「知識など、あるから争いが生まれ、疑いが生まれる。すべて忘れさせれば、世界は私のものになるのだ。」'];   /* 「知識の国の王」の一文も削除 */
+  return q});
+CSP.push(pg=>{ /* 第三形態へ:「あの国の名を」の悲しい台詞をやめる */
+  if(!tx(pg,0).includes('まだだ。私は、まだ終われない')||pg.length<3)return null;
+  const q=pg.slice();
+  const a=find(q,'私は…ただ、あの国の…名を…');if(a>=0)q[a]=[q[a][0],q[a][1],'「ぐ…ぐああああ! 力が…私の力が、制御できぬ…!」'];
+  const b=q.findIndex(p=>p&&typeof p[2]=='string'&&p[2].includes('“忘れたい”という、レーテの長い長い願い'));
+  if(b>=0)q[b]=[q[b][0],q[b][1],'“すべてを忘れさせる”という、レーテの強すぎる力。それに引き寄せられるように、世界の外にある白い空白が、彼を飲みこんでいく。'];
+  const f=q.findIndex(p=>p&&p[0]===62);if(f>=0)q.splice(f,0,[66,'','']);   /* 白い空白に飲みこまれる演出 */
+  return q});
+CSP.push(pg=>{ /* 撃破:よくある断末魔 */
+  const a=find(pg,'すべてを忘れたかったのは、本当は、私自身だったのかもしれぬな');if(a<0)return null;
+  const q=pg.slice();q[a]=[q[a][0],q[a][1],'「ぐ…ぐああああ! 馬鹿な…この私が、知識などに…!」'];
+  const b=find(q,'その名を、覚えていてくれる者が');
+  if(b>=0)q[b]=[q[b][0],q[b][1],'「世界を…すべて忘れさせる…私の野望が…こんなところで……!」'];
+  return q});
+CSP.push(pg=>{ /* 決着のあと:会話は残すが、感動系ではなく断末魔の続き */
+  if(!tx(pg,0).includes('忘却界に、朝がきた'))return null;const nm=NM();
+  return[
+   [63,'','——忘却界に、朝がきた。'],
+   [63,'','長いあいだ閉ざされていた空に、うすい金色の光が走る。星々が、ひとつ、またひとつと、夜空に灯りなおしていく。'],
+   [61,LT,'「ぐ…ぐぅ…! まだ…消えるわけには…。だが、この体では、もう…」'],
+   [63,nm,'「終わりだ、レーテ。奪った知識は、すべて返してもらう。」'],
+   [61,LT,'「おのれ…人間め…! 私が消えようと…知識など、また奪われるだけだ…ぐああああ!」'],
+   [63,'','レーテの体は黒い霧となって崩れ、断末魔とともに、玉座の間から消え去った。'],
+   [63,'','黒い霧は、夜明けの光にかき消されていった。']]});
+CSP.push(pg=>{ /* 帰還:セレナの「泣き声」の台詞をやめ、レオンの台詞を「相棒」に */
+  if(!tx(pg,0).includes('忘却界の人々は、ひとり、またひとりと'))return null;const q=pg.slice();
+  const s=find(q,'霧のなかの泣き声は、もう聞こえなくなったわ');
+  if(s>=0)q[s]=[q[s][0],q[s][1],'「おかえりなさい、お兄様。…霧が晴れて、みんなの記憶も戻ってきているわ。」'];
+  const l=find(q,'結局お前に全部持っていかれたな');
+  if(l>=0)q[l]=[74,'騎士レオン','「やれやれ、結局お前に全部持っていかれたな。…でもまあ、悪くない気分だ、相棒。」'];
+  return q});
+})();
+/* ===== v107 patch: レーテ撃破後のエンディング作り直し =====
+   ・「朝が来た」ナレーションの後のレーテのセリフ(と主人公の返事)を削除
+   ・夜明けの場面を動く背景に(星が消え、朝日がのぼり、光の粒がただよう)
+   ・帰還の場面を増やし、最後にスタッフロール風のエンドロール(朝焼けの空+旅の記録)を追加
+   貼る場所:ファイル最後の「})();」の次の行(閉じスクリプトタグの直前)。一番最後に貼ること */
+(()=>{
+if(window.__LT107)return;window.__LT107=1;
+const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+const mx=(a,b,p)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*p)).join(',')+')'};
+const rn=i=>((Math.sin(i*127.1+11)*43758.5)%1+1)%1;
+let tok=0,cur=0;
+
+/* 朝焼けの空(p=0:夜 → p=1:朝) */
+const sky=(p,t)=>{const x=g;
+ let q=x.createLinearGradient(0,0,0,352);
+ q.addColorStop(0,mx('#0a0820','#3a2a6a',p));q.addColorStop(.55,mx('#1a1030','#e8946a',p));q.addColorStop(1,mx('#2a1840','#ffe3a0',p));
+ x.fillStyle=q;x.fillRect(0,0,480,352);
+ for(let i=0;i<70;i++){const a=(1-p)*(.5+.5*Math.sin(t*2+i));x.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';x.fillRect(rn(i)*480,rn(i+9)*230,i%6?1:2,i%6?1:2)}
+ const sx=240,sy=310-p*160;
+ q=x.createRadialGradient(sx,sy,6,sx,sy,190);q.addColorStop(0,'rgba(255,240,190,'+(.9*p).toFixed(2)+')');q.addColorStop(1,'rgba(255,200,120,0)');
+ x.fillStyle=q;x.fillRect(0,0,480,352);
+ x.save();x.translate(sx,sy);x.rotate(t*.05);
+ for(let i=0;i<12;i++){x.rotate(.5236);x.fillStyle='rgba(255,236,170,'+(.09*p).toFixed(3)+')';x.beginPath();x.moveTo(0,0);x.lineTo(-18,-430);x.lineTo(18,-430);x.fill()}
+ x.restore();
+ x.fillStyle=mx('#ffb060','#fff6c8',p);x.beginPath();x.arc(sx,sy,30,0,6.283);x.fill();
+ x.fillStyle=mx('#0c0618','#2a1a34',p);
+ [[170,250,30,64],[215,230,50,84],[270,255,30,59]].forEach(([a,b,w,h])=>{x.fillRect(a,b,w,h);x.fillRect(a,b-8,6,8);x.fillRect(a+w-6,b-8,6,8)});
+ x.beginPath();x.moveTo(215,230);x.lineTo(240,198);x.lineTo(265,230);x.fill();
+ x.fillStyle=mx('#120a22','#3a2440',p);
+ x.beginPath();x.moveTo(0,352);x.lineTo(0,304);x.quadraticCurveTo(120,272,240,306);x.quadraticCurveTo(360,330,480,296);x.lineTo(480,352);x.fill();
+ for(let i=0;i<36;i++){const a=(.35+.5*Math.sin(t*2+i*1.7))*Math.min(1,p*2+.25);
+  x.fillStyle='rgba(255,232,140,'+Math.max(0,a).toFixed(2)+')';
+  x.fillRect(rn(i)*480+Math.sin(t+i)*14,352-((rn(i+4)*352+t*(14+i%5*6))%352),2,2)}};
+
+/* 夜明けの場面(63) */
+const dawn=t=>{const q=Math.min(1,t/9);sky(1-Math.pow(1-q,2),t)};
+
+/* エンドロール(67):朝焼けの空の上を、旅の記録がゆっくり流れる */
+const roll=t=>{const x=g;sky(1,t);
+ const lit=(P.lit||[]).length,G='#ffe08a',W='#ffffff',S='#f4d8a0';
+ const L=[['WORLD SAVIOR',26,G],['— 忘却の王を倒した者たち —',13,W],['',26],
+  ['勇者',12,S],[P.nm,19,W],['',12],['騎士',12,S],['レオン',19,W],['',12],['王女',12,S],['セレナ',19,W],['',12],
+  ['宮廷賢者',12,S],['ミルド',19,W],['',12],['国王',12,S],['レグナス',19,W],['',30],
+  ['旅の記録',13,G],['クリア Lv '+P.lv,16,W],['倒した敵 '+P.kills+'体',16,W],['知識の灯 '+lit+'/15',16,W],['',30],
+  ['知識は、分かち合う者のもとで灯りつづける。',13,W],['',30],['THE END',28,G]];
+ let cum=0;const pos=L.map(l=>{const y=cum;cum+=l[1]+14;return y});
+ const last=pos.length-1,off=Math.min(t*26,352+pos[last]-188);
+ x.fillStyle='rgba(10,6,24,.3)';x.fillRect(0,0,480,352);
+ x.textAlign='center';
+ L.forEach((l,i)=>{if(!l[0])return;const y=352+pos[i]-off;if(y<-30||y>390)return;
+  x.font=l[1]+'px '+FN;x.fillStyle='rgba(0,0,0,.6)';x.fillText(l[0],241,y+1);x.fillStyle=l[2];x.fillText(l[0],240,y)});
+ x.textAlign='left';
+ let f=x.createLinearGradient(0,0,0,70);f.addColorStop(0,'rgba(10,6,24,.85)');f.addColorStop(1,'rgba(10,6,24,0)');x.fillStyle=f;x.fillRect(0,0,480,70);
+ f=x.createLinearGradient(0,290,0,352);f.addColorStop(0,'rgba(10,6,24,0)');f.addColorStop(1,'rgba(10,6,24,.85)');x.fillStyle=f;x.fillRect(0,290,480,62)};
+
+const run=k=>{const my=++tok,t0=performance.now();
+ const fr=now=>{if(my!==tok||(mode!='pro'&&mode!='end'))return;
+  try{g.save();(k==63?dawn:roll)((now-t0)/1000);g.restore()}catch(e){try{g.restore()}catch(e2){}return}
+  requestAnimationFrame(fr)};
+ requestAnimationFrame(fr)};
+{const _p=pscene;pscene=function(k){
+  if(k===63||k===67){if(cur===k)return;tok++;cur=k;return run(k)}
+  tok++;cur=0;return _p.apply(this,arguments)}}
+
+/* エンディングの会話文(レーテのセリフは入れない) */
+const EP1=()=>[
+ [63,'','——忘却界に、朝が来た。'],
+ [63,'','長いあいだ閉ざされていた空に、うすい金色の光が走る。星々が、ひとつ、またひとつと、夜空に灯りなおしていく。'],
+ [63,'','レーテの姿は黒い霧となって崩れ、夜明けの光の中へかき消えていった。']];
+const EP2=()=>{const nm=P.nm;return[
+ [63,'','忘却界の人々が、ひとり、またひとり、自分の名前を思い出していった。'],
+ [63,'','街角で、子どもが笑う。誰かが、忘れていた歌を口ずさむ。奪われていた“知識”が、光となって、世界じゅうに降りそそいだ。'],
+ [63,'','闇に閉ざされていた町や城にも、朝の鐘が鳴りひびく。人々は窓を開け、はじめて見るような青い空を見上げた。'],
+ [3,'','こうして王子は、次元の門をくぐり、アテナイへ帰還した。'],
+ [2,'国王レグナス',`「よくやった、${nm}。お前は、二度もこの国を救った。我が誇りだ。」`],
+ [2,'王女セレナ','「おかえりなさい、お兄様。…霧が晴れて、みんなの記憶も戻ってきているわ。」'],
+ [74,'騎士レオン','「やれやれ、結局お前に全部持っていかれたな。…でもまあ、悪くない気分だ、相棒。」'],
+ [2,'宮廷賢者ミルド','「王子。知識は、奪われても、忘れられても、また灯すことができる。あなたは、それを示されました。」'],
+ [3,'','ヒノモト村では、あの夜から文字を忘れていた人々が、ひさしぶりに本を開いていた。ゆっくりと、一文字ずつ、声に出して。'],
+ [67,'','こうして、忘却の王レーテをめぐる長い物語は、静かに幕を下ろした。'],
+ [67,'','知識の光は、これからも、分かち合う者のもとで、灯りつづける。']]};
+{const _c=cs;cs=function(pg,done){let q=pg;
+ try{const a=Array.isArray(pg)&&pg[0]&&pg[0][2];
+  if(typeof a=='string'){if(a.includes('忘却界に、朝がきた'))q=EP1();else if(a.includes('忘却界の人々は、ひとり、またひとりと'))q=EP2()}}catch(e){}
+ return _c.call(this,q,done)}}
+})();
+
+
+/* ===== v108 patch: 忘却界の4ダンジョン攻略後に「光が戻る」/ 新BGM / 玉座の封印の説明を町に追加 =====
+   ・影這いの洞窟・逆さの尖塔・忘却の墓所・虚ろの深淵の4つを倒すと、忘却界のフィールドが元の世界のような明るさに戻る
+   ・そのときフィールドで流れる曲を、アップテンポなオリジナル曲(16小節ループ)に切りかえる
+   ・「4つのダンジョンを倒さないとレーテの玉座に入れない」という説明を、忘却界の町に追加
+       - 最初の村「ノクス村」に初めて着いたとき、村の長老が説明する(1回だけ)
+       - 忘却界の「物知りな人」に話しかけると、封印の説明と残りのダンジョンの方角を教えてくれる
+   貼る場所:ファイル最後の「})();」の次の行(閉じスクリプトタグの直前)。 */
+(()=>{
+if(window.__V108)return;window.__V108=1;
+const ND=window.__ND,IDS=[21,22,23,24];
+const bright=()=>!!(P&&P.dk&&Array.isArray(P.cl)&&IDS.every(i=>P.cl.includes(i)));
+window.__dkBright=bright;
+
+/* ---- 1) 戦闘の背景:忘却界のフィールドでの戦闘も、明るい背景にする(ダンジョンの中は暗いまま) ---- */
+{const _bd=bdraw;bdraw=function(){
+ if(bright()&&mode=='b'&&!(TW&&TW.dg)){const d=P.dk;P.dk=0;try{return _bd.apply(this,arguments)}finally{P.dk=d}}
+ return _bd.apply(this,arguments)}}
+
+/* ---- 2) 光が戻る場面(ダンジョンから出てフィールドに戻ったとき1回だけ) ---- */
+{const _g=goMap;goMap=function(t){
+ if(bright()&&!P.dkLight&&mode!='end'&&mode!='pro'){
+  P.dkLight=1;const a=arguments,self=this;
+  return cs([
+   [4,'','四つの闇の守護者が、すべて倒れた——。'],
+   [4,'','忘却界をおおっていた闇が、ゆっくりとほどけていく。'],
+   [4,'','空に、淡い光が戻ってきた。かすかに、風の音も。'],
+   [4,'','(忘却界は、元の世界のような明るさを取りもどした。玉座への封印も、解けたようだ。)']],
+   ()=>_g.apply(self,a))}
+ return _g.apply(this,arguments)}}
+
+/* ---- 3) 町:玉座の封印と4つのダンジョンの説明 ---- */
+/* 3-a) 最初の村ノクス村に初めて着いたとき、長老が説明する */
+{const _e=enter;enter=function(l){
+ if(P&&P.dk&&l&&l.n=='ノクス村'&&!P.nxElder&&mode=='map'){
+  P.nxElder=1;try{save()}catch(e){}
+  const a=arguments,self=this;
+  return cs([
+   [4,'','村の入口に、ひとりの老人が立っていた。ランタンの灯りが、深いしわを照らしている。'],
+   [4,'村の長老','「…客人とは、ひさしぶりじゃ。そなた、忘却の王レーテのもとへ向かうつもりじゃろう。」'],
+   [4,'村の長老','「じゃが、王の玉座は、四つの闇の守護者の力で封じられておる。」'],
+   [4,'村の長老','「影這いの洞窟。逆さの尖塔。忘却の墓所。虚ろの深淵。——この四つのダンジョンの主をすべて倒さねば、玉座への扉は開かぬ。」'],
+   [4,'村の長老','「それと、古い言い伝えがある。四つの守護者が倒れたとき、この世界の闇も晴れる、とな。」'],
+   [4,'村の長老','「どのダンジョンがどこにあるかは、町や村の物知りに聞くとよい。気をつけてゆけ。」']],
+   ()=>{mode='map';return _e.apply(self,a)})}
+ return _e.apply(this,arguments)}}
+
+/* 3-b) 忘却界の「物知りな人」:封印の説明と、残りのダンジョンの方角 */
+{const _t=talkN;talkN=function(o){
+ try{
+  if(P&&P.dk&&o&&o.h&&TW&&TW.l&&ND){
+   const left=IDS.filter(i=>!P.cl.includes(i));
+   if(left.length){
+    const l=TW.l,w='物知りな'+SN[(o.q==null?TW.sd:o.q)%6],
+     list=IDS.map(i=>(P.cl.includes(i)?'◎':'○')+ND[i].n).join('・'),
+     i=left[Math.floor(Math.random()*left.length)],
+     at=LS.find(x=>x.nd==i),
+     way=at?`「${ND[i].n}」は、ここから${dir({x:l.x,y:l.y},at)}の方角じゃ。`:'';
+    return ui(`${w}「レーテ王の玉座は、四つの闇の守護者の力で封じられておる。倒さねば扉は開かぬぞ。<br>${list}<br>残りは${left.length}つ。${way}」`,[['閉じる',tc]])}}
+ }catch(e){}
+ return _t.apply(this,arguments)}}
+
+/* ---- 4) 新BGM「光ふたたび」(忘却界のフィールド。16小節ループ・ハ長調・テンポ150) ----
+   完全オリジナル。軽快な8分ベース+オフビートのコード、きらめく高音のアルペジオ、
+   前半(A)は跳ねる旅立ちの旋律、後半(B)は音域を上げて高らかに歌い上げる */
+TK.dkBright={bpm:150,root:60,sc:'M',bright:1};
+const CH={C:{r:36,t:[60,64,67]},G:{r:43,t:[59,62,67]},Am:{r:45,t:[60,64,69]},Em:{r:40,t:[59,64,67]},F:{r:41,t:[60,65,69]},Dm:{r:38,t:[62,65,69]}};
+const BC=[['C'],['G'],['Am'],['Em'],['F'],['C'],['Dm'],['G'],['F'],['G'],['Em'],['Am'],['F'],['G'],['C'],['C','G']];
+/* [開始の16分音符, MIDIノート, 長さ] */
+const LD=[
+ [[0,79,2],[2,84,2],[4,88,4],[8,86,2],[10,84,2],[12,79,4]],
+ [[0,83,2],[2,86,2],[4,86,4],[8,84,2],[10,83,2],[12,81,2],[14,79,2]],
+ [[0,81,2],[2,84,2],[4,88,4],[8,86,2],[10,84,2],[12,81,4]],
+ [[0,79,2],[2,83,2],[4,88,4],[8,86,4],[12,83,2],[14,79,2]],
+ [[0,81,3],[3,79,1],[4,81,4],[8,84,4],[12,81,2],[14,77,2]],
+ [[0,79,2],[2,76,2],[4,79,4],[8,84,4],[12,88,2],[14,86,2]],
+ [[0,86,3],[3,84,1],[4,81,4],[8,84,2],[10,81,2],[12,77,2],[14,81,2]],
+ [[0,86,2],[2,83,2],[4,79,4],[8,83,2],[10,86,2],[12,79,1],[13,81,1],[14,83,2]],
+ [[0,84,4],[4,81,2],[6,84,2],[8,89,4],[12,88,2],[14,84,2]],
+ [[0,86,4],[4,83,2],[6,86,2],[8,91,4],[12,89,2],[14,86,2]],
+ [[0,88,4],[4,83,2],[6,88,2],[8,91,4],[12,88,2],[14,86,2]],
+ [[0,84,2],[2,88,2],[4,88,4],[8,86,2],[10,84,2],[12,81,4]],
+ [[0,81,2],[2,84,2],[4,89,4],[8,88,2],[10,86,2],[12,84,4]],
+ [[0,83,2],[2,86,2],[4,91,4],[8,89,2],[10,88,2],[12,86,4]],
+ [[0,88,4],[4,84,2],[6,79,2],[8,84,4],[12,88,2],[14,91,2]],
+ [[0,91,2],[2,88,2],[4,84,4],[8,86,2],[10,83,2],[12,79,2],[14,79,2]]];
+const BP=[[0,0],[2,0],[3,12],[4,7],[6,7],[8,0],[10,0],[11,12],[12,7],[14,12]];
+let SQ=null;
+const brightSched=()=>{
+ if(!AC||!CUR||!CUR.bright)return;
+ if(!SQ||SQ.cur!==CUR)SQ={cur:CUR,bar:0,st:0};
+ const sd=60/CUR.bpm/4;
+ while(NEXT<AC.currentTime+.3){
+  const b=SQ.bar,st=SQ.st,t=NEXT,sp=BC[b].length==2,ch=CH[BC[b][sp?(st>>3):0]],B=b>=8;
+  /* 旋律 */
+  for(const[s,m,l]of LD[b])if(s==st){const d=sd*l*.93;tone(t,mf(m),d,'p25',.085,.008,.05,7);if(B)tone(t,mf(m-12),d,'triangle',.05,.008,.05)}
+  /* ベース(はずむ8分) */
+  for(const[s,o]of BP)if(s==st)tone(t,mf(ch.r+o),sd*1.7,'triangle',.23,.006,.05);
+  /* きらめくアルペジオ */
+  if(st%4==2)tone(t,mf(ch.t[[0,1,2,1][(st>>2)&3]]+12),sd*2.2,'sine',.04,.004,.12);
+  /* 裏拍のコード */
+  if(st==6||st==14)ch.t.forEach(n=>tone(t,mf(n),sd*1.4,'square',.02,.004,.05));
+  /* 持続するパッド */
+  if(st==0||(sp&&st==8))ch.t.forEach(n=>tone(t,mf(n-12),sd*(sp?8:16),'sine',.04,.2,.5));
+  /* ドラム */
+  const kk=st==0||st==8||(st==10&&b%4==3);
+  if(kk)kick(t,.4);
+  const fill=(b==7||b==15)&&st>=12;
+  if(st==4||st==12||fill)nzs(t,fill?.08:.14,fill?.18:.22,1800,1);
+  if(st%2==0)nzs(t,.04,.07,7000,0);
+  if(B&&st%2==1)nzs(t,.03,.03,8000,0);
+  if(st==14&&!fill)nzs(t,.1,.06,6000,0);
+  if(st==0&&(b==0||b==8))nzs(t,.8,.09,5000,0);
+  NEXT+=sd;SQ.st++;
+  if(SQ.st>=16){SQ.st=0;SQ.bar=(SQ.bar+1)%16}}};
+{const _s=sched;sched=function(){if(CUR&&CUR.bright)return brightSched();return _s.apply(this,arguments)}}
+{const _b=bgmSet;bgmSet=function(n){const was=NAME;const r=_b.apply(this,arguments);if(NAME!==was)SQ=null;return r}}
+/* フィールドの曲の選び方(忘却界でも、4ダンジョン攻略後は新BGM。それ以外は従来どおり) */
+{const _s=bgmSel;bgmSel=function(){if(mode=='map'&&bright())return bgmSet('dkBright');return _s.apply(this,arguments)}}
+})();
+
+
+/* ===== v109 patch: 目的地の表示を地図のタップ式に / 忘却界の明るい曲を、ゆったり希望の曲調に ===== */
+(()=>{
+if(window.__V109)return;window.__V109=1;
+
+/* ---- 1) フィールド上の「次の目的地」の矢印・名前を出さない ---- */
+tmark=function(){};
+
+/* ---- 2) 世界地図:印(赤=ダンジョン/黄=町・城など)をタップ(クリック)すると、場所の名前が出る ---- */
+let SEL=null;
+const zone=window.__ZONE,openW=()=>!!(P&&(P.p2||(P.cl||[]).includes(4)));
+const marks=()=>{
+ const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22,fog=!!(P&&!P.dk&&!openW()&&typeof zone=='function'),r=[];
+ LS.forEach(l=>{if(!l||l.x==null||l.x<0||!l.n)return;if(fog&&zone(l.x,l.y))return;r.push({l,x:ox+(l.x+.5)*s,y:oy+(l.y+.5)*s})});
+ return r};
+c.addEventListener('click',ev=>{
+ if(mode!=='w'||!P)return;
+ const r=c.getBoundingClientRect();if(!r.width||!r.height)return;
+ const px=(ev.clientX-r.left)/r.width*480,py=(ev.clientY-r.top)/r.height*352;
+ let best=null,bd=18;
+ for(const m of marks()){const d=Math.hypot(m.x-px,m.y-py);if(d<bd){bd=d;best=m}}
+ SEL=best;wmap();wm();ui('')});
+{const _t=tog;tog=function(){SEL=null;return _t.apply(this,arguments)}}
+/* 地図の下の「目的地: ○○」の文字は消す(目的地の輪は残す)。ヒントと、選んだ場所の名前を重ねる */
+{const _wm=wm;wm=function(){
+ const ft=g.fillText;
+ g.fillText=function(t){if(typeof t=='string'&&t.indexOf('目的地:')===0)return;return ft.apply(this,arguments)};
+ try{_wm.apply(this,arguments)}finally{delete g.fillText}
+ if(mode!=='w')return;
+ g.save();g.textAlign='left';g.font='12px '+FN;g.fillStyle='#bfe3ff';g.fillText('地図の印をタップすると、場所の名前が出るよ',24,346);
+ if(SEL){const{x,y,l}=SEL;
+  g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.arc(x,y,9,0,7);g.stroke();
+  g.font='bold 14px '+FN;g.textAlign='center';
+  const w=g.measureText(l.n).width,tx=Math.max(w/2+6,Math.min(474-w/2,x)),ty=y>44?y-16:y+28;
+  g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#000';g.strokeText(l.n,tx,ty);
+  g.fillStyle=l.k=='D'?'#ff9a9a':l.k=='G'?'#e0c0ff':'#ffe27a';g.fillText(l.n,tx,ty)}
+ g.restore()}}
+
+/* ---- 3) 新BGM「光ふたたび」改:テンポ112、ゆったり。希望がふくらんでいく16小節ループ(ハ長調) ----
+   前半:しずかに始まり、ハープのようなアルペジオと上昇する旋律 / 後半:ドラムと音域が加わり、高らかに歌い上げる */
+TK.dkBright2={bpm:112,root:60,sc:'M',bright2:1};
+const CH={C:{r:36,t:[60,64,67]},G:{r:43,t:[59,62,67]},Am:{r:45,t:[60,64,69]},F:{r:41,t:[60,65,69]},Dm:{r:38,t:[62,65,69]}};
+const BC=[['C'],['G'],['Am'],['F'],['C'],['G'],['F'],['G'],['F'],['C'],['G'],['Am'],['F'],['C'],['Dm','G'],['C']];
+/* [開始の16分音符, MIDIノート, 長さ] */
+const LD=[
+ [[0,76,2],[2,79,2],[4,84,8],[12,83,2],[14,81,2]],
+ [[0,79,6],[6,81,2],[8,83,4],[12,86,4]],
+ [[0,88,6],[6,86,2],[8,84,4],[12,81,4]],
+ [[0,81,2],[2,84,2],[4,86,4],[8,84,8]],
+ [[0,79,2],[2,84,2],[4,88,8],[12,86,2],[14,84,2]],
+ [[0,83,6],[6,81,2],[8,79,4],[12,83,4]],
+ [[0,84,2],[2,81,2],[4,84,4],[8,89,6],[14,88,2]],
+ [[0,86,8],[8,83,4],[12,86,4]],
+ [[0,89,6],[6,88,2],[8,84,4],[12,81,4]],
+ [[0,88,6],[6,84,2],[8,79,4],[12,84,4]],
+ [[0,86,6],[6,83,2],[8,86,4],[12,91,4]],
+ [[0,88,8],[8,84,4],[12,88,4]],
+ [[0,89,6],[6,88,2],[8,86,4],[12,84,4]],
+ [[0,84,2],[2,88,2],[4,91,8],[12,88,4]],
+ [[0,89,4],[4,86,4],[8,86,2],[10,83,2],[12,79,4]],
+ [[0,84,8],[8,79,4],[12,72,4]]];
+let SQ=null;
+const brightSched2=()=>{
+ if(!AC||!CUR||!CUR.bright2)return;
+ if(!SQ||SQ.cur!==CUR)SQ={cur:CUR,bar:0,st:0};
+ const sd=60/CUR.bpm/4;
+ while(NEXT<AC.currentTime+.3){
+  const b=SQ.bar,st=SQ.st,t=NEXT,sp=BC[b].length==2,ch=CH[BC[b][sp?(st>>3):0]],lv=b<4?0:b<8?1:2,B=b>=8;
+  /* 旋律:やわらかい三角波+きらめく高い音。長い音には、ゆるいビブラート */
+  for(const[s,m,l]of LD[b])if(s==st){const d=sd*l*.95;
+   tone(t,mf(m),d,'triangle',.12,.02,.12,l>=6?8:0);tone(t,mf(m+12),d,'sine',.025,.02,.12);
+   if(B)tone(t,mf(m),d,'p25',.04,.02,.08)}
+  /* ベース:ゆったり根音と5度 */
+  if(st==0||(sp&&st==8))tone(t,mf(ch.r),sd*7.6,'triangle',.22,.02,.25);
+  if(!sp&&st==8)tone(t,mf(ch.r+7),sd*3.6,'triangle',.16,.02,.2);
+  if(B&&!sp&&st==12)tone(t,mf(ch.r+12),sd*3.6,'triangle',.12,.02,.2);
+  /* ハープのように昇るアルペジオ(8分音符) */
+  if(st%2==0){const i=[0,1,2,3,2,1,2,3][(st>>1)&7],n=[ch.t[0],ch.t[1],ch.t[2],ch.t[0]+12][i];tone(t,mf(n),sd*3.2,'sine',.045,.004,.2)}
+  /* ひろがるパッド */
+  if(st==0||(sp&&st==8))ch.t.forEach(n=>tone(t,mf(n-12),sd*(sp?8:16),'sine',.042,.5,.9));
+  /* 後半の頭にきらめく鐘 */
+  if(st==0&&(b==8||b==13))tone(t,mf(ch.t[2]+24),sd*10,'sine',.03,.005,.9);
+  /* ドラム:前半はそっと、しだいに加わる */
+  if(st==0)kick(t,lv?.34:.28);
+  if(lv>=1&&st==8)kick(t,.3);
+  if(lv>=1&&st==12)nzs(t,.1,.12,1800,1);
+  if(lv==2&&st==4)nzs(t,.1,.12,1800,1);
+  if(st%4==2)nzs(t,.035,.05,7500,0);
+  if(lv==2&&st%4==0)nzs(t,.03,.035,8000,0);
+  if((b==7||b==15)&&st>=12)nzs(t,.06,.1+.02*(st-12),1800,1);
+  if(st==0&&(b==0||b==8))nzs(t,1.1,.08,5000,0);
+  NEXT+=sd;SQ.st++;
+  if(SQ.st>=16){SQ.st=0;SQ.bar=(SQ.bar+1)%16}}};
+{const _s=sched;sched=function(){if(CUR&&CUR.bright2)return brightSched2();return _s.apply(this,arguments)}}
+{const _b=bgmSet;bgmSet=function(n){const was=NAME;const r=_b.apply(this,arguments);if(NAME!==was)SQ=null;return r}}
+{const _s=bgmSel;bgmSel=function(){if(mode=='map'&&window.__dkBright&&window.__dkBright())return bgmSet('dkBright2');return _s.apply(this,arguments)}}
+})();
+
 </script></body></html>
