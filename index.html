@@ -10927,7 +10927,7 @@ c.addEventListener('click',ev=>{
  g.fillText=function(t){if(typeof t=='string'&&t.indexOf('目的地:')===0)return;return ft.apply(this,arguments)};
  try{_wm.apply(this,arguments)}finally{delete g.fillText}
  if(mode!=='w')return;
- g.save();g.textAlign='left';g.font='12px '+FN;g.fillStyle='#bfe3ff';g.fillText('地図の印をタップすると、場所の名前が出るよ',24,346);
+ g.save();g.textAlign='right';g.font='11px '+FN;g.fillStyle='#bfe3ff';g.fillText('印をタップで地名',474,346);
  if(SEL){const{x,y,l}=SEL;
   g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.arc(x,y,9,0,7);g.stroke();
   g.font='bold 14px '+FN;g.textAlign='center';
@@ -10994,6 +10994,260 @@ const brightSched2=()=>{
 {const _s=sched;sched=function(){if(CUR&&CUR.bright2)return brightSched2();return _s.apply(this,arguments)}}
 {const _b=bgmSet;bgmSet=function(n){const was=NAME;const r=_b.apply(this,arguments);if(NAME!==was)SQ=null;return r}}
 {const _s=bgmSel;bgmSel=function(){if(mode=='map'&&window.__dkBright&&window.__dkBright())return bgmSet('dkBright2');return _s.apply(this,arguments)}}
+})();
+
+/* ===== v110 patch: 別世界(忘却界)にも「イベント攻略+ボス攻略」で進むストーリーを追加 =====
+   ・影這いの洞窟・逆さの尖塔・忘却の墓所・虚ろの深淵の4ダンジョンは、それぞれ町や村・城の「イベント」を終えるまで入れない(現世の紋章ダンジョンと同じしくみ)
+   ・イベントは、なぞなぞ(社会科の問題)/ザコ→ボスの連戦 など(全11イベント)。町の「!」マークの人に話しかけると始まる
+   ・4つのダンジョンの主を倒したあとも、玉座の扉に「三つの名の封印」が残っていて、さらに3つのイベント(ボス戦つき)をこなさないとラストダンジョンに入れない
+   ・ダンジョンをクリアすると、次の行き先につながる「つなぎ」の一文が出る
+   ・物知りな人に聞くと、いま向かうべき場所の方角を教えてくれる/世界地図に目的地の輪(金色)が出る(印をタップで地名は今までどおり)
+   ・古いセーブデータでも続けられる(すでにクリアしたダンジョンの章は、終わった扱い)
+   貼る場所:ファイル最後の、閉じスクリプトタグの直前(v109のパッチより後ろ)。 */
+(()=>{
+if(window.__V110)return;window.__V110=1;
+const ND=window.__ND;if(!ND)return;
+const CLR=id=>!!(P&&(P.cl||[]).includes(id)),NM=()=>(P&&P.nm)||'ユウ',T2=t=>String(t).replace(/\{nm\}/g,NM()),pg=a=>a.map(([w,t])=>[w,T2(t)]);
+
+/* ---------- 0) 難易度の調整(ここの数字を変えれば強さが変わる) ---------- */
+const LR=[16,20,24,28,34];          /* 各章のイベントを受ける想定レベル(実際のレベルに合わせて、ほどよい強さになる) */
+const EE=[.10,6],EB=[.16,14];       /* イベントのザコ/ボス:[1ターンの平均ダメージの割合, 倒すのに必要な通常攻撃の回数] */
+const MIS=2;                        /* なぞなぞで許される失敗の回数(これを超えると最初から) */
+
+/* ---------- 1) イベントの人の見た目(ほかの住人と重ならない専用の姿) ---------- */
+SP['🧑‍🎨']={sk:'#f6d9c0',ha:'#5a3a7a',sh:'#d8b040',pa:'#4a3a6a',be:'#ffe08a',lh:1};            /* 灯守りリラ(金のケープ) */
+SP['🧑‍🏭']={sk:'#e2b98a',ha:'#2a2a2a',sh:'#8a3a22',pa:'#3a2a22',be:'#666666'};                  /* 鍛冶屋グロム */
+SP['🧑‍🔬']={sk:'#f3cfa8',ha:'#e8e8f4',sh:'#3a3a7a',pa:'#2a2a5a',be:'#ffd166',hb:'#4a4a9a'};    /* 地図守りノール */
+SP['🥷']={sk:'#e8c39a',ha:'#1a1a22',sh:'#2c2c3c',pa:'#1a1a28',be:'#8a8a9a',hb:'#6a6a7a'};         /* 黒曜城の近衛長ヴェイル */
+SP['🧑‍🚒']={sk:'#f1d0b8',ha:'#cfcfd8',sh:'#4a5a4a',pa:'#2a3a2a',be:'#a0a0a0',lh:1};            /* 墓守ネマ */
+SP['🧑‍🌾']={sk:'#f3cfa8',ha:'#d8d0e8',sh:'#5a2a6a',pa:'#3a1a4a',be:'#ffd166',hb:'#ffd166'};    /* 星なき王城の大臣セヴ */
+SP['🧑‍🎓']={sk:'#d9a77a',ha:'#2a1a12',sh:'#2a6a8a',pa:'#1a3a4a',be:'#ffd166',hb:'#e8e8e8'};    /* 航海者ミレ */
+
+/* ---------- 2) イベント一覧 ----------
+   id / ch:章(0〜3=4つのダンジョン 4=玉座の封印) / at:場所 / who:相手 / e:見た目 / title
+   pre:最初の会話 / tr:[分野,問題数](なぞなぞ) / fi:戦闘の連戦(k:'e'=ザコ 'b'=ボス) / post:成功後の会話({dir}=次の方角 {to}=次の場所)
+   g:お金 h:薬草 / after:終わったあとのセリフ / rumor:物知りな人のうわさ話 */
+const LI='灯守りリラ',GR='鍛冶屋グロム',NO='地図守りノール',VE='近衛長ヴェイル',NE='墓守ネマ',SE='大臣セヴ',MI='航海者ミレ';
+const XQ=[
+/* ---- 第1章:影這いの洞窟 ---- */
+{id:'x1',ch:0,at:'ノクス村',who:LI,e:'🧑‍🎨',title:'消えかけの灯',
+ pre:[[LI,'「…旅の人? 足もとの灯りが、まだ消えていない。…ひさしぶりに見たわ。」'],[LI,'「私は灯守りのリラ。この村の灯りを守っているの。でも、灯りは日ごとに小さくなっていく…。」'],[LI,'「影這いの洞窟の入口は、“影の封印”でふさがれているわ。封印を解くには、灯りの揺れ方から“昔の出来事”を思い出さなきゃいけないの。」'],['','リラが灯りをかざすと、淡い文字が浮かび上がった…。']],
+ tr:['歴史',2],
+ post:[[LI,'「すごい…! 灯りが、少し明るくなった。あなたの知識が、灯りを呼び戻したのね。」'],[LI,'「でも、封印の“欠片”は、ヘイズ村の鍛冶屋グロムが持っているの。昔、洞窟の鍵を打ったのがあの人だから。」'],[LI,'「ヘイズ村は、ここから{dir}のはずれ。…気をつけてね。」']],
+ g:60,h:2,x:.12,after:'「灯りは、あなたが来てから少しだけ明るいの。ヘイズ村のグロムさんによろしくね。」',
+ rumor:'ノクス村の灯守りが、洞窟の封印のことを知っているらしいぞ。',idle:'「…ごめんなさい、今は灯りの番で手がはなせないの。」'},
+{id:'x2',ch:0,at:'ヘイズ村',who:GR,e:'🧑‍🏭',title:'影の工房',
+ pre:[[GR,'「…客か。ここじゃ、剣の打ち方まで忘れかけてる奴ばかりだ。」'],[GR,'「洞窟の封印の欠片? ああ、リラの使いか。…渡してやりたいのは山々だが、欠片は、工房の奥にいる“影”に取り憑かれちまっててな。」'],[GR,'「影を追い払ってくれ。力ずくでな!」']],
+ fi:[{k:'e',b:'シャドウ・ストーカー',n:'工房に巣くう影',e:'🌑',c:'歴史',pre:'工房の暗がりから、細長い影が這い出してきた!'},
+     {k:'b',b:'ナイトメア・シェード',n:'影の番人',e:'👻',c:'歴史',pre:'影が寄り集まり、巨大な人影になった。「…ナマエ…ヲ…ヨコセ…」',sk:{n:'名喰いの手',t:'drn',m:1.2}}],
+ post:[[GR,'「…助かった。この欠片が、封印の鍵の一部だ。持っていけ。」'],['','影這いの洞窟の封印の欠片を手に入れた!'],[GR,'「洞窟は、ここから{dir}にある。…最奥の主は、名前を喰う。気をつけろ。」']],
+ g:120,h:3,x:.18,after:'「洞窟の主は、名前を喰う。自分の名前は、ちゃんと覚えておけよ。」',
+ rumor:'ヘイズ村の鍛冶屋が、洞窟の鍵の欠片を持っているらしい。',idle:'「…今は、手が離せない。あとにしてくれ。」'},
+/* ---- 第2章:逆さの尖塔 ---- */
+{id:'x3',ch:1,at:'エレボスの町',who:NO,e:'🧑‍🔬',title:'逆さの地図',
+ pre:[[NO,'「ほう…灯りを持った旅人とは珍しい。わしはノール。昔は“地図守り”と呼ばれておった。」'],[NO,'「逆さの尖塔へ行きたいのじゃろう。あの塔は、地面の底に向かって伸びておる。普通の地図では、たどり着けん。」'],[NO,'「わしの“逆さの地図”を読めるか、試させてもらおう。」']],
+ tr:['地理',3],
+ post:[[NO,'「見事じゃ! 方角も、縮尺も、気候も、正しく読めておる。」'],[NO,'「塔の扉を開く鍵は、黒曜城の近衛長ヴェイルが預かっておる。黒曜城は、ここから{dir}の方角じゃ。」']],
+ g:150,h:2,x:.12,after:'「地図は、世界を知るための目じゃ。忘れてはならんぞ。」',
+ rumor:'エレボスの町に、昔の地図守りがいるそうだ。',idle:'「地図の整理中じゃ。あとにしてくれ。」'},
+{id:'x4',ch:1,at:'黒曜城',who:VE,e:'🥷',title:'黒曜の試練',
+ pre:[[VE,'「止まれ。ここは黒曜城。名を忘れた王の城だ。」'],[VE,'「…地図守りの使いだと? ならば証明してもらおう。この城の者は、もう地図の見方さえ忘れかけている。」'],[VE,'「問いに答え、その腕前も見せてもらう!」']],
+ tr:['地理',1],
+ fi:[{k:'e',b:'ブラックミラー・ナイト',n:'黒曜の影兵',e:'🛡️',c:'地理',pre:'城壁の影から、黒い鎧の兵が立ちはだかった!'},
+     {k:'b',b:'ストーン・センチネル',n:'黒曜の守護像',e:'🗿',c:'地理',pre:'広間の石像が、ゆっくりと動き出した…!',sk:{n:'石化の凝視',t:'stn'}}],
+ post:[[VE,'「…認めよう。そなたは、知識を“使える”者だ。」'],[VE,'「尖塔の鍵だ。持っていけ。塔は、ここから{dir}にある。」'],['','逆さの尖塔の鍵を手に入れた!']],
+ g:220,h:3,x:.18,after:'「尖塔の主は、顔のない司祭だ。惑わされるな。」',
+ rumor:'黒曜城の近衛長が、尖塔の鍵を預かっているらしい。',idle:'「…今は、城の警護中だ。」'},
+/* ---- 第3章:忘却の墓所 ---- */
+{id:'x5',ch:2,at:'ミアズマの町',who:NE,e:'🧑‍🚒',title:'名なき墓標',
+ pre:[[NE,'「…墓を見に来たのかい? ここの墓標には、もう名前が残っていないよ。」'],[NE,'「忘却の墓所の門には、“失われた法”が刻まれている。法を思い出せなければ、門は開かない。」'],[NE,'「私が覚えている断片で、あんたを試すよ。」']],
+ tr:['公民',3],
+ post:[[NE,'「正解だ…! 人は法のもとで生きて、権利を持つ。それを忘れちゃいけないのさ。」'],[NE,'「でも、門の最後の封は、星なき王城の大臣セヴが握っている。星なき王城は、{dir}の方角だよ。」']],
+ g:200,h:2,x:.12,after:'「墓標に名前が戻る日が来るといいんだけどね…。」',
+ rumor:'ミアズマの町の墓守が、墓所の門のことを知っているらしい。',idle:'「…墓の手入れ中だよ。あとにしておくれ。」'},
+{id:'x6',ch:2,at:'星なき王城',who:SE,e:'🧑‍🌾',title:'失われた法',
+ pre:[[SE,'「…誰だ。この城には、もう王の名を呼ぶ者もおらぬ。」'],[SE,'「墓所の門を開きたい? ならば、まず“法”を示してもらおう。それから、私の影を払ってくれ。」']],
+ tr:['公民',2],
+ fi:[{k:'b',b:'ジャッジメント・スケール',n:'裁きの亡霊',e:'⚖️',c:'公民',pre:'天秤が宙に浮かび、冷たい声が響いた。「…罪ト、法ヲ…量ル…」',sk:{n:'断罪の天秤',t:'hit',m:1.5}}],
+ post:[[SE,'「…天秤が、静まった。…やはり、法を知る者だったか。」'],[SE,'「墓所の封印を解こう。墓所は、ここから{dir}にある。」'],['','忘却の墓所の封印が解けた!']],
+ g:300,h:3,x:.2,after:'「法とは、人を縛るものではなく、人を守るものだ。…そうだったな。」',
+ rumor:'星なき王城の大臣が、墓所の最後の封を握っているらしい。',idle:'「…今は、王の間の整理中だ。」'},
+/* ---- 第4章:虚ろの深淵 ---- */
+{id:'x7',ch:3,at:'エレボスの町',who:MI,e:'🧑‍🎓',title:'星なき海',
+ pre:[[MI,'「やあ。星のない海を渡ってきた変わり者さ。名前? …ミレ。まだ覚えてる。」'],[MI,'「虚ろの深淵は、星のない海の底につながっている。渦を鎮める“羅針盤”が必要だ。」'],[MI,'「昔の航海の歴史、知ってるか? 少し試させてくれ。それと…海から来る奴らを追い払ってほしい。」']],
+ tr:['歴史',2],
+ fi:[{k:'e',b:'アビス・リヴァイアサン',n:'潮にのまれた者',e:'🌊',c:'歴史',pre:'足もとの影が、波のようにうねった!'},
+     {k:'b',b:'ヴォイド・サーペント',n:'星なき海の主',e:'🐍',c:'歴史',pre:'渦の中から、巨大な蛇のような影が首をもたげた!',sk:{n:'虚空の大蛇',t:'drn',m:1.3}}],
+ post:[[MI,'「やるじゃないか。これが羅針盤だ。針は…ほら、ずっと一か所を指してる。」'],[MI,'「渦を鎮める最後の“灯”は、ノクス村の灯守りが持ってる。ノクス村は{dir}だ。」']],
+ g:320,h:3,x:.18,after:'「海の底で、また会おう。…俺の名前を忘れるなよ。」',
+ rumor:'エレボスの町に、星のない海を渡ってきた航海者がいるらしい。',idle:'「船の手入れ中だ。あとにしてくれ。」'},
+{id:'x8',ch:3,at:'ノクス村',who:LI,e:'🧑‍🎨',title:'最後の灯',
+ pre:[[LI,'「あっ…戻ってきてくれたのね。村の灯りが、前より少し明るいの。」'],[LI,'「深淵の渦を鎮めるには、“最後の灯”が必要。でも…その灯は、灯影に取り憑かれているの。」'],[LI,'「灯りの来歴を、思い出してくれる?」']],
+ tr:['歴史',3],
+ fi:[{k:'b',b:'ペイル・ランタン',n:'消えかけの灯影',e:'🏮',c:'歴史',pre:'リラの手の灯りが、突然ふくれあがって、黒い炎の形になった!',sk:{n:'蒼白の灯火',t:'fire',m:1.4}}],
+ post:[[LI,'「ありがとう…! 灯りが、ちゃんと燃えているわ。これを持っていって。」'],['','最後の灯を手に入れた!'],[LI,'「虚ろの深淵は、ここから{dir}。…どうか、無事で。」']],
+ g:380,h:4,x:.22,after:'「灯りが消えそうになったら、また燃やし直せばいいの。それだけよ。」',
+ rumor:'ノクス村の灯守りが、深淵を鎮める灯を持っているらしい。',idle:'「…ごめんなさい、今は灯りの番で手がはなせないの。」'},
+/* ---- 終章:玉座の「三つの名の封印」(4つのダンジョンを倒して、光が戻ったあと) ---- */
+{id:'x9',ch:4,at:'黒曜城',who:VE,e:'🥷',title:'一つめの名の封印',
+ pre:[[VE,'「光が戻ったな…! 城の者たちも、少しずつ自分の名前を思い出し始めている。」'],[VE,'「だが、玉座の扉には、王の“名の封印”が三つ残っている。その一つ目は、この城にある。」'],[VE,'「封印の主は、名を喰う者。…知識で挑め!」']],
+ tr:['歴史',2],
+ fi:[{k:'b',b:'ブロークン・レガリア',n:'一の名喰い',e:'👑',c:'歴史',pre:'王冠のかけらが寄り集まって、巨大な影になった!',sk:{n:'王権の崩落',t:'hit',m:1.5}}],
+ post:[[VE,'「一つ目の封印が、ほどけたぞ。…次は、星なき王城のセヴを訪ねろ。{dir}の方角だ。」']],
+ g:450,h:4,x:.25,after:'「あとの二つも、頼んだぞ。」',
+ rumor:'玉座の扉の封印のひとつは、黒曜城にあるそうだ。',idle:'「…先に、ほかの者に会ってくれ。」'},
+{id:'x10',ch:4,at:'星なき王城',who:SE,e:'🧑‍🌾',title:'二つめの名の封印',
+ pre:[[SE,'「…光が差した。私の名は…セヴ。そうだ、セヴだった。」'],[SE,'「二つ目の“名の封印”は、この城の宝物庫にある。だが、そこには、王の名を喰らった影がいる。」']],
+ tr:['地理',2],
+ fi:[{k:'b',b:'ミラージュ・マスク',n:'二の名喰い',e:'🎭',c:'地理',pre:'宝物庫の仮面が宙に浮き、無数の顔に割れた!',sk:{n:'虚像の舞踏',t:'dbl',m:1}}],
+ post:[[SE,'「二つ目の封印も、ほどけた。…最後は、ミアズマの町の墓守ネマのもとだ。{dir}の方角だ。」']],
+ g:500,h:4,x:.25,after:'「王の名が戻る日も、近いかもしれぬな。」',
+ rumor:'玉座の扉の封印のひとつは、星なき王城にあるそうだ。',idle:'「…先に、ほかの者に会ってくれ。」'},
+{id:'x11',ch:4,at:'ミアズマの町',who:NE,e:'🧑‍🚒',title:'三つめの名の封印',
+ pre:[[NE,'「光が戻ったね…。墓標に、名前が浮かび上がってきたよ。」'],[NE,'「最後の“名の封印”は、墓所の墓守である私が見張ってた。…でも、封印を食べる影が、もうそこまで来ている。」'],[NE,'「あんたの知識で、とどめを刺してくれ!」']],
+ tr:['歴史',3],
+ fi:[{k:'e',b:'ヴォイド・アポストル',n:'名なしの群れ',e:'🕴️',c:'公民',pre:'町はずれの暗がりから、顔のない者たちが歩いてきた!'},
+     {k:'b',b:'メモリー・リッチ',n:'三の名喰い',e:'💀',c:'歴史',pre:'墓標の名前が、ひとつずつ消えていく…。骸骨の王が立ち上がった!',sk:{n:'記憶の屍術',t:'cur'}}],
+ post:[[NE,'「…三つの封印が、すべてほどけたよ。」'],['','三つの“名の封印”がほどけ、玉座の扉が静かに開いた——。'],[NE,'「玉座は、ここから{dir}。…レーテ王のもとへ、行っておいで。」']],
+ g:600,h:5,x:.3,after:'「いってらっしゃい。…帰ってきたら、墓標にあんたの名前も刻んであげるよ。」',
+ rumor:'玉座の扉の最後の封印は、ミアズマの町の墓守が見張っているらしい。',idle:'「…先に、ほかの者に会ってきておくれ。」'}];
+
+/* ---------- 3) 進行のしくみ ---------- */
+const done=id=>!!(P&&(P.dqs||[]).includes(id)),mark=id=>{P.dqs=P.dqs||[];if(!P.dqs.includes(id))P.dqs.push(id);try{save()}catch(e){}},
+ stepsOf=ch=>XQ.filter(s=>s.ch==ch),
+ chDone=ch=>CLR(21+ch)||stepsOf(ch).every(s=>done(s.id)),
+ ptr=()=>{for(let k=0;k<4;k++)if(!CLR(21+k))return k;return 4},
+ townOf=n=>LS.find(l=>l&&l.n===n&&l.x>=0)||null,dunOf=id=>LS.find(l=>l&&l.nd==id)||null,
+ obj=()=>{if(!P||!P.dk||CLR(25))return null;const k=ptr();
+  const s=stepsOf(k).find(s=>!done(s.id));
+  if(k<4){if(!CLR(21+k)&&s&&!chDone(k)){const t=townOf(s.at);return t?{t,s}:null}const t=dunOf(21+k);return t?{t,d:21+k}:null}
+  if(s){const t=townOf(s.at);return t?{t,s}:null}
+  const t=dunOf(25);return t?{t,d:25}:null},
+ peek=id=>{const had=done(id);if(!had){P.dqs=P.dqs||[];P.dqs.push(id)}try{return obj()}finally{if(!had)P.dqs.pop()}};
+const T3=(t,s)=>T2(t).replace(/\{to\}/g,()=>{const q=peek(s.id);return q?q.t.n:'玉座'}).replace(/\{dir\}/g,()=>{const q=peek(s.id);return q&&TW&&TW.l?dir({x:TW.l.x,y:TW.l.y},q.t):'遠く'});
+
+/* なぞなぞ(全問正解で成功。MIS回をこえてまちがえると、最初から) */
+const qzRun=(cat,n,ok)=>{let c=0,ng=0;
+ const ask=()=>{const z=qz(cat);tdraw();ui(`【${z[0]}】${z[1]}<br>(あと${n-c}問 / まちがい ${ng}/${MIS+1})`,[...z.o.map(o=>[o,()=>{
+   if(o==z[2]){c++;if(c>=n)return ui(`正解!<br>${z[4]}`,[['次へ',()=>ok()]]);ui(`正解!<br>${z[4]}`,[['次の問題へ',ask]])}
+   else{ng++;if(ng>MIS){c=0;ng=0;return ui(`不正解…答えは「${z[2]}」。<br>${z[4]}<br>…試練は失敗だ。最初からやり直そう。`,[['もう一度',ask],['あとにする',tc]])}
+    ui(`不正解…答えは「${z[2]}」。<br>${z[4]}`,[['次の問題へ',ask]])}}]),['あとにする',tc]])};
+ ask()};
+
+/* 戦闘:ザコ→ボスの連戦(HPは回復しない)。敵の強さは「そのときのプレイヤーの能力」に合わせて決まる */
+const SKB=[{n:'闇のひっかき',t:'dbl',m:.7},{n:'忘却の吐息',t:'sil'},{n:'虚無の牙',t:'hit',m:1.4},{n:'影の呪い',t:'cur'},{n:'魂のかじり取り',t:'drn',m:1.1}];
+const foe=(w,ch)=>{const bo=w.k=='b',d=P.lv-LR[ch],adj=Math.max(.75,Math.min(1.35,1-.03*d)),mh=mhp(),pa=atk(),pd=def(),
+  ed=Math.round(Math.max(2,(LR[ch]+Math.max(0,d)*.5)*1.4)),[F0,N0]=bo?EB:EE,F=(F0+.007*ch)*adj,N=Math.max(3,Math.round((N0+(bo?1:.7)*ch)*adj)),h=w.b.length;
+ const sk=[SKB[h%5],SKB[(h+2)%5]];if(bo){if(w.sk)sk.push(w.sk);sk.push({n:'力をためている',t:'chg'})}
+ return{n:w.n,b:w.b,e:w.e||'👁️',def:ed,atk:Math.max(5,Math.round((F*mh+pd/2)/(bo?1.25:1.1))),hp:Math.round(N*Math.max(6,pa-ed/2)),
+  exp:Math.round(need()*(bo?.28:.09)),g:Math.round((bo?150:60)*(ch+1)),sk,ls:1,hs:1,ak:1,h2:1,d44:1,ev:1,noRun:1}};
+/* 敵が画面の右からあらわれる演出(会話ウィンドウを消して、敵がよく見えるようにする) */
+const appear=(e,big,done2)=>{mode='td';ui('');let t=0;const sz=big?150:112;
+ const id=setInterval(()=>{if(!TW||TW.dg||mode!=='td'){clearInterval(id);return}
+  t++;try{tdraw()}catch(_){}
+  const k=Math.min(1,t/24),ez=1-Math.pow(1-k,3),x=540-(540-345)*ez,y=big?184:190;
+  g.save();g.fillStyle='rgba(30,0,50,'+(.3*k).toFixed(2)+')';g.fillRect(0,0,480,352);
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+sz*.42,sz*.4,8,0,0,7);g.fill();
+  g.globalAlpha=Math.min(1,k*1.4);g.translate(x,y);try{monDraw(e,sz,Math.sin(t/7)*2)}catch(_){}g.restore();
+  if(t>=44){clearInterval(id);done2()}},33)};
+const fights=(ws,ok,ch)=>{let i=0;
+ const next=()=>{if(i>=ws.length)return ok();const w=ws[i++],e=foe(w,ch);
+  const go=()=>appear(e,w.k=='b',()=>{mode='b';fight(e,()=>{mode='t';tdraw();if(i>=ws.length)ok();else evs([['','まだ終わりではない…!']],next)},w.c||'歴史')});
+  if(w.pre)evs([['',w.pre]],go);else go()};
+ next()};
+const gainExp=n=>{P.exp+=n;let t='';while(P.exp>=need()){P.exp-=need();P.lv++;P.hp=Math.min(mhp(),P.hp+25);t+=`<br>🎉 Lv${P.lv}に上がった! HP${mhp()} 攻${atk()} 守${def()}`}return t};
+
+/* イベントを進める */
+const run=s=>{
+ const fin=()=>{const xp=Math.round(need()*(s.x||.15));P.g+=s.g||0;P.h=(P.h||0)+(s.h||0);const lv=gainExp(xp);mark(s.id);
+  const q=obj(),nx=!q?'':q.s?`次の行き先は「${q.t.n}」だ。`:q.d==25?'玉座の扉が開いた。いよいよレーテのもとへ向かえる!(目安 Lv'+Math.round(ND[25].boss.bl*1.1)+')':`準備は整った。「${ND[q.d].n}」へ向かおう!(目安 Lv${Math.round(ND[q.d].boss.bl*1.1)})`;
+  evs([['',`【報酬】${s.g||0}G${s.h?`と薬草${s.h}個`:''}、経験値${xp}を手に入れた!${lv}${nx?'<br>'+nx:''}`]],tc)};
+ const after=()=>evs(s.post.map(([w,t])=>[w,T3(t,s)]),fin),fi=()=>s.fi?fights(s.fi,after,s.ch):after();
+ evs(pg(s.pre),()=>{if(s.tr)return qzRun(s.tr[0],s.tr[1],fi);fi()})};
+const talk=o=>{const s=XQ.find(q=>q.id==o.qn);if(!s)return tc();
+ if(done(s.id))return ui(`${s.who}「${T3(s.after,s)}」`,[['閉じる',tc]]);
+ const q=obj();if(q&&q.s&&q.s.id==s.id)return run(s);
+ ui(`${s.who}「${T2(s.idle||'…いまは、まだ そのときではない。')}」`,[['閉じる',tc]])};
+
+/* ---------- 4) 町や城にイベントの人を立たせる(その町では、いまのイベントの人か、さいごに終えたイベントの人だけ) ---------- */
+const spot=()=>{const m=TW.m,w=m[0].length,h=m.length,cx=w>>1,K=(x,y)=>y*w+x,
+ occ=(x,y)=>TW.n.some(o=>o.x==x&&o.y==y)||(x==TW.x&&y==TW.y),
+ ok=(x,y)=>{const t=m[y]&&m[y][x];return t!=null&&(t<=1||t==3)&&!occ(x,y)};
+ const seen=new Set([K(TW.x,TW.y)]),q=[[TW.x,TW.y,0]],far=[];
+ while(q.length){const[x,y,d]=q.shift();if(d>=6&&d<=12&&ok(x,y)&&m[y][x]<=1&&x!=cx)far.push([x,y,d]);
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h||seen.has(K(nx,ny)))continue;if(m[ny][nx]>1||occ(nx,ny))continue;seen.add(K(nx,ny));q.push([nx,ny,d+1])}}
+ if(far.length){const p=far[(TW.sd*7)%far.length];return[p[0],p[1]]}
+ const c=[[cx-2,h-3],[cx+2,h-3],[cx-3,h-4],[cx+3,h-4],[cx-2,h-5],[cx+2,h-5],[cx-4,h-3],[cx+4,h-3]];
+ for(const[x,y]of c)if(ok(x,y)){if(m[y][x]==3)m[y][x]=0;return[x,y]}
+ return null};
+const spawnOf=name=>{const cur=(obj()||{}).s;if(cur&&cur.at===name)return cur;let r=null;XQ.forEach(s=>{if(s.at===name&&done(s.id))r=s});return r};
+{const _ti=townInit;townInit=function(l){_ti.apply(this,arguments);
+  try{if(!P||!P.dk||!TW||TW.dg||!l)return;const s=spawnOf(l.n);if(!s)return;const p=spot();if(p)TW.n.push({x:p[0],y:p[1],e:s.e,t:'dq',qn:s.id,who:s.who})}catch(e){}}}
+{const _tm=tmv;tmv=function(dx,dy){
+  if(mode=='t'&&TW&&!TW.dg&&P&&P.dk){const o=TW.n.find(o=>o.t=='dq'&&o.x==TW.x+dx&&o.y==TW.y+dy);
+   if(o){TW.fx=dx;TW.fy=dy;mode='td';tdraw();return talk(o)}}
+  return _tm.apply(this,arguments)}}
+/* いまのイベントの人の頭の上に「!」を出す */
+{const _td=tdraw;tdraw=function(){_td.apply(this,arguments);
+  try{if(!P||!P.dk||!TW||TW.dg||(mode!='t'&&mode!='td'))return;
+   const cur=((obj()||{}).s||{}).id,a=TW.n.filter(o=>o.t=='dq'&&o.qn==cur&&!done(o.qn));if(!a.length)return;
+   const m=TW.m,w=m[0].length,h=m.length,mm=typeof MV!=='undefined'&&MV&&mode=='t',fx=TW.x+(mm?MV.dx*MV.p:0),fy=TW.y+(mm?MV.dy*MV.p:0),
+    cx=w<=VW?-(VW-w)/2:Math.max(0,Math.min(w-VW,fx-7)),cy=h<=VH?-(VH-h)/2:Math.max(0,Math.min(h-VH,fy-5));
+   g.save();g.textAlign='center';
+   a.forEach(o=>{const X=(o.x-cx)*T+16,Y=(o.y-cy)*T-4+Math.sin(Date.now()/200)*3;if(X<0||X>480||Y<-10||Y>352)return;
+    g.fillStyle='#000';g.beginPath();g.arc(X,Y,10,0,7);g.fill();g.fillStyle='#ffd166';g.beginPath();g.arc(X,Y,8.5,0,7);g.fill();
+    g.fillStyle='#000';g.font='bold 14px '+FN;g.fillText('!',X,Y+5)});
+   g.restore()}catch(e){}}}
+
+/* ---------- 5) ダンジョンの入口:イベントが終わるまで入れない ---------- */
+const BLK=['洞窟の入口は、濃い影の壁でふさがれている。触れると、指先から名前が薄れていく…。',
+ '尖塔は、逆さまに浮かんでいる。入口の扉は、特別な鍵でしか開かないようだ…。',
+ '墓所の門は、名を刻まれた石で固く閉ざされている。刻まれた“失われた法”を、解かねばならない…。',
+ '深淵の縁は、光を呑む渦でふさがれている。渦を鎮める手立てが足りない…。',
+ '玉座の扉には、三つの“名の封印”が残っている。…黒曜城・星なき王城・ミアズマの町。それぞれの者に、話を聞いてみよう。'];
+{const _di=dungeonIn;dungeonIn=function(l){
+  if(P&&P.dk&&l&&l.nd>=21&&l.nd<=25&&!CLR(l.nd)){const k=l.nd-21;
+   const four=[21,22,23,24].every(CLR),blocked=k<4?!chDone(k):(four&&!chDone(4));
+   if(blocked){const q=obj(),t=q&&q.t;mode='p';
+    return ui(`${BLK[k]}${t?`<br>(次の行き先: ${t.n} ${dir({x:P.px,y:P.py},t)})`:''}`,[['引き返す',()=>goMap()]])}}
+  return _di.apply(this,arguments)}}
+
+/* ---------- 6) 物知りな人:いま向かうべき場所の方角を教えてくれる ---------- */
+{const _tn=talkN;talkN=function(o){
+  try{if(P&&P.dk&&o&&o.h&&TW&&TW.l){const q=obj();
+   if(q){const l=TW.l,w='物知りな'+SN[(o.q==null?TW.sd:o.q)%6],dr=dir({x:l.x,y:l.y},q.t);let t;
+    if(q.s)t=`${q.s.rumor}「${q.t.n}」は、ここから${dr}の方角じゃ。`;
+    else if(q.d==25)t=`玉座の扉の封印は、すべてほどけたそうじゃ。「${ND[25].n}」は、ここから${dr}の方角。…あの王は、すべてを忘れさせる気じゃ。`;
+    else{const list=[21,22,23,24].map(i=>(CLR(i)?'◎':'○')+ND[i].n).join('・');
+     t=`レーテ王の玉座は、四つの闇の守護者の力で封じられておる。<br>${list}<br>「${ND[q.d].n}」は、ここから${dr}の方角。目安はLv${Math.round(ND[q.d].boss.bl*1.1)}じゃな。`}
+    return ui(`${w}「${t}」`,[['閉じる',tc]])}}}catch(e){}
+  return _tn.apply(this,arguments)}}
+
+/* ---------- 7) 世界地図:いまの目的地に金色の輪(印をタップで地名は、今までどおり) ---------- */
+{const _wm=wm;wm=function(){const r=_wm.apply(this,arguments);
+  try{if(P&&P.dk&&mode=='w'){const q=obj();if(q&&q.t&&q.t.x>=0){const s=Math.min(456/W,300/H),ox=(480-W*s)/2,oy=22,x=ox+(q.t.x+.5)*s,y=oy+(q.t.y+.5)*s;
+    g.save();g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();g.beginPath();g.arc(x,y,15,0,7);g.stroke();g.restore()}}}catch(e){}
+  return r}}
+
+/* ---------- 8) ダンジョンをクリアしたあとの「つなぎ」の一文 ---------- */
+const BR={21:'洞窟を満たしていた影が引いていく。壁の奥に、星の位置を記した古い地図の切れ端が残っていた。——“逆さの尖塔”を読み解ける者が、エレボスの町にいるらしい。',
+ 22:'塔の底に、逆さの階段が崩れ落ちた。最後に残った石板には、“名を失った者たちの墓”という文字だけが読める。——ミアズマの町で、その名を聞いてみよう。',
+ 23:'墓所の玉座が崩れ、無数の骨が静かに土へ還っていく。奥の壁には、光を呑む渦の絵が刻まれていた。——“虚ろの深淵”のことは、星のない海を知る者が詳しいという。エレボスの町を訪ねてみよう。',
+ 24:'深淵の底から、星のかけらが、ひとつ、ふたつ…と空へ昇っていく。——忘却界に、はじめて「夜明け」が来ようとしている。'};
+[21,22,23,24].forEach(id=>{const d=ND[id];if(d&&Array.isArray(d.win)&&!d.win.__br){d.win.push([35+id-21,'',BR[id]]);d.win.__br=1}});
+
+/* ---------- 9) 既存の場面の文を、新しい進み方に合わせて差しかえる ---------- */
+{const _cs=cs;cs=function(pgs,done2){
+  try{if(Array.isArray(pgs)&&P&&P.dk){
+   const i=pgs.findIndex(p=>p&&typeof p[2]=='string'&&p[2].includes('どのダンジョンがどこにあるかは'));
+   if(i>=0)pgs=pgs.slice(0,i).concat([
+    [4,'村の長老','「じゃが、四つのダンジョンは、どれも“封印”で閉ざされておる。村や町の者たちが、それぞれ鍵の欠片を握っておるはずじゃ。」'],
+    [4,'村の長老','「まずは、この村の灯守り、リラを訪ねなされ。頭の上に“!”が見える者が、そなたを待っておる。」'],
+    [4,'村の長老','「そして、四つの闇の守護者を倒したあとにも、玉座の封印を解く試練が残っておる。…焦らず、ひとつずつゆけ。」']],pgs.slice(i+1));
+   const j=pgs.findIndex(p=>p&&typeof p[2]=='string'&&p[2].includes('玉座への封印も、解けたようだ'));
+   if(j>=0&&!chDone(4)){pgs=pgs.slice();pgs[j]=[pgs[j][0],pgs[j][1],'(忘却界は、元の世界のような明るさを取りもどした。だが、玉座の扉には、まだ“名の封印”が残っているようだ。町や城の者に、話を聞いてみよう。)']}
+  }}catch(e){}
+  return _cs.call(this,pgs,done2)}}
 })();
 
 </script></body></html>
