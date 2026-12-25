@@ -5827,7 +5827,7 @@ const QS=[
 {id:'b3',ch:1,at:'交易都市シルクロード',who:AL,e:'🧑‍🔧',title:'羅針盤の修理',
  pre:[[AL,'「ほう、海王の羅針盤か! こりゃあ見事な品だ。…直せるが、部品の“磁鉄鉱”は倉庫に置いてある。」'],[AL,'「ところがその倉庫に、野盗どもが居座っちまってな。しかも用心棒に怪物まで連れてやがる。頼む、追い払ってくれ!」']],
  fi:[{st:1,b:'山賊',n:'倉庫の山賊',k:'e',c:'公民',hum:'ban'},{st:3,b:'ミノタウロス',n:'倉庫の主ミノタウロス',k:'b',pre:'倉庫の奥から、用心棒の怪物が現れた!'}],x:.18,flee:1,den:'街道の古倉庫',ask:'「野盗どもは、{lair}に居座ってやがる。気をつけてな!」',win:'野盗たちは、尻尾を巻いて逃げ出した! 倉庫の奥に、磁鉄鉱の箱が残されている。(磁鉄鉱を手に入れた!)',
- post:[['','職人アリは、磁鉄鉱を受け取ると、すぐに羅針盤を修理した。'],[AL,'「ほらよ、直ったぜ。針は“北”を指す。これも地理の基本さ。方位がわかれば、嵐の中でも進むべき道が見える。」'],[AL,'「風の塔は西の方角だ。気をつけてな!」']],
+ post:[['','職人アリは、磁鉄鉱を受け取ると、すぐに羅針盤を修理した。'],[AL,'「ほらよ、直ったぜ。針は“北”を指す。これも地理の基本さ。方位がわかれば、嵐の中でも進むべき道が見える。」'],[AL,'「これで嵐の中でも道は分かる。だが風の塔の結界そのものは、羅針盤じゃ破れねえ。気をつけてな!」']],
  g:120,h:2,after:'「羅針盤の調子はどうだい? 風の塔は、ここから西の方角だぜ。」',
  rumor:'シルクロードの職人なら、壊れた道具も直してくれるそうだ。',
  k:'東西の技術が集まる交易都市シルクロードなら、羅針盤も直せるはずじゃ。',
@@ -5853,8 +5853,8 @@ const QS=[
 {id:'c3',ch:2,at:'ヴァイキングの港町',who:EI,e:'🧑‍✈️',title:'ヴァイキングの腕試し',
  pre:[[EI,'「砂の王国の砂時計だと? …ああ、あの砂なら、わが祖先が航海の守り札にしていた。」'],[EI,'「欲しけりゃ、力と知恵を見せてもらおう。ヴァイキングは、強い者に敬意を払うのさ!」'],['','まずは血気盛んな若者たちが、腕試しに立ちはだかった!']],
  fi:[{st:3,b:'オーク',n:'ヴァイキングの腕自慢',k:'e',c:'歴史',hum:'vik'},{st:3,b:'ダークナイト',n:'戦士エイリーク',k:'b',hum:'vik2',pre:'「なかなかやるな! 次は俺が相手だ!」エイリークが斧を構えた!'}],x:.18,
- post:[[EI,'「ははは、いい腕だ! …約束だ、砂を持っていけ。ヴァイキングは略奪者と言われるが、海を渡って交易もした民なんだぜ。」'],[EI,'「歴史の遺跡は、ここから西の荒れ地だ。時の紋章、手に入れてこい!」']],
- g:300,h:3,after:'「遺跡はここから西だ。しっかりやれよ、王子!」',
+ post:[[EI,'「ははは、いい腕だ! …約束だ、砂を持っていけ。ヴァイキングは略奪者と言われるが、海を渡って交易もした民なんだぜ。」'],[EI,'「歴史の遺跡は荒れ地にあるが、近ごろは砂嵐で入口が埋もれたって話だ。準備して行けよ!」']],
+ g:300,h:3,after:'「遺跡の入口は砂の下らしい。しっかりやれよ、王子!」',
  rumor:'ヴァイキングの港町に、砂時計の砂を持っている戦士がいるらしい。',
  k:'砂の最後の一握りは、ヴァイキングの港町にあると聞く。腕に自信があるなら、行ってみよ。',
  m:'ヴァイキングの港町の戦士エイリークは、気の荒い男ですが、約束は必ず守る者ですぞ。'},
@@ -5880,8 +5880,8 @@ const QS=[
  idle:'「大平原の城へようこそ。馬の乳酒でも飲んで、くつろぐがよい。」',
  pre:[[UR,'「ほう、二つの鍵を携えた者か。我らの草原の民は、部族の長が集まって話し合い、物事を決める。」'],[UR,'「鍵をひとつにするのは、人々の声を聞く者の務め。王子よ、国のしくみについて答えてみよ!」']],
  tr:['公民',3],fi:[{st:3,b:'サイクロプス',n:'大ハーンの親衛隊長',k:'b',hum:'gua',c:'公民',pre:'「最後に、我が親衛隊長の力も見せてもらおうか!」'}],x:.25,
- post:[[UR,'「見事だ。二つの鍵が重なり合い、ひとつの鍵となった!(理の鍵を手に入れた!)」'],[UR,'「公民の神殿は、ここから南西だ。…神殿の賢者ガレンには、話し合う心を思い出させてやってくれ。」']],
- g:450,h:3,after:'「公民の神殿は南西だ。ガレンに、話し合う心を思い出させてやってくれ。」',
+ post:[[UR,'「見事だ。二つの鍵が重なり合い、ひとつの鍵となった!(理の鍵を手に入れた!)」'],[UR,'「神殿には固い大扉もあると聞く。…中の賢者ガレンには、話し合う心を思い出させてやってくれ。」']],
+ g:450,h:3,after:'「神殿の大扉を越えたら、ガレンに話し合う心を思い出させてやってくれ。」',
  rumor:'大平原の王城カラコルムの王が、割れた鍵を元に戻せるらしいぞ。',
  k:'割れた鍵をひとつにできるのは、大平原の王城カラコルムの大ハーンだけだという。',
  m:'大平原の王城カラコルムは、遊牧の民の都。城の2階で、大ハーンがお待ちのはずですじゃ。'},
@@ -5910,7 +5910,10 @@ const qdone=id=>(P.qs||[]).includes(id),
  stepsOf=ch=>QS.filter(s=>s.ch==ch),
  chDone=ch=>{if(ch<=3&&((P.em||[]).length>ch||(P.cl||[]).includes(ch)))return true;if(ch==4&&(P.fin||(P.cl||[]).includes(4)))return true;return stepsOf(ch).every(s=>qdone(s.id))},
  obj=()=>{const k=Math.min((P.em||[]).length,4);
-  if(k<4){const s=stepsOf(k).find(s=>!qdone(s.id));return s?{t:s.l,s}:{t:LS[8+k],d:k}}
+  if(k<4){const s=stepsOf(k).find(s=>!qdone(s.id));if(s)return{t:s.l,s};
+    /* v151: 塔・遺跡・神殿は、封印を解く品が手に入るまで、そのダンジョンを目的地にする */
+    const N=[0,{need:7,item:'凪の宝珠'},{need:8,item:'星の羅針盤'},{need:9,item:'王家の鍵'}][k],cl=P.cl||[],nt=N&&!cl.includes(k)&&!cl.includes(N.need)&&LS.find(l=>l.nd==N.need&&l.x>=0);
+    return nt?{t:nt,d:k,need:N.need,item:N.item,seal:LS[8+k]}:{t:LS[8+k],d:k}}
   if(!P.fg&&!P.fin)return{t:LS[7],forge:1};
   if(!chDone(4)){const s=stepsOf(4).find(s=>!qdone(s.id));if(s)return{t:s.l,s}}
   return{t:LS[12],d:4}},
@@ -5946,8 +5949,14 @@ const fightRun=(ws,ok,ch,flee)=>{let i=0;
 /* イベントを進める */
 const runStep=s=>{
  const fin=()=>{const xp=Math.round(need()*(s.x||.15));P.g+=s.g||0;P.h+=s.h||0;const lv=gainExp(xp);qmark(s.id);
-  const q=obj(),nx=q.s?`次の目的地は「${q.t.n}」だ。`:q.d==4?`魔王城の結界が弱まった。いよいよ最後の戦いだ!(目安 Lv${RECLV[4]})`:q.d!=null?`準備は整った。「${q.t.n}」へ向かおう!(目安 Lv${RECLV[q.d]})`:'';
-  evs([['',`【報酬】${s.g||0}G${s.h?`と薬草${s.h}個`:''}、経験値${xp}を手に入れた!${lv}${nx?'<br>'+nx:''}`]],tc)};
+  const q=obj(),nx=q.need?`次の目的地は「${q.t.n}」だ。(${q.item}を手に入れる)`:q.s?`次の目的地は「${q.t.n}」だ。`:q.d==4?`魔王城の結界が弱まった。いよいよ最後の戦いだ!(目安 Lv${RECLV[4]})`:q.d!=null?`準備は整った。「${q.t.n}」へ向かおう!(目安 Lv${RECLV[q.d]})`:'';
+  evs([['',`【報酬】${s.g||0}G${s.h?`と薬草${s.h}個`:''}、経験値${xp}を手に入れた!${lv}${nx?'<br>'+nx:''}`]],()=>{
+     if(!q.need||(P.ngs=P.ngs||[]).includes(q.d))return tc();
+     P.ngs.push(q.d);save();
+     const M2='宮廷賢者ミルド',d=dir({x:P.px,y:P.py},q.t),why={1:['王子、地理の塔へ向かう前にお聞きくだされ。塔を包む嵐の結界は、風の守り神ストームの怒りそのもの。羅針盤で道は分かっても、結界は破れませぬ。','鎮めるには、海の民に伝わる“凪の宝珠”が要ります。'],
+       2:['王子、歴史の遺跡の入口は、いまは砂に深く埋もれております。砂時計があっても、入口が見つからねば扉は開けませぬ。','入口の場所を読み解くには、“星の羅針盤”が要ります。'],
+       3:['王子、公民の神殿には、外側の大扉がございます。理の鍵だけでは、その大扉は開きませぬ。','大扉を開くには、“王家の鍵”が要ります。']}[q.d];
+     evs([['','そのとき、懐の「伝心の水晶」が光り、宮廷賢者ミルドの声が響いた。'],[M2,`「${why[0]}」`],[M2,`「${why[1]}まずは「${q.t.n}」へ。ここから${d}の方角ですぞ。」`]],tc)})};
  const after=()=>evs(pg(s.post),fin),
   fi=()=>s.fi?((window.__hunt&&s.den&&window.__hunt.ask(s))||fightRun(s.fi,after,s.ch,s.flee)):after();
  const HU=window.__hunt;   /* v114: 敵が歩いてくる代わりに、依頼を受けてフィールドの隠れ家へ倒しに行く(den のあるイベント)。パッチが無いときは今までどおり */
@@ -6016,7 +6025,7 @@ wm=function(){const t=obj().t,x=80+t.x*2,y=16+t.y*2;g.strokeStyle='#ffd166';g.li
 const _sdq=sdraw;
 sdraw=function(){_sdq();const q=obj(),t=q.t;
  g.fillStyle='#060c2c';g.fillRect(20,314,440,22);g.textAlign='left';g.font='14px '+FN;g.fillStyle='#9ef';
- __fitT(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})${q.s?' ― '+q.s.title:q.forge?' ― 勇者の剣をよみがえらせる':''}`,24,330,14,432)};
+ __fitT(`次の目的地: ${t.n}(${dir({x:P.px,y:P.py},t)})${q.s?' ― '+q.s.title:q.forge?' ― 勇者の剣をよみがえらせる':q.need?' ― '+q.item+'を手に入れる':''}`,24,330,14,432)};
 
 /* ---------- 9) 国王・賢者・物知りな人の案内 ---------- */
 const _ryq=royal;
@@ -6024,11 +6033,14 @@ royal=function(n){const q=obj();
  if(q.s&&(n.w=='K'||n.w=='M')){const t=q.t,d=dir({x:P.px,y:P.py},t);
   if(n.w=='K')return ui(`国王レグナス「${P.nm}よ、${q.s.k}<br>次は「${t.n}」。${d}の方角じゃ。」`,[['閉じる',tc]]);
   return ui(`宮廷賢者ミルド「${q.s.m}」`,[['閉じる',tc]])}
+  if(q.need&&(n.w=='K'||n.w=='M')){const d=dir({x:P.px,y:P.py},q.t),who=n.w=='K'?'国王レグナス':'宮廷賢者ミルド';
+   return ui(`${who}「${q.seal.n}の封印を解くには“${q.item}”が必要${n.w=='K'?'じゃ':'です'}。<br>「${q.t.n}」へ向かいなさい。ここから${d}の方角${n.w=='K'?'じゃ':'です'}。」`,[['閉じる',tc]])}
  return _ryq(n)};
 const _tnq=talkN;
 talkN=function(o){
  if(o.h){const q=obj();
-  if(q.s||q.forge){const t=q.t,d=dir({x:TW.l.x,y:TW.l.y},t),w='物知りな'+SN[(o.q==null?TW.sd:o.q)%6];
+  if(q.need){const w='物知りな'+SN[(o.q==null?TW.sd:o.q)%6];return ui(`${w}「${q.seal.n}に入るには“${q.item}”が要るそうだ。「${q.t.n}」にあるらしいよ。ここから${dir({x:TW.l.x,y:TW.l.y},q.t)}の方角だ。」`,[['閉じる',tc]])}
+   if(q.s||q.forge){const t=q.t,d=dir({x:TW.l.x,y:TW.l.y},t),w='物知りな'+SN[(o.q==null?TW.sd:o.q)%6];
    const L=q.s?[`${t.n}は、ここから${d}の方角にあるそうだ。${q.s.rumor}`,`${q.s.rumor}${t.n}まで、ここから${d}へ行くといい。`]:[`勇者の剣は、四つの紋章を王城アテナイの国王に捧げるとよみがえるそうだ。ここから${t.n}は${d}の方角だよ。`];
    return ui(`${w}「${L[R(L.length)]}」`,[['閉じる',tc]])}}
  return _tnq(o)};
@@ -6355,7 +6367,7 @@ const GATE={
    if(!has&&qd){const t=ND[G.need].loc,dr=dir({x:P.px,y:P.py},t),seen=(P.ngs=P.ngs||[]).includes(l.d);mode='p';
     if(!seen){P.ngs.push(l.d);return cs(G.first(dr,t.n),()=>goMap())}
     return ui(G.again(dr,t.n),[['引き返す',()=>goMap()]])}
-   if(has&&!(P.ngu=P.ngu||[]).includes(l.d)){P.ngu.push(l.d);return cs(G.open,()=>_en(l))}}
+   if(has&&qd&&!(P.ngu=P.ngu||[]).includes(l.d)){P.ngu.push(l.d);return cs(G.open,()=>_en(l))}}
   return _en.apply(this,arguments)}}
 (()=>{
 
@@ -6574,7 +6586,7 @@ const GP={
  3:{need:9,c:'公民',t:'王家の鍵をかざすと、扉の紋様が問いかけてきた。<br>「民のいとなみを知る者よ、問いに答えよ。」'}};
 {const _en=enter;enter=function(l){
   if(P&&l&&l.k=='D'&&GP[l.d]&&!(P.cl||[]).includes(l.d)){const G=GP[l.d];
-   if((P.cl||[]).includes(G.need)&&!(P.ngu||[]).includes(l.d)&&!(P.ngp||[]).includes(l.d)){mode='p';
+   if((P.cl||[]).includes(G.need)&&!(P.ngu||[]).includes(l.d)&&!(P.ngp||[]).includes(l.d)&&(P.qs||[]).includes([0,'b3','c3','d3'][l.d])){mode='p';
     return ui(G.t,[['問いに挑む',()=>runPz(G.c,()=>{(P.ngp=P.ngp||[]).push(l.d);_en(l)},()=>goMap())],['引き返す',()=>goMap()]])}}
   return _en.apply(this,arguments)}}
 }
