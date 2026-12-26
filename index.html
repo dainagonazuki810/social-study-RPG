@@ -67,6 +67,12 @@ const Q=[
 let qz=cat=>{const p=Q.filter(x=>!cat||x[0]==cat),r=[...p[R(p.length)]];r.o=[r[2],...r[3]].sort(()=>Math.random()-.5);return r};
 /* ---- helpers ---- */
 let mhp=()=>30+P.lv*12,atk=()=>4+P.lv*3+WP[P.w][1],def=()=>2+P.lv*2+AR[P.a][1],need=()=>P.lv*P.lv*6+P.lv*8;
+/* v165: 覚えている特技のどれかで一撃で倒せる敵からは、必ず逃げられる(乱数の上乗せなしで計算) */
+function weakFoe(e){if(!e||e.boss||e.noRun||e.metal||!window.SKL)return false;const mx=e.mx||e.hp;
+ return window.SKL.some(s=>{if(s.lv>P.lv||s.t=='heal'||s.t=='guard'||s.t=='buff')return false;
+  let d=window.JX&&window.JX.est?window.JX.est(s,e,mx,atk()):null;
+  if(d==null)d=(s.hits||1)*Math.max(1,(atk()*(s.m||0)-(s.pierce?0:(e.def||0)/2)+(s.hp?mx*s.hp:0))|0);
+  return d>=e.hp})}
 const hud=()=>{$('hud').textContent=P?`${P.nm} Lv${P.lv}  HP ${P.hp}/${mhp()}  G ${P.g}  紋章 ${P.em.length}/4`:''};
 const UI={b:[],s:0},uis=()=>UI.b.forEach((b,i)=>b.classList.toggle('sel',i==UI.s)),uiOn=()=>UI.b.length>0&&$('ui').style.display!='none';const ui=(t,ch=[])=>{if(ch.length==1&&ch[0][0]=='町を出る'){t='';ch=[]}const u=$('ui');u.innerHTML=t?'<p>'+t+'</p>':'';UI.b=[];UI.s=0;UI.t=Date.now();ch.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;u.appendChild(b);UI.b.push(b)});u.style.display=t||ch.length?'block':'none';uis();const i=u.querySelector('input');if(i)i.focus();hud()};
 const save=()=>{try{localStorage.setItem('wsv1',JSON.stringify(P))}catch(e){}};
@@ -515,7 +521,7 @@ if(s.t=='drn'){hp=Math.min(mx,hp+(d>>1));x+=`<br>${nm}はHPを吸い取った!`}
 const phs=f2=>{if(!ph&&e.boss&&hp<mx/2){ph=1;say(`${e.n}「…よくぞここまで! 本気を出してやろう!」`,f2,1100)}else f2()};
 const a=()=>{BS.ps=14;const d=Math.max(1,(atk()*(P.deb>0?.6:1)*LB()+R(4)-e.def/2)|0);hp-=d;const t=`${P.nm}の攻撃! ${d}のダメージ!`;hp<=0?say(t,win,700):say(t,()=>phs(eact),700)};
 const m=()=>{if(P.sil>0)return say('知識を封じられていて、知識魔法が使えない!',()=>menu('どうする?'),900);const z=qz(cat);ui(`【${z[0]}】${z[1]}`,z.o.map(o=>[o,()=>{if(o==z[2]){BS.ps=18;const d=Math.max(1,(atk()*(P.deb>0?.6:1)*LB()*2.5-e.def/2+R(10))|0);hp-=d;const t=`正解! 知識の魔法が炸裂! ${d}のダメージ!<br>${z[4]}`;hp<=0?say(t,win,1200):say(t,()=>phs(eact),1500)}else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))};
-const gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(e.boss)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+const gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(e.boss)return say('逃げられない!',eact,700);if(weakFoe(e)||Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
 menu(e.boss?`${e.n}が立ちはだかる!${LB()>1?'<br>各地の知識の灯が力を与えてくれる!':''}`:`${e.n}が現れた!`)}
 function bdraw(){const e=BS.e;if(!e)return;const t=++BS.t,h=BS.hp(),tp=M[P.py]?M[P.py][P.px]:2;if(h<BS.lh)BS.fl=14;if(P.hp<BS.lp)BS.sh=12;BS.lh=h;BS.lp=P.hp;
 const TH=[['#1a0f08','#4a3a2a','#2a2018'],['#2a2a38','#8a8a9a','#3a3a48'],['#4a3a20','#c8a870','#8a6a3a'],['#1a1a30','#c8c8e0','#5a5a80'],['#10040a','#6a1a3a','#241236']],pal=BS.dg>=0?TH[BS.dg]:BS.dun?TH[0]:[0,['#f6a85c','#fbe3b0','#c9a04e'],['#4aa3e8','#cfeaff','#3f9a3f'],['#16301c','#3d8f4a','#1d5a28'],['#556','#aab','#6a5a4a'],['#8aa','#eef','#cfdcec']][tp]||['#4aa3e8','#cfeaff','#3f9a3f'];
@@ -1773,7 +1779,7 @@ const chamber=(r,id,fl)=>{
  if(bs)r.n.push({x:bs.x,y:bs.y,e:'',t:'f',d:'circle'});
  r.bu=[U[0],U[1]];r.bu.rect=[x0,y0,x1,y1]};
 const g0=genDg;
-genDg=function(id,fl){const r=g0(id,fl);try{if(fl==DGC[id].f)bossRoom(r,id);else if(id==4&&fl==4)chamber(r,id,fl)}catch(e){}return r};
+genDg=function(id,fl){const r=g0(id,fl);try{if(fl==DGC[id].f&&id!=10)bossRoom(r,id);/* v162: 遺構(10)は主がいないのでボス部屋を作らない */else if(id==4&&fl==4)chamber(r,id,fl)}catch(e){}return r};
 
 /* ボス部屋の中では雑魚敵が出ない。初めて入ったときに気配を知らせる */
 denc=function(){const d=TW.dg,b=TW.bu,rc=b&&b.rect;
@@ -2511,7 +2517,7 @@ const metalFight=(e,cb,cat)=>{
    const t=`正解! 知識の魔法が${e.n}の守りをつらぬいた! ${d}のダメージ!<br>${z[4]}`;hp<=0?say(t,win,1200):say(t,eact,1500)}
   else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(weakFoe(e)||Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!<br>(固い体には、知識魔法は効かない…)`)};
 
 /* 出会った瞬間の演出(銀色の「!」)→メタル戦へ */
@@ -2679,7 +2685,7 @@ const bombFight=(e,cb,cat)=>{
   else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(weakFoe(e)||Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!`)};
 const _fightX=fight;
 fight=function(e,cb,cat){if(e&&e.bomb)return encRun(e,cb,cat,bombFight);return _fightX(e,cb,cat)};
@@ -2841,7 +2847,7 @@ const xFight=(e,cb,cat)=>{
    else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(weakFoe(e)||Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!`)};
 const _f31=fight;
 fight=function(e,cb,cat){if(e&&!e.metal&&window.uFight)return encRun3(e,cb,cat,window.uFight);return _f31(e,cb,cat)};
@@ -3185,7 +3191,7 @@ window.uFight=(e,cb,cat)=>{
   const t=`正解! 「${s.n}」! ${tot}のダメージ!${x}`;hp<=0?say(t,win,1300):say(t,()=>phs(eact),1500)}]))},
  gd=()=>{P.gd=1;say(`${P.nm}は身を守っている!`,eact,600)},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(e.boss)return say('逃げられない!',eact,700);if(Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(e.boss)return say('逃げられない!',eact,700);if(weakFoe(e)||Math.random()<.6)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(e.boss?`${e.n}が立ちはだかる!${LB()>1?'<br>各地の知識の灯が力を与えてくれる!':''}`:`${e.n}が現れた!`)};
 }
 /* ===== v36 patch: ボスをもっとかっこよく(ボスごとのオーラ・光る目・逆光・コントラスト・属性パーティクル・ダメージで激しくなる) ===== */
@@ -3518,7 +3524,7 @@ mode='b';let hp=e.hp,tk=0;
   if(o==z[2])say(`正解! だが${e.n}は魔法を受けつけない! ダメージは0…<br>${z[4]}`,eact,1600);
   else say(`不正解…答えは「${z[2]}」。${z[4]}`,eact,1700)}]))},
  h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say('薬草でHPを回復した!',eact,700)},
- f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
+ f=()=>{if(e.noRun)return say('逃げられない!',eact,700);if(weakFoe(e)||Math.random()<.8)return cb?cb():goMap('うまく逃げ切った!');say('逃げられなかった!',eact,700)};
  menu(`${e.n}が現れた!<br>(魔法を受けつけない体だ…物理で殴るしかない!)`)};
 const heroXY9=m0=>{if(m0=='map'){const cx=Math.max(0,Math.min(W-VW,P.px-7)),cy=Math.max(0,Math.min(H-VH,P.py-5));return[(P.px-cx)*T,(P.py-cy)*T]}
  const w=TW.m[0].length,h=TW.m.length,cx=w<=VW?-(VW-w)/2:Math.max(0,Math.min(w-VW,TW.x-7)),cy=h<=VH?-(VH-h)/2:Math.max(0,Math.min(h-VH,TW.y-5));return[(TW.x-cx)*T,(TW.y-cy)*T]};
@@ -4969,10 +4975,12 @@ cfLoad=function(fl,via,out){_cfU(fl,via,out);if(fl==0)TW.n.push({x:7,y:7,e:'🚪
 
 /* 4) 扉を調べたとき */
 const sealWhere=()=>{const M2=new Map,add=k=>M2.set(k,(M2.get(k)||0)+1),
+ seen=i=>(P.vd||{})[i]||(P.cl||[]).includes(i)||(P.ch||[]).some(k=>String(k).startsWith(`dg${i}-`)),
+ put=(i,x='')=>add(seen(i)?name(i)+x:'??? (まだ行っていない場所)'),
  name=i=>{const l=LS.find(x=>x.nd==i)||LS.find(x=>x.k=='D'&&x.nd==null&&x.d==i);return((l&&l.n)||window.__ND?.[i]?.n||'ダンジョン')+(i>=21?'(忘却界)':'')};
- for(const i of[0,1,2,3,4,5,7,8,9,11,12,13,14,21,22,23,24,25])if(!(P.cl||[]).includes(i))add(name(i==5?4:i));
- for(let i=0;i<5;i++)if(!(P.sb||[]).includes(i))add(name(21+i)+'の宝箱');
- for(const f in BXK){const o=urS(4,+f).n.find(o=>o.mi==BXK[f]);if(o&&!(P.ch||[]).includes(`dg4-${f}-${o.x}-${o.y}`))add(name(4)+'の宝箱')}
+ for(const i of[0,1,2,3,4,5,7,8,9,11,12,13,14,21,22,23,24,25])if(!(P.cl||[]).includes(i))put(i==5?4:i);
+ for(let i=0;i<5;i++)if(!(P.sb||[]).includes(i))put(21+i,'の宝箱');
+ for(const f in BXK){const o=urS(4,+f).n.find(o=>o.mi==BXK[f]);if(o&&!(P.ch||[]).includes(`dg4-${f}-${o.x}-${o.y}`))put(4,'の宝箱')}
  return[...M2].map(([k,v])=>'・'+k+(v>1?' ×'+v:'')).join('<br>')};
 const uraDoor=()=>{const n=sealLeft();
  if(n>0)return ui('扉には、淡く脈打つ光の紋様が刻まれている。<br>——今は、不思議な力で通れない。<br>(封印は、あと'+n+'体ぶん 残っているようだ…)<br><br>まだ力が残っている場所:<br>'+sealWhere(),[['閉じる',tc]]);
@@ -6344,6 +6352,7 @@ const mkBoss=id=>{const d=ND[id],b=d.boss,e={n:b.n,b:b.b,e:b.e,boss:1,sk:b.sk,ak
 {const _bd=bdraw;bdraw=function(){if(BS&&ND[BS.dg])BS.dg=ND[BS.dg].bg;_bd()}}
 /* 宝箱 */
 const LORE=[[4,'碑文','「ここに記す。初代王は、四つの紋章を作る前に、まず“知識の遺構”を築いた。」'],[4,'碑文','「知識は奪い合えば消え、分かち合えば増える。王はそう信じ、世界の外から迫る“忘却”に備えたのだ。」'],[4,'','世界の外から迫る“忘却”…。魔王の背後には、まだ何かがいるのかもしれない。']];
+window.__LORE=LORE;
 {const _dc=dchest;dchest=function(n){const D=TW&&TW.dg;if(!D||!ND[D.id])return _dc(n);
   const k=`dg${D.id}-${D.fl}-${n.x}-${n.y}`;P.ch=P.ch||[];if(P.ch.includes(k))return ui('宝箱は空っぽだ。',[['閉じる',tc]]);P.ch.push(k);
   const d=ND[D.id],r=R(8);let t;
@@ -6351,7 +6360,7 @@ const LORE=[[4,'碑文','「ここに記す。初代王は、四つの紋章を�
   else if(r<5){const q=1+R(3);P.h+=q;t=`薬草を${q}個手に入れた!`}
   else{const w=R(2)==0,cu=w?P.w:P.a;if(cu<d.cap){w?P.w=cu+1:P.a=cu+1;t=`${(w?WP:AR)[cu+1][0]}を手に入れて装備した!`}else{const v=(d.tier+1)*80;P.g+=v;t=`${v}Gを手に入れた!`}}
   const show=()=>ui(`🎁 宝箱を開けた!<br>${t}`,[['閉じる',tc]]);
-  if(D.id==10&&D.fl==D.max&&!P.nlore){P.nlore=1;return cs(LORE,()=>{mode='t';tdraw();show()})}
+  
   show()}}
  
 /* ---------- 5) 紋章のダンジョンの「封印」:新ダンジョンで手に入れる品が必要になる ---------- */
@@ -8423,6 +8432,11 @@ window.JX={
   let m=`正解! 「${s.n}」!`;if(c.d>0)m+=` ${c.d}のダメージ!`;
   c.xs.forEach(t=>m+='<br>'+t);
   return {d:c.d,m,gT:c.r.gT,ab:c.r.ab,sk:c.r.sk}},
+ /* 効果を起こさずに、特技のダメージだけを見積もる */
+ est(s,e,mx,pw){const F=T[s.id];if(!F)return null;const bk=Object.assign({},S),hp=P.hp,st=[P.deb,P.sil,P.sl];let d=0;
+  const c={s,e,pw,cd:{},r:{gT:0,ab:0,sk:0},d:0,xs:[],x(){},heal:()=>0,heal1:()=>0,cure(){},stun(){}};
+  c.dm=(m,o={})=>{const t=(o.hits||1)*Math.max(1,(pw*m-(o.pierce?0:(e.def||0)/2)+(o.hp?mx*o.hp:0))|0);c.d+=t;return t};
+  try{F.f(c);d=c.d}catch(x){}finally{S=bk;P.hp=hp;[P.deb,P.sil,P.sl]=st}return d},
  /* 特技の説明文(一覧に出す) */
  ds(s){if(T[s.id])return T[s.id].ds;
   if(s.t=='heal')return `HP${Math.round((s.f||0)*100)}%回復${s.cure?'+状態異常治療':''}`;
@@ -8651,7 +8665,7 @@ cast(s,s.all?alive():[tg],()=>{BS.ps=18;cd[s.id]=s.cd+1;lastT=tg;
  const h=()=>{if(P.h<1)return say('薬草がない!',()=>menu('どうする?'),700);
    if(!L()){P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);return say('薬草でHPを回復した!',leonTurn,700)}
    ui('薬草をだれに使う?',[[P.nm,()=>{P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say(`薬草で${P.nm}のHPを回復した!`,leonTurn,700)}],['レオン',()=>{P.h--;const Ld=L();Ld.hp=Math.min(lmhp(),Ld.hp+40+Ld.lv*3);say('薬草でレオンのHPを回復した!',leonTurn,700)}],['もどる',()=>menu('どうする?')]])};
- const f=()=>{if(en.some(x=>x.boss||x.noRun))return say('ここからは逃げられない!',()=>menu('どうする?'),800);if(Math.random()<.6)return out();say('逃げられなかった!',leonTurn,700)};
+ const f=()=>{if(en.some(x=>x.boss||x.noRun))return say('ここからは逃げられない!',()=>menu('どうする?'),800);if(en.every(x=>x.hp<=0||weakFoe(x))||Math.random()<.6)return out();say('逃げられなかった!',leonTurn,700)};
  /* ----- レオンの番(コマンド→問題→正解で発動) ----- */
  const leonTurn=()=>{
   if(!alive().length)return win();
@@ -12389,5 +12403,178 @@ window.__dbg=()=>{if(window.__fld||typeof TW=='undefined'||!TW||!TW.dg)return;
  }
  R('rgba(0,0,0,.18)',-10,-10,500,372)};
 {const _m=mdraw;mdraw=function(){window.__fld=1;return _m.apply(this,arguments)};const _t=tdraw;tdraw=function(){window.__fld=0;return _t.apply(this,arguments)};const _d=dgLoad;dgLoad=function(){window.__fld=0;return _d.apply(this,arguments)}}
+</script>
+<script>
+/* ===== v160: 行ったことのある場所を記録(裏ダンの扉の一覧用) ===== */
+{const mark=l=>{try{const i=l&&(l.nd??l.d);if(P&&i!=null)(P.vd=P.vd||{})[i]=1}catch(e){}};
+const _d=dgLoad;dgLoad=function(l){mark(l);return _d.apply(this,arguments)};
+const _i=dungeonIn;dungeonIn=function(l){mark(l);return _i.apply(this,arguments)}}
+</script>
+<script>
+/* ===== v161: 裏ダンジョン全20階層(訪れた城・町・村・ダンジョンの再現)+5階ごとの休憩所 ===== */
+{const N=20;let UL=null,BUSY=0;
+const all=()=>{const a=[...LS,...(typeof dLS!='undefined'?dLS:[])],seen={},r=[];
+ for(const l of a){if(!l||l.k=='G'||seen[l.n])continue;if(l.k=='D'&&(l.nd??l.d)==6)continue;seen[l.n]=1;
+  if(l.k=='C')r.push({l,c:1,key:l.n});else{r.push({l,c:0,key:l.n});if(l===LS[7])r.push({l,c:1,key:l.n+'(城)'})}}return r};
+const been=p=>{const l=p.l;if(l.k=='D'){const i=l.nd??l.d;return!!((P.vd||{})[i]||(P.cl||[]).includes(i))}return!!((p.c?P.vc:P.vt)||{})[l.n]};
+/* 一度決めた20か所の順番はセーブに残す */
+const plan=()=>{const A=all(),by={};A.forEach(p=>by[p.key]=p);
+ if(!P.ux||P.ux.length<N){const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  let q=[...sh(A.filter(been)),...sh(A.filter(p=>!been(p)))].slice(0,N);q=sh(q);while(q.length<N)q.push(q[q.length%A.length]);P.ux=q.map(p=>p.key)}
+ return P.ux.map((k,i)=>by[k]||A[i%A.length])};
+const WK=(m,x,y)=>m[y]&&(m[y][x]==0||m[y][x]==1);
+const reach=(m,s)=>{const d={[s]:0},q=[s];for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=[x+a,y+b];if(d[c]==null&&WK(m,...c)){d[c]=d[[x,y]]+1;q.push(c)}}}return q};
+/* 通路をふさがない開けた場所に宝箱を置く */
+const chests=num=>{const all=window.__nook.cells(TW.m,[TW.x,TW.y]);
+ let r=UL.f*977+(TW.cf||0)*53+7;const rn=()=>{r=(r*1664525+1013904223)&0x7fffffff;return r/0x7fffffff};
+ const c=all.map(o=>[o.s+rn()*4,o]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ for(const o of c){if(!num)break;if(window.__nook.clear(o,TW.n,5)){TW.n.push({x:o.x,y:o.y,e:'🎁',t:'c'});num--}}};
+const say=()=>{mode='t';tdraw();ui(`🕳️ 裏ダンジョン ${UL.f}/${N}F ― ${UL.p.l.n}${UL.p.c?'の城':''}の幻`,[['進む',()=>ui('')]])};
+const clean=()=>{TW.n=[];TW.ux=1;HK.length=0;PD=null;MV=null};
+const castle=()=>{clean();if(TW.cf==1)TW.m[17][14]=12;chests(3);if(UL.f==N&&TW.cf==1&&TW.n[0])TW.n[0].mi='chaos'};
+const floor=f=>{BUSY=1;try{const p=plan()[f-1],l=p.l;UL={f,p,door:UL.door};
+  if(p.c){townInit(l);const out=TW;cfLoad(2,'s',out);castle()}
+  else if(l.k=='D'){_dl(l,1,0);const s=[TW.x,TW.y];clean();TW.ura=0;TW.bu=null;
+   TW.m=TW.m.map(r=>r.map(v=>v==7||v==12||v==13?0:v));const q=reach(TW.m,s);const[x,y]=q[q.length-1];TW.m[y][x]=12;chests(4)}
+  else{townInit(l);clean();const q=reach(TW.m,[TW.x,TW.y]);const[x,y]=q[q.length-1];TW.m[y][x]=12;chests(4)}
+  if(f==N&&!p.c){const c=TW.n.filter(o=>o.t=='c').pop();if(c)c.mi='chaos'}
+  say()}finally{BUSY=0}};
+const rest=()=>{const l=UL.p.l;roomIn(TW.x,TW.y,'w');const keep=TW.n.filter(o=>o.t=='k');clean();TW.n=keep;UL.rest=1;
+ TW.m[7][5]=11;TW.m[1][9]=12;mode='t';tdraw();ui(`🛒 休憩所(${UL.f}F突破) ― 道具屋で準備しよう。右上の階段で次へ。`,[['進む',()=>ui('')]])};
+const sky=()=>{const door=UL.door;UL=null;_dl(door,DGC[6].f,1)};
+let door0=null;
+const _dl=dgLoad;
+dgLoad=function(l,fl,via){if(l.d==6){door0=l;if(fl==1){UL={f:1,door:l};return floor(1)}}return _dl.apply(this,arguments)};
+const _st=stairs;
+stairs=function(tl){
+ if(TW.ux){if(TW.cf!=null){const x=TW.x+TW.fx,y=TW.y+TW.fy;if(!(TW.cf==1&&x==14&&y==17)){BUSY=1;try{cfLoad(tl==12?TW.cf+1:TW.cf-1,tl==12?'u':'d',TW.out);castle()}finally{BUSY=0}mode='t';tdraw();return ui('')}}
+  if(UL.rest){UL.rest=0;return UL.f>=N?sky():floor(UL.f+1)}
+  return UL.f%5==0?rest():floor(UL.f+1)}
+ if(TW.dg&&TW.dg.id==6&&tl==13){UL={f:N,door:door0};return floor(N)}
+ return _st.apply(this,arguments)};
+/* 裏ダンの敵は、今までの裏ダンと同じ出現処理を使う */
+const _de=denc;denc=function(){if(TW&&TW.ux)return;return _de.apply(this,arguments)};
+const _tm=tmv;
+tmv=function(dx,dy){
+ if(mode!='t'||!TW||!TW.ux)return _tm.apply(this,arguments);
+ const t=(TW.m[TW.y+dy]||[])[TW.x+dx];if([5,6,7,8,9].includes(t)){TW.fx=dx;TW.fy=dy;tdraw();return}
+ const m=TW.m,x=TW.x,y=TW.y;_tm.apply(this,arguments);
+ if(mode=='t'&&TW.m===m&&!UL.rest&&(TW.x!=x||TW.y!=y)){const sv=TW.dg;TW.dg={id:6,fl:2};try{_de()}finally{TW.dg=sv}}};
+const _dc=dchest;
+dchest=function(n){if(!TW||!TW.ux)return _dc.apply(this,arguments);
+ if(n.mi=='chaos'){const sv=TW.dg;TW.dg={id:6,fl:N};try{_dc(n)}finally{TW.dg=sv}return}
+ const k=`ux-${UL.f}-${TW.cf??''}-${n.x}-${n.y}`;P.ch=P.ch||[];if(P.ch.includes(k))return ui('宝箱は空っぽだ。',[['閉じる',tc]]);P.ch.push(k);
+ let s;if(Math.random()<.6){const g=300+UL.f*40+Math.random()*200|0;P.g+=g;s=`${g}Gを手に入れた!`}else{const q=2+(Math.random()*4|0);P.h+=q;s=`薬草を${q}個手に入れた!`}
+ save();ui('🎁 '+s,[['閉じる',tc]])};
+const _sh=shop2;
+shop2=function(l,t,c){if(TW&&TW.ux&&!c){mode='p';return ui(`道具屋「こんな所まで、よく来たね」<br>所持金 ${P.g}G`,[['道具を買う',()=>shop2(l,5,'i')],['道具を売る',()=>shop2(l,5,'s')],['やめる',()=>{mode='t';tdraw();ui('')}]])}return _sh.apply(this,arguments)};
+/* 訪れた町・村・城を記録 */
+const _ti=townInit;townInit=function(l){const r=_ti.apply(this,arguments);if(P&&!BUSY)(P.vt=P.vt||{})[l.n]=1;return r};
+const _cf=cfLoad;cfLoad=function(fl,via,out){const r=_cf.apply(this,arguments);if(P&&!BUSY&&out&&out.l)(P.vc=P.vc||{})[out.l.n]=1;return r};
+}
+</script>
+<script>
+/* ===== v163: 宝箱を行き止まり・部屋の隅へ/遺構の碑文は最奥の専用宝箱から ===== */
+{const RING=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+const open=(m,x,y)=>{const v=m[y]&&m[y][x];return v===0||v===1||v===12||v===13};
+/* 置いても道をふさがない壁ぎわのマス。値は小さいほど良い(行き止まり0・隅3・壁ぎわ8) */
+const nook=(m,x,y)=>{if(m[y][x]!==0)return null;const r=RING.map(([a,b])=>open(m,x+a,y+b)),o=[0,2,4,6].filter(i=>r[i]);
+ const w=4-o.length;if(!w)return null;if(w==3)return 0;
+ if(w==2&&Math.abs(o[0]-o[1])==4)return null;               /* 幅1の通路の途中 */
+ let groups=0;for(const i of o){let j=(i+6)%8;if(!(r[j]&&r[(j+1)%8]))groups++}
+ if(groups>1)return null;return w==2?3:8};
+const cells=(m,s)=>{const q=[s],d={[s]:0};for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=[x+a,y+b];if(d[c]==null&&open(m,...c)){d[c]=d[[x,y]]+1;q.push(c)}}}
+ return q.map(([x,y])=>({x,y,d:d[[x,y]],s:nook(m,x,y)})).filter(c=>c.s!=null&&c.d>3)};
+const far=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+const clear=(c,list,g)=>list.every(o=>far(c,o)>=(o.t=='c'?g:3));
+window.__nook={cells,clear};
+const _g=genDg;
+genDg=function(id,fl){const r=_g.apply(this,arguments);if(id==6)return r;
+ try{const C=cells(r.m,r.s),plain=r.n.filter(o=>o.t=='c'&&o.mi==null),orig=r.n.filter(o=>o.t=='c').map(o=>({x:o.x,y:o.y}));
+  const free=c=>!orig.some(o=>o.x==c.x&&o.y==c.y);
+  const placed=r.n.filter(o=>!plain.includes(o));
+  if(id==10&&fl==DGC[10].f){const c=C.filter(c=>free(c)&&clear(c,placed,3)).sort((a,b)=>(b.d-b.s*3)-(a.d-a.s*3))[0];
+   if(c){const n={x:c.x,y:c.y,e:'🎁',t:'c',mi:'lore'};r.n.push(n);placed.push(n)}}
+  for(const n of plain){let best=null;
+   for(const g of[5,3,1]){for(const c of C){if(!clear(c,placed,g)||!(free(c)||c.x==n.x&&c.y==n.y))continue;const v=c.s*3+Math.abs(c.x-n.x)+Math.abs(c.y-n.y);if(!best||v<best.v)best={c,v}}if(best)break}
+   if(best){const{x,y}=best.c;
+    /* 前に開けた宝箱は、場所が変わっても開いたままにする */
+    if(P&&P.ch&&P.ch.includes(`dg${id}-${fl}-${n.x}-${n.y}`)&&!P.ch.includes(`dg${id}-${fl}-${x}-${y}`))P.ch.push(`dg${id}-${fl}-${x}-${y}`);
+    n.x=x;n.y=y}
+   placed.push(n)}}catch(e){console.error(e)}
+ return r};
+const _dc=dchest;
+dchest=function(n){if(n.mi!='lore'||!TW||!TW.dg)return _dc.apply(this,arguments);
+ const k=`dg10-${TW.dg.fl}-${n.x}-${n.y}`;P.ch=P.ch||[];if(P.ch.includes(k))return ui('宝箱は空っぽだ。',[['閉じる',tc]]);
+ P.ch.push(k);P.nlore=1;save();cs(window.__LORE,()=>{mode='t';tdraw();ui('',[])})};
+}
+</script>
+<script>
+/* ===== v166: 裏ダンの色違いも、ほかの敵と同じ高精細・胴体つきの絵から作る ===== */
+{const HUE={'紅蓮の':[0,1.15,1],'蒼氷の':[205,1.1,1],'黄金の':[48,1.1,1.1],'漆黒の':[270,.5,.55]},C={},TN='トンベリマスター';
+const hsv=(r,g,b)=>{const x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n;let h=0;if(d)h=x==r?((g-b)/d+6)%6:x==g?(b-r)/d+2:(r-g)/d+4;return[h*60,x?d/x:0,x/255]};
+const rgb=(h,s,v)=>{const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,a=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return a.map(t=>Math.round((t+m)*255))};
+const paint=(src,vn)=>{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,t=HUE[vn];let sx=0,sy=0;
+ if(t)for(let i=0;i<d.length;i+=4)if(d[i+3]){const[H,S,V]=hsv(d[i],d[i+1],d[i+2]);if(S>.25){sx+=Math.cos(H*Math.PI/180)*S*V;sy+=Math.sin(H*Math.PI/180)*S*V}}
+ const dl=t?t[0]-Math.atan2(sy,sx)*180/Math.PI:0;
+ for(let i=0;i<d.length;i+=4)if(d[i+3]){let[H,S,V]=hsv(d[i],d[i+1],d[i+2]);
+  if(!t){if(H>=70&&H<170&&S>.25)H=205;else if(H>=215&&H<260){H=270;V*=.7}}
+  else{if(S<.25&&vn!='漆黒の'){H=t[0];S=.45}else H=(H+dl+720)%360;S=Math.min(1,S*t[1]);V=Math.min(1,V*t[2])}
+  const q=rgb(H,S,V);d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2]}
+ x.putImageData(im,0,0);if(src.__p)c.__p=1;return c};
+/* 胴体つきの描き起こし(96ドット) */
+const art=f=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+ const P_=(col,a)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<a.length;i+=2)i?x.lineTo(a[i],a[i+1]):x.moveTo(a[i],a[i+1]);x.fill()},
+ E=(col,a,b,rx,ry,r=0)=>{x.fillStyle=col;x.beginPath();x.ellipse(a,b,rx,ry,r,0,7);x.fill()},
+ M=(col,a)=>{P_(col,a);P_(col,a.map((v,i)=>i%2?v:96-v))};
+ f(P_,E,M);const im=x.getImageData(0,0,96,96),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>110?255:0;x.putImageData(im,0,0);c.__p=1;return c};
+const dragon=([base,dark,light,belly,horn,eye],bone)=>art((P,E,M)=>{
+ M(dark,[36,42,4,8,2,44,12,38,14,54,24,48,28,62,38,58]);M(base,[34,42,8,14,14,34,22,32,22,46,30,44,34,54]);
+ P(dark,[56,72,76,82,88,76,92,62,96,76,86,90,68,90,52,82]);P(horn,[89,66,93,54,96,68]);
+ M(dark,[30,60,20,74,22,86,16,93,40,93,36,84,42,74]);M(base,[32,62,24,74,28,84,34,78,38,66]);M(horn,[17,90,13,95,21,93,25,95,29,92,33,95,37,91]);
+ E(base,48,60,19,22);E(dark,56,62,9,17);E(belly,48,63,11,18);
+ for(let y=50;y<79;y+=6)P(dark,[39,y,48,y+3,57,y,57,y+1.6,48,y+4.6,39,y+1.6]);
+ if(bone)for(let y=48;y<76;y+=7)M('#2a2430',[31,y,45,y+2,45,y+5,32,y+3]);
+ M(base,[34,46,22,56,22,68,30,68,30,60,40,54]);M(light,[34,47,25,56,27,58,37,50]);M(horn,[22,66,19,74,25,69,27,74,29,68,33,72,31,66]);
+ P(base,[41,28,55,28,59,46,37,46]);P(belly,[44,32,52,32,54,46,42,46]);
+ M(horn,[38,14,28,10,20,1,30,4,42,10]);E(base,48,20,14,12);M(dark,[36,20,26,24,36,28]);P(light,[41,9,55,9,52,14,44,14]);
+ P(base,[39,22,57,22,55,36,48,39,41,36]);P('#200a10',[41,30,55,30,52,35,44,35]);M('#f4f4f4',[42,30,45,30,43.5,34]);
+ M(dark,[36,14,47,20,46,22,36,19]);M(eye,[38,18,46,21,39,22]);M(dark,[43,25,46,25,45,27])});
+const horse=()=>art((P,E,M)=>{
+ P('#7a1a90',[72,46,94,38,88,52,96,66,84,62,86,78,70,60]);
+ for(const [a,c] of[[52,'#1c1430'],[68,'#1c1430']])P(c,[a,62,a+8,62,a+6,78,a+9,90,a+2,90,a,76]);
+ E('#32244c',56,58,25,15);E('#4a3670',56,52,19,7);
+ for(const a of[34,44]){P('#32244c',[a,62,a+9,64,a+2,77,a+6,90,a-1,90,a-5,76]);P('#ff7a20',[a-3,88,a+8,88,a+10,95,a-5,95])}
+ P('#ff7a20',[54,88,63,88,65,95,52,95]);P('#ff7a20',[70,88,79,88,81,95,68,95]);
+ P('#32244c',[30,26,46,30,52,56,34,62]);P('#c030c0',[36,8,52,14,50,24,64,26,54,34,66,44,52,46,50,54,44,32]);P('#ff60d0',[38,12,48,18,46,26,56,30,48,34,52,42,44,30]);
+ P('#32244c',[34,14,44,20,40,36,20,50,8,46,10,38,24,26]);P('#4a3670',[33,17,40,22,24,32,12,41,12,38,26,25]);
+ P('#4a3670',[32,18,33,4,40,16]);P('#ffe040',[25,27,33,25,31,30]);E('#ff5040',12,43,2,2);P('#f4f4f4',[14,48,17,47,16,52])});
+const worm=()=>art((P,E,M)=>{
+ [[78,80,9],[66,86,11],[51,84,14],[35,80,15],[27,66,16],[34,52,16],[47,42,17]].forEach(([a,b,r])=>{E('#6a1a20',a,b,r,r);E('#a83038',a-2,b-2,r-3,r-3);E('#d86058',a-4,b-5,r*.4,r*.3);P('#f0d8a0',[a+r-4,b-6,a+r+5,b-10,a+r,b])});
+ E('#a83038',52,28,20,19);E('#d86058',48,20,11,6);E('#200408',52,34,13,11);
+ for(let i=0;i<10;i++){const t=i*.628,a=52+Math.cos(t)*13,b=34+Math.sin(t)*11;P('#f8f0d8',[a-2.5,b,a+2.5,b,52+Math.cos(t)*6,34+Math.sin(t)*5])}
+ for(const a of[40,52,64]){E('#ffe040',a,a==52?14:18,3,3);E('#200408',a,a==52?14:18,1,2)}
+ P('#f0d8a0',[34,24,18,12,30,34]);P('#f0d8a0',[70,24,88,12,76,36])});
+const ghost=()=>art((P,E,M)=>{
+ P('#4a4a80',[30,44,66,44,72,68,82,80,68,76,66,94,56,80,46,95,40,78,26,90,30,72,14,78,26,62]);
+ P('#6c6cb0',[36,44,54,44,52,68,44,82,40,68,30,74]);
+ M('#4a4a80',[34,40,12,46,6,66,16,62,18,54,34,56]);M('#6c6cb0',[32,42,14,47,11,56,20,50,34,48]);
+ M('#c8d0f0',[6,62,2,76,8,70,10,80,13,69,19,74,16,60]);
+ P('#4a4a80',[48,4,68,16,70,38,58,48,38,48,26,38,28,16]);P('#6c6cb0',[48,7,34,17,31,36,38,28,42,14]);
+ E('#10081c',48,30,15,15);M('#60f0ff',[37,25,46,30,39,32]);P('#c8d0f0',[40,38,44,40,48,37,52,40,56,38,52,44,44,44]);
+ M('#8a8ad0',[40,48,48,54,48,64]);E('#60f0ff',48,58,4,4)});
+const NEW={'ドラゴン':()=>dragon(['#c04028','#7a2018','#e87848','#f0c878','#f4e8c0','#ffe040']),
+ 'ブラックドラゴン':()=>dragon(['#3a3450','#201c30','#6a6090','#8a80a8','#d8c8f0','#ff4040']),
+ 'グレイトドラゴン':()=>dragon(['#3a8a48','#1e5430','#70c068','#e8d890','#f0b830','#ff60e0']),
+ 'ダークドラゴン':()=>dragon(['#4a2a6a','#2a1444','#7a50a8','#b080c0','#e0a040','#ffe040']),
+ '骸骨竜':()=>dragon(['#d8d0b8','#8a826c','#f8f4e0','#b8b098','#c8c0a8','#ff3030'],1),
+ 'ナイトメア':horse,'ヘルワーム':worm,'ファントム':ghost};
+const D={};
+const _o=monCv,_m=n=>NEW[n]?D[n]||(D[n]=NEW[n]()):_o(n);
+monCv=function(n){if(typeof n=='string'){const[b,v]=n==TN?['トンベリ',TN]:n.split('@');
+ if(v&&(HUE[v]||v==TN)){const s=_m(b);if(!s||!s.getContext)return s;const h=C[n];if(h&&h.s===s)return h.c;const c=paint(s,v);C[n]={s,c};return c}}
+ return _m(n)};
+}
 </script>
 </body></html>
