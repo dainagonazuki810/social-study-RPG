@@ -1743,7 +1743,7 @@ shop2=function(l,t,c){mode='p';const cap=Math.min(t*2+2,c=='w'?6:7),b=[],st=`所
 const occ=(r,x,y)=>r.n.some(o=>o.x==x&&o.y==y);
 const bossRoom=(r,id)=>{
  const m=r.m,w=m[0].length,h0=m.length,RW=13,RH=9,K=RH+4,topAtt=true; /* v223: ボス部屋はいつも上の端。入口が上側の階は、階全体を上下に反転してから部屋を作る */ /* 入口が下なら部屋は上へ、入口が上なら部屋は下へつなぐ(入口から遠くなる) */
- if(r.s[1]<=h0/2){const F=y=>h0-1-y;m.reverse();r.n.forEach(o=>o.y=F(o.y));new Set([r.s,r.aU,r.aD]).forEach(p=>{if(p)p[1]=F(p[1])})}
+ if(r.s[1]<=h0/2&&!window.__noFlip){const F=y=>h0-1-y;m.reverse();r.n.forEach(o=>o.y=F(o.y));new Set([r.s,r.aU,r.aD]).forEach(p=>{if(p)p[1]=F(p[1])})}
   let fx=-1,fy=-1;
  const ys=[...Array(h0).keys()];if(!topAtt)ys.reverse();
  for(const y of ys){if(y<1||y>h0-2)continue;const cs=[];for(let x=1;x<w-1;x++)if(m[y][x]==0&&!occ(r,x,y))cs.push(x);
@@ -4965,7 +4965,7 @@ chkUra=function(){if(URAL)delete LC[URAL.y*W+URAL.x]};
 const BXK={3:'armor',5:'sword',6:'pandora'};
 const sealLeft=()=>{let n=0;for(const i of [0,1,2,3,4,5,7,8,9,11,12,13,14,21,22,23,24,25])if(!(P.cl||[]).includes(i))n++;   /* 全てのボス(城・オーブ・現世のダンジョン・忘却界のダンジョン) */
  for(let i=0;i<5;i++)if(!(P.sb||[]).includes(i))n++;   /* 各ダンジョンの宝箱ボス(裏ボス)5体 */
- for(const f in BXK){const o=urS(4,+f).n.find(o=>o.mi==BXK[f]);if(o&&!(P.ch||[]).includes(`dg4-${f}-${o.x}-${o.y}`))n++}
+ for(const f of['ha','cs','k2'])if(!P[f])n++;
  return n};
 
 /* 3) 城の地下(中央の牢の入口)に扉を置く */
@@ -4977,7 +4977,7 @@ const sealWhere=()=>{const M2=new Map,add=k=>M2.set(k,(M2.get(k)||0)+1),
  name=i=>{const l=LS.find(x=>x.nd==i)||LS.find(x=>x.k=='D'&&x.nd==null&&x.d==i);return((l&&l.n)||window.__ND?.[i]?.n||'ダンジョン')+(i>=21?'(忘却界)':'')};
  for(const i of[0,1,2,3,4,5,7,8,9,11,12,13,14,21,22,23,24,25])if(!(P.cl||[]).includes(i))put(i==5?4:i);
  for(let i=0;i<5;i++)if(!(P.sb||[]).includes(i))put(21+i,'の宝箱');
- for(const f in BXK){const o=urS(4,+f).n.find(o=>o.mi==BXK[f]);if(o&&!(P.ch||[]).includes(`dg4-${f}-${o.x}-${o.y}`))put(4,'の宝箱')}
+ for(const f of['ha','cs','k2'])if(!P[f])put(4,'の宝箱');
  return[...M2].map(([k,v])=>'・'+k+(v>1?' ×'+v:'')).join('<br>')};
 const uraDoor=()=>{const n=sealLeft();
  if(n>0)return ui('扉には、淡く脈打つ光の紋様が刻まれている。<br>——今は、不思議な力で通れない。<br>(封印は、あと'+n+'体ぶん 残っているようだ…)<br><br>まだ力が残っている場所:<br>'+sealWhere(),[['閉じる',tc]]);
@@ -13664,5 +13664,14 @@ const sync=()=>{try{let on=w.classList.contains('stm');
  w.classList.toggle('stm',on);document.body.classList.toggle('stm',on)}catch(e){}};
 new MutationObserver(sync).observe(u,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
 setInterval(sync,50)})();
+</script>
+<script>
+/* ===== v224: 上下反転した最深部でも、開けた宝箱は開けたままにする ===== */
+{const _g=genDg;genDg=function(id,fl){const r=_g(id,fl);
+ try{if(P&&P.ch&&id!=6&&fl==DGC[id].f){window.__noFlip=1;let o;try{o=_g(id,fl)}finally{window.__noFlip=0}
+  const C=d=>d.n.filter(q=>q.t=='c'),A=C(o),B=C(r);
+  A.forEach((a,i)=>{const b=a.mi?B.find(q=>q.mi==a.mi):B[i];if(!b)return;const k=`dg${id}-${fl}-${a.x}-${a.y}`,n=`dg${id}-${fl}-${b.x}-${b.y}`;
+   if(P.ch.includes(k)&&!P.ch.includes(n))P.ch.push(n)})}}catch(e){}
+ return r}}
 </script>
 </body></html>
