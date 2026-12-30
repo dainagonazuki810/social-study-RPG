@@ -1742,8 +1742,9 @@ shop2=function(l,t,c){mode='p';const cap=Math.min(t*2+2,c=='w'?6:7),b=[],st=`所
 /* ---- 2) ボス部屋 ---- */
 const occ=(r,x,y)=>r.n.some(o=>o.x==x&&o.y==y);
 const bossRoom=(r,id)=>{
- const m=r.m,w=m[0].length,h0=m.length,RW=13,RH=9,K=RH+4,topAtt=r.s[1]>h0/2; /* 入口が下なら部屋は上へ、入口が上なら部屋は下へつなぐ(入口から遠くなる) */
- let fx=-1,fy=-1;
+ const m=r.m,w=m[0].length,h0=m.length,RW=13,RH=9,K=RH+4,topAtt=true; /* v223: ボス部屋はいつも上の端。入口が上側の階は、階全体を上下に反転してから部屋を作る */ /* 入口が下なら部屋は上へ、入口が上なら部屋は下へつなぐ(入口から遠くなる) */
+ if(r.s[1]<=h0/2){const F=y=>h0-1-y;m.reverse();r.n.forEach(o=>o.y=F(o.y));new Set([r.s,r.aU,r.aD]).forEach(p=>{if(p)p[1]=F(p[1])})}
+  let fx=-1,fy=-1;
  const ys=[...Array(h0).keys()];if(!topAtt)ys.reverse();
  for(const y of ys){if(y<1||y>h0-2)continue;const cs=[];for(let x=1;x<w-1;x++)if(m[y][x]==0&&!occ(r,x,y))cs.push(x);
   cs.sort((a,b)=>Math.abs(a-w/2)-Math.abs(b-w/2));
@@ -6694,25 +6695,25 @@ const OD={
   boss:{n:'炎帝イグニス',b:'炎帝イグニス',e:'🔥',bl:32,F:.15,K:20,
    sk:[{n:'業火の渦',t:'fire',m:1.6},{n:'灼熱の拳',t:'hit',m:1.8},{n:'炎の連撃',t:'dbl',m:.9},{n:'炎をまとっている',t:'chg'}]},
   intro:[[4,'','火口の最深部。溶岩の海の中央に、炎をまとった巨人が立っていた。'],[4,'炎帝イグニス','「…来たか。初代王の血を引く者よ。炎のオーブが欲しいのだな。」'],[4,'炎帝イグニス','「我は、初代王とともに戦った炎の戦士の魂。オーブを託す相手が、知識を正しく使えるか、見極めさせてもらう!」']],
-  win:[[4,'炎帝イグニス','「…見事だ。知識とは炎のようなもの。分かち合えば世界を照らし、使い誤れば、すべてを焼き尽くす。」'],[4,'炎帝イグニス','「初代王は言っていた。“忘却の王”は、かつて一度この世界に現れたのだと。王は彼を退け、その力を四つのオーブに封じたのだ。」'],[4,'','炎帝は微笑み、赤く輝く宝玉を差し出した。']]},
+  win:[[4,'炎帝イグニス','「…見事だ。知識とは炎のようなもの。分かち合えば世界を照らし、使い誤れば、すべてを焼き尽くす。」'],[4,'炎帝イグニス','「初代王は言っていた。“忘却の王”は、かつて一度この世界に現れたのだと。王は彼を退け、その力を四つのオーブに封じたのだ。」'],[4,'','赤い宝玉は、初代王の封印の炎に包まれていて、触れることができない。'],[4,'','勇者の剣をかざした。刀身が淡く輝き、オーブに絡みついていた炎が、ゆっくりとほどけていく…。'],[4,'炎帝イグニス','「その剣…初代王のものか。封印が、持ち主を覚えておったようだな。」'],[4,'','炎帝は微笑み、赤く輝く宝玉を差し出した。']]},
  12:{orb:'氷',n:'氷結の宮殿',cfg:{k:'room',f:4,w:40,h:30,r:8},th:{f:'#a8d0e8',w:'#1a3a5a',w2:'#4a7a9a',dk:.45},tier:4,c:'地理',cap:6,gold:2800,bg:1,
   at:BIG?[196,18]:[140,130],
   boss:{n:'氷結の女王フリージア',b:'氷結の女王フリージア',e:'❄️',bl:36,F:.155,K:21,
    sk:[{n:'吹雪の舞',t:'dbl',m:.95},{n:'氷の棘',t:'hit',m:1.8},{n:'凍てつく息',t:'stn'},{n:'冷気を集めている',t:'chg'}]},
   intro:[[4,'','氷の宮殿の奥。凍りついた玉座に、氷の衣をまとった女性が座っていた。'],[4,'氷結の女王フリージア','「…ようこそ、王子。氷のオーブは、冷たい知識の番人である私が預かっています。」'],[4,'氷結の女王フリージア','「あなたの知識が、凍てついた心を溶かせるか…試させてもらいます!」']],
-  win:[[4,'氷結の女王フリージア','「…負けましたわ。あなたの知識は、あたたかい。」'],[4,'氷結の女王フリージア','「教えましょう。レーテはかつて、知識にあふれた世界の王でした。その世界は、ある日すべてを“忘れて”滅んだのです。」'],[4,'氷結の女王フリージア','「彼はそれを、知識のせいだと信じてしまった。…だから、すべての世界から知識を消そうとしているのです。」'],[4,'','女王は、青く澄んだ宝玉をそっと手渡した。']]},
+  win:[[4,'氷結の女王フリージア','「…負けましたわ。あなたの知識は、あたたかい。」'],[4,'氷結の女王フリージア','「教えましょう。レーテはかつて、知識にあふれた世界の王でした。その世界は、ある日すべてを“忘れて”滅んだのです。」'],[4,'氷結の女王フリージア','「彼はそれを、知識のせいだと信じてしまった。…だから、すべての世界から知識を消そうとしているのです。」'],[4,'','青い宝玉は、初代王の封印の氷に閉ざされている。'],[4,'','勇者の剣をかざした。刀身が淡く輝き、オーブに絡みついていた氷が、ゆっくりとほどけていく…。'],[4,'氷結の女王フリージア','「初代王の剣が、封印の氷を解くとは…。あなたになら、託せます。」'],[4,'','女王は、青く澄んだ宝玉をそっと手渡した。']]},
  13:{orb:'雷',n:'雷鳴の塔',cfg:{k:'maze',f:4,w:41,h:31,r:0},th:{f:'#b8b8d8',w:'#1e1e40',w2:'#4a4a80',dk:.6},tier:4,c:'公民',cap:6,gold:3200,bg:2,
   at:BIG?[58,222]:[30,130],
   boss:{n:'雷帝ライガ',b:'雷帝ライガ',e:'⚡',bl:40,F:.16,K:22,
    sk:[{n:'落雷',t:'fire',m:1.7},{n:'雷光の連撃',t:'dbl',m:.95},{n:'しびれる雷撃',t:'stn'},{n:'雷雲を呼んでいる',t:'chg'}]},
   intro:[[4,'','雷鳴の塔の頂上。稲光のなか、雷をまとった鳥人が翼を広げた。'],[4,'雷帝ライガ','「ほう、ここまで来たか! 雷のオーブは、そう簡単には渡さんぞ!」'],[4,'雷帝ライガ','「ルールを守り、仲間と力を合わせる者だけが、雷を扱える。…その知識、見せてみろ!」']],
-  win:[[4,'雷帝ライガ','「ハハハ! 気に入った! 雷は、ひとりでは落とせん。分かち合う者のもとにだけ落ちるのだ。」'],[4,'雷帝ライガ','「ひとつ教えてやろう。魔王ガルバドスもまた、レーテに故郷を滅ぼされた男だ。…命令に逆らえず、この世界を支配しに来たのだ。」'],[4,'','王子は、魔王の最期の言葉を思い出した。「申し訳ございません、我が主よ」——。'],[4,'','雷帝は、金色にまたたく宝玉を投げてよこした。']]},
+  win:[[4,'雷帝ライガ','「ハハハ! 気に入った! 雷は、ひとりでは落とせん。分かち合う者のもとにだけ落ちるのだ。」'],[4,'雷帝ライガ','「ひとつ教えてやろう。魔王ガルバドスもまた、レーテに故郷を滅ぼされた男だ。…命令に逆らえず、この世界を支配しに来たのだ。」'],[4,'','王子は、魔王の最期の言葉を思い出した。「申し訳ございません、我が主よ」——。'],[4,'','金色の宝玉は、初代王の封印の稲妻をまとい、近づく手をはじいている。'],[4,'','勇者の剣をかざした。刀身が淡く輝き、オーブに絡みついていた稲妻が、ゆっくりとほどけていく…。'],[4,'雷帝ライガ','「ほう、稲妻が剣にひれ伏したか! その剣、本物らしいな。」'],[4,'','雷帝は、金色にまたたく宝玉を投げてよこした。']]},
  14:{orb:'大地',n:'大地の大空洞',cfg:{k:'sym',f:5,w:44,h:32,r:6},th:{f:'#8a7a50',w:'#2e2410',w2:'#5a4a28',dk:.7},tier:4,c:'地理',cap:6,gold:3800,bg:3,
   at:BIG?[230,75]:[120,20],
   boss:{n:'地母の巨神ガイアス',b:'地母の巨神ガイアス',e:'⛰️',bl:44,F:.165,K:24,
    sk:[{n:'大地の怒り',t:'hit',m:1.9},{n:'地割れ',t:'stn'},{n:'巨岩の連打',t:'dbl',m:.95},{n:'大地の力を集めている',t:'chg'}]},
   intro:[[4,'','地の底に広がる大空洞。山のような巨神が、ゆっくりと目を開いた。'],[4,'地母の巨神ガイアス','「…小さき者よ。最後のオーブを求めて、ここまで来たか。」'],[4,'地母の巨神ガイアス','「大地は、すべての営みを支えてきた。その大地を知らぬ者に、オーブは渡せぬ!」']],
-  win:[[4,'地母の巨神ガイアス','「…見事。大地の声が、そなたに応えておる。」'],[4,'地母の巨神ガイアス','「四つのオーブが揃えば、次元の門は開く。だが、門を開くには、王家の血を引く者の力が要る。」'],[4,'地母の巨神ガイアス','「気をつけよ。門の向こうは“忘却界”。そこでは、知識は…名前さえも、薄れていくのだ。」'],[4,'','巨神は、大地の色をした宝玉を差し出した。']]}};
+  win:[[4,'地母の巨神ガイアス','「…見事。大地の声が、そなたに応えておる。」'],[4,'地母の巨神ガイアス','「四つのオーブが揃えば、次元の門は開く。だが、門を開くには、王家の血を引く者の力が要る。」'],[4,'地母の巨神ガイアス','「気をつけよ。門の向こうは“忘却界”。そこでは、知識は…名前さえも、薄れていくのだ。」'],[4,'','大地の色をした宝玉は、初代王の封印の岩に固く包まれている。'],[4,'','勇者の剣をかざした。刀身が淡く輝き、オーブに絡みついていた岩が、ゆっくりとほどけていく…。'],[4,'地母の巨神ガイアス','「初代王の剣が、大地の封印を解いた。…そなたが、次の担い手か。」'],[4,'','巨神は、大地の色をした宝玉を差し出した。']]}};
 const IDS=[11,12,13,14];
 IDS.forEach(id=>{const d=OD[id];DGC[id]=d.cfg;DTH[id]=d.th;DU[id]={n:d.boss.n,e:d.boss.e,em:'',c:d.c,bl:d.boss.bl};BI[id]=d.intro});
 IDS.forEach(id=>{[...OD[id].intro,...OD[id].win].forEach(p=>{if(p[0]==4)p[0]=30+id-11})});
@@ -6860,7 +6861,7 @@ const open=()=>!!(P&&(P.p2||(P.cl||[]).includes(4)));
 const lk=(x,y)=>!DK_on()&&!open()&&inZ(x,y);
 const DK_on=()=>!!(P&&P.dk);
 let tt0=0;const toast=m=>{if(Date.now()-tt0<1800)return;tt0=Date.now();const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0a0610;color:#cfc4e0;border:2px solid #5a4a70;padding:8px 14px;z-index:99;font-size:14px';document.body.appendChild(t);setTimeout(()=>t.remove(),2200)};
-{const _m=mvm;mvm=function(dx,dy){if(mode=='map'&&P&&lk(P.px+dx,P.py+dy)&&P.px+dx>=0){toast('濃く黒い霧が立ちこめている…。魔王を倒すまでは、先へ進めない。');return}return _m(dx,dy)}}
+{const _m=mvm;mvm=function(dx,dy){if(mode=='map'&&P&&lk(P.px+dx,P.py+dy)&&P.px+dx>=0){toast('濃く黒い霧が行く手をふさいでいる…。これ以上は、足が前に出ない。');return}return _m(dx,dy)}}
 setInterval(()=>{if(P&&mode=='map'&&lk(P.px,P.py)){P.px=S.x;P.py=S.y}},300);
 const fog=(cx,cy)=>{const t=Date.now()/900;for(let y=Math.floor(cy);y<=cy+VH+1;y++)for(let x=Math.floor(cx);x<=cx+VW+1;x++){if(x<0||y<0||x>=W||y>=H||!inZ(x,y))continue;
   const sx=(x-cx)*T,sy=(y-cy)*T;g.fillStyle='rgba(4,2,8,.95)';g.fillRect(sx,sy,T+1,T+1)}
@@ -10486,6 +10487,10 @@ CSP.push(pg=>{
     [70,'王女セレナ','「ヴェルザたちが狙っていた“鍵”は、この血のことだったのね。…なら、今度は私たちの意思で使うわ。」'],
     [70,'宮廷賢者ミルド','「うむ。同じ血でも、誰が、何のために使うかで、意味はまるで変わる。」'],
     [70,'','オーブが共鳴し、王女の血が一滴、光の中へ落ちた。——世界の東南に、紫に光る大きな渦が現れた。'],
+     [70,'','だが、渦は激しく荒れ狂い、今にも崩れて消えそうだ。これでは、くぐることができない。'],
+     [70,'宮廷賢者ミルド',`「いかん、道が定まらぬ! ${nm}、勇者の剣を渦の中心へ!」`],
+     [70,'','勇者の剣を渦へ突き立てた。刀身から光の筋が走り、荒れ狂う渦が、静かな門へと変わっていく…。'],
+     [70,'宮廷賢者ミルド','「…その剣には、失われかけたものを、この世につなぎ止める力があるようじゃ。覚えておくのじゃぞ。」'],
     [70,'宮廷賢者ミルド','「…成功じゃ。門は、この城のすぐそば、東南に現れた。世界地図に印をつけておいた。紫に光るのが、そうじゃ。」'],
     [70,'宮廷賢者ミルド',`「門の向こうは、光も名前も忘れられた闇の世界じゃ。薬草と装備を整え、心して進むのじゃぞ、${nm}。」`]]});
 CSP.push(pg=>{
@@ -13022,8 +13027,8 @@ const C={},_m=monCv;monCv=function(n){return D[n]?(C[n]||(C[n]=window.__style(ar
 /* 裏ダン専用の見た目:下り階段(次の階)と、木の門(出口)を見分けやすく */
 window.__uxTile=(t,X,Y)=>{const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(X+a,Y+b,w,h)};
  if(t==13){R(1,1,30,30,'#c9c4b4');R(3,3,26,28,'#0c0a14');for(let i=0;i<5;i++){const v=200-i*36;R(4+i*2,4+i*5,24-i*4,4,`rgb(${v},${v-6},${v-18})`);R(4+i*2,8+i*5,24-i*4,1,'#000')}R(3,3,2,28,'#f2c14e');R(27,3,2,28,'#f2c14e')}
- else{R(2,2,28,30,'#3c2414');R(5,6,22,26,'#8a5a2b');for(let a=10;a<26;a+=5)R(a,6,1,26,'#5c3a1a');R(5,12,22,2,'#555666');R(5,25,22,2,'#555666');R(1,9,30,13,'#14142a');R(2,10,28,11,'#f4ead0');
-  g.save();g.fillStyle='#14142a';g.font='bold 10px '+FN;g.textAlign='center';g.fillText('出口',X+16,Y+19);g.restore()}};
+   else{R(0,0,32,32,'#0c0a14');g.save();g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;
+   g.beginPath();[[12,5],[20,5],[20,16],[27,16],[16,28],[5,16],[12,16]].forEach(([a,b],i)=>g[i?'lineTo':'moveTo'](X+a,Y+b));g.closePath();g.stroke();g.fill();g.restore()}};
 /* 裏ダン:各階に入った時の真下(レオンが立つ場所)が出口 */
 window.__uxExit=()=>{const m=TW.m,y=TW.y;let x=TW.x;m.forEach(r=>r.forEach((v,i)=>{if(v===12)r[i]=13}));if(!m[y+1])return;
  /* 真下が階段のときは、階段を残して、主人公の立つ位置を横にずらす */
@@ -13618,7 +13623,8 @@ monCv=function(n){if(R[n]){if(C[n])return C[n];const r=paint(_m('スライム'),
 window.__v217=Object.keys(R);
 /* 竜:戦闘中だけ大きく描く(足元の位置は変えない)。ドラゴンナイトは含めない */
 const D=new Set(['ドラゴン','グレイトドラゴン','ダークドラゴン','ブラックドラゴン','骸骨竜','ストーンドラゴン','ワイバーン']);
-window.__isDrg=e=>!!e&&D.has(String(e.b||e.n).split('@')[0]);
+const BIG=/ナイト(?!メア)|騎士|サイクロプス|ギガンテス|アトラス/;
+ window.__isDrg=e=>{if(!e)return false;const k=String(e.b||e.n).split('@')[0];return D.has(k)||BIG.test(k)};
 const _d=monDraw;monDraw=function(e,sz,off){if(mode=='b'&&window.__isDrg(e)){off-=sz*.16;sz*=1.35}return _d(e,sz,off)};
 })();
 </script>
@@ -13634,15 +13640,29 @@ const _f=fight;fight=function(){n=0;return _f.apply(this,arguments)};
 })();
 </script>
 <script>
-/* ===== v220: スマホ横画面のステータス画面が、下のボタンに隠れないようにする ===== */
+/* ===== v221: スマホ横画面のメニューは右側に縦に並べる(画面の大きさは一切変えない) ===== */
+(()=>{const P0='#wrap.stm #ui',W='calc(clamp(112px,32vh,160px) - 6px)';
 document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:landscape) and (pointer:coarse){'
-+'#wrap.stm canvas#c{width:100%!important;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 64px)!important;object-fit:contain}'
-+'#wrap.stm #ui{position:static!important;display:flex!important;flex-wrap:nowrap;gap:3px;margin:4px 0 0!important;padding:4px!important;max-height:none!important;overflow:visible!important}'
-+'#wrap.stm #ui p{display:none}'
-+'#wrap.stm #ui button{flex:1 1 0;min-width:0;min-height:36px;margin:0!important;padding:4px 0!important;font-size:12px!important;white-space:nowrap;text-align:center!important}'
-+'#wrap.stm #ui button::before{content:none!important}}</style>');
-setInterval(()=>{try{const u=document.getElementById('ui'),w=document.getElementById('wrap');
- const on=mode==='s'&&!window.__SV&&[...u.querySelectorAll('button')].some(b=>b.textContent.includes('どうぐ'));
- w.classList.toggle('stm',on)}catch(e){}},60);
++P0+':not([style*="none"]){position:fixed!important;left:auto!important;right:calc(env(safe-area-inset-right,0px) + 3px)!important;top:calc(env(safe-area-inset-top,0px) + 4px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 4px)!important;width:'+W+'!important;max-height:none!important;margin:0!important;padding:4px!important;box-sizing:border-box;display:flex!important;flex-direction:column;flex-wrap:nowrap;gap:3px;overflow-y:auto!important;z-index:50}'
++P0+' p{margin:0!important;font-size:12px!important;line-height:1.4}'
++P0+' .lst{display:contents!important}'
++P0+' button{flex:0 0 auto;width:100%!important;min-height:40px;margin:0!important;padding:3px 2px!important;font-size:13px!important;text-align:center!important}'
++P0+'.set4:not([style*="none"]){display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(38px,1fr)}'
++P0+'.set4 button.w2{grid-column:span 2}'
++P0+'.set4 button{font-size:11px!important;padding:0!important}'
++P0+'.set4 button::before{content:none!important}'
+/* ドット文字の重ね描きは画面の枠の外に届かないので、ここではふつうの文字で表示する */
++'#wrap.stm #ov{display:none!important}'
++'#wrap.stm #ui.px p,#wrap.stm #ui.px b,#wrap.stm #ui.px button{color:#fff!important;text-shadow:1px 1px 0 #000!important}'
++'#wrap.stm #ui.px button.sel,#wrap.stm #ui.px button.sel b{color:#1a1000!important;text-shadow:none!important}'
++'#wrap.stm #ui.px.set4 button.sel{color:#fff!important}'
++'#wrap.stm~#ta,#wrap.stm #ta,body.stm #ta{display:none!important}}</style>');
+const u=document.getElementById('ui'),w=document.getElementById('wrap');
+/* ステータスを開いてからフィールドに戻るまで、ずっと同じ配置にする */
+const sync=()=>{try{let on=w.classList.contains('stm');
+ if(mode==='s')on=true;else if(mode==='map'||mode==='t'||mode==='b')on=false;
+ w.classList.toggle('stm',on);document.body.classList.toggle('stm',on)}catch(e){}};
+new MutationObserver(sync).observe(u,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+setInterval(sync,50)})();
 </script>
 </body></html>
