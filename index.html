@@ -9312,6 +9312,17 @@ const INFO={'ゴブリン王':'群れを力でまとめる王。大地の紋章�
 '氷結の女王フリージア':'すべてを凍らせる女王。','地母の巨神ガイアス':'大地そのもののような巨神。','大海蛇レヴィアタン':'深い海に潜む大蛇。',
 '星読みの魔導士ミザール':'星の動きを読む魔導士。','王墓の番人アヌビス':'王の眠りを守り続ける番人。'};
 const SIL={};
+/* 系統コンプリート報酬:[系統名,名前の判定,G,薬草]。受け取りは P.zkr に記録(1回だけ) */
+const FAM=[['スライム系',/スライム/,500,3],['竜系',/ドラゴン|竜|ワイバーン|ドレイク|ヒドラ/,3000,5],
+['不死・亡霊系',/スケルトン|ゾンビ|ゴースト|ミイラ|リッチ|ファントム|シェード|レイス/,1500,4],
+['獣系',/オオカミ|ウルフ|熊|ベア|タイガー|ゴリラ|ネズミ|ラット|ラビット/,1200,4],
+['虫系',/クモ|スパイダー|サソリ|ビー$|ムカデ|ワーム|クロウラー/,1000,3],['魔像系',/ゴーレム|センチネル|ガーゴイル/,2000,4]];
+const members=fm=>ZA().filter(r=>!r.boss&&fm[1].test(r.k));
+window.__fam=()=>FAM.map(fm=>[fm[0],members(fm).map(r=>r.k)]);
+const famCheck=()=>{if(!P)return;P.zkr=P.zkr||[];for(const fm of FAM){const m=members(fm);
+ if(m.length&&!P.zkr.includes(fm[0])&&m.every(r=>!r.un)){P.zkr.push(fm[0]);P.g+=fm[2];P.h=(P.h||0)+fm[3];try{save()}catch(e){}}}};
+const famText=r=>{const fm=!r.boss&&FAM.find(x=>x[1].test(r.k));if(!fm)return'';const m=members(fm),n=m.filter(q=>!q.un).length;
+ return (P.zkr||[]).includes(fm[0])?`${fm[0]} コンプ! ${fm[2]}G・薬草${fm[3]}を受取済`:`${fm[0]} ${n}/${m.length} 報酬 ${fm[2]}G・薬草${fm[3]}`};
 const sil=(r,x,y,w,h,cx,cy,sz)=>{const key=r.k+'|'+sz;let c=SIL[key];
  if(!c||Date.now()-c.t>3000){const k=g.getTransform().a||1,old=g.getImageData(x*k,y*k,w*k,h*k);
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.clearRect(x,y,w,h);sprite({k:r.k,boss:0},cx,cy,sz);g.restore();
@@ -9356,7 +9367,7 @@ const sprite=(r,cx,cy,sz)=>{
 const CELL=(i)=>({x:14+(i%4)*114,y:222+((i/4)|0)*58,w:110,h:54});
 const zDraw=()=>{
  const V=window.__ZV;if(!V||mode!=='s'||!P)return;
- const z=ZA(),n=z.length,T=window.__fitT;
+ famCheck();const z=ZA(),n=z.length,T=window.__fitT;
  if(!T)return;
  V.i=n?Math.max(0,Math.min(n-1,V.i|0)):0;
  const pg=Math.floor(V.i/PER),pages=Math.max(1,Math.ceil(n/PER));
@@ -9394,7 +9405,7 @@ const zDraw=()=>{
     tx(v==null||r.un?'？':v+u,x+128,y,16,'#fff',70,'right');
     g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x,y+6,128,1);
    });
-   tx(r.un?'倒すと記録される':(r.boss&&INFO[r.k])||'※ステータスは最後に倒したときの値',184,206,11,r.boss&&!r.un?'#ffe9a0':'#7f8ab8',280);
+   tx(famText(r)||(r.un?'倒すと記録される':(r.boss&&INFO[r.k])||'※ステータスは最後に倒したときの値'),184,206,11,r.boss&&!r.un?'#ffe9a0':'#7f8ab8',280);
   }
   /* 一覧(1ページ8体) */
   for(let i=0;i<PER;i++){
@@ -13742,5 +13753,19 @@ R(f[0],0,220,480,132);for(let y=222,r=0;y<352;y+=14+r*3,r++)for(let x=-(r%2)*24;
 if(k=='c')for(let y=220;y<352;y+=4){const w=50+(y-220)*.9;R('#5e1428',240-w/2,y,w,4)}
 for(const x of[60,412]){R('#20180f',x,176,6,52);const a=Math.sin(t*2+x)*3|0;R('#3fb8ff',x-4,160+a,14,18-a);R('#d8f6ff',x,168,6,10)}
 for(let i=0;i<14;i++)R('rgba(190,170,255,.35)',(i*97+t*6)%480|0,(i*53+Math.sin(t+i)*10)%220|0,3,3)}}
+</script>
+<style>#tp{display:none!important}canvas{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}</style>
+<script>
+/* v231: 移動は十字キーではなくスワイプ(指を置いたままだと歩き続け、指をずらすと向きが変わる) */
+{let id=null,x=0,y=0,t0=0,tm=0;const MIN=22;
+const can=()=>(mode=='map'||mode=='t')&&!uiOn();
+const stop=()=>{id=null;clearTimeout(tm);const wait=Math.max(0,140-(Date.now()-t0));tm=setTimeout(()=>{PD=null},wait)};
+addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'||id!==null||!can()||e.target.closest('#ta,#ui,button,input,select,textarea,a'))return;id=e.pointerId;x=e.clientX;y=e.clientY;t0=0},true);
+addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!can()){PD=null;return}
+ const dx=e.clientX-x,dy=e.clientY-y;if(Math.hypot(dx,dy)<MIN)return;
+ const v=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
+ if(!PD||PD[0]!=v[0]||PD[1]!=v[1]){clearTimeout(tm);PD=v;t0=Date.now()}x=e.clientX;y=e.clientY},true);
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerId===id)stop()},true));
+addEventListener('touchmove',e=>{if(id!==null&&e.cancelable)e.preventDefault()},{passive:false});}
 </script>
 </body></html>
