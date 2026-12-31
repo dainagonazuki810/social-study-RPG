@@ -579,8 +579,8 @@ const n=[{x:6,y:2,e:'👑',t:'R',w:'K'},{x:4,y:4,e:'🧙',t:'R',w:'M'},{x:8,y:4,
 TW={l:TW.l,m,n,sd:TW.sd,x:6,y:8,fx:0,fy:-1,fl:'#7a2a3a',out:TW,nm:'玉座の間'};tc()}
 function royal(n){const k=Math.min(P.em.length,4),t=LS[8+k],d=dir({x:P.px,y:P.py},t),nm=P.nm,L={K:[`${nm}よ、頼んだぞ。まずは${t.n}へ向かえ。${d}の方角だ。大地の紋章が眠っておる。`,`大地の紋章を取り戻したか。次は${t.n}。${d}の方角に、風の紋章がある。`,`風の紋章まで…! 次は${t.n}だ。時の紋章は、歴史を知る者にこそ応えると聞く。`,`時の紋章を…。余はお前を誇りに思うぞ。最後の紋章は${t.n}、${d}の方角だ。`,`四つの紋章が揃った。魔王城はここから${d}の方角にある。生きて戻れ、${nm}。`],M:['魔王は知識を恐れておるのです。戦いでは『知識魔法』を使い、正しい答えで手下を弱らせなされ。敵の大技の前には“ぼうぎょ”も有効ですぞ。','洞窟のゴブリン王は、魔王に操られておりました。魔王は各地の守り手を手下にしておるのです。','塔の巨人は、かつて天候を治める守り神でした。魔王に知識を奪われ、暴れておったのです。','理の神殿には、わしの元弟子ガレンが籠もっておる。…今や偽りの賢者と呼ばれておるそうじゃ。','ガレンのことは…わしの教え方が間違っておったのかもしれん。魔王城には“知識封じ”の技があります。薬草を多めにお持ちなされ。'],S:['お兄様、気をつけて。私は城でお父様を支えているわ。','大地の紋章…お兄様の手の中で光っているわ。','レオンがね、風の塔の近くで見かけたって。先を越されないでね。','時の紋章まで…! 伝承では、時の遺跡の碑文に、魔王は外の世界から来た者だって、書かれていたらしいの。','全部揃ったのね。…私も一緒に行きたい。でも、ここで待ってる。必ず帰ってきて。']}[n.w][k];ui(`${{K:'国王レグナス',M:'宮廷賢者ミルド',S:'王女セレナ'}[n.w]}「${L}」`,[['閉じる',tc]])}
 function story(l){mode='td';royal({w:'S'})}
-const BI=[[[10,'ゴブリン王','「ガハハ! 人間の王子が、こんな所まで来たか!」'],[10,'ゴブリン王','「ここは魔王様の砦。大地の紋章は渡さん! 力ずくで奪ってみろ!」']],[[11,'ストーム','「…知識…ヲ…ヨコセ…。我ハ…風ノ…番人…」'],[11,'','かつて天候を司る守り神だった巨人は、魔王の闇に呑まれ、暴れ狂っている。']],[[12,'古代ゴーレム','「…侵入者ヲ確認。記録ヲ守ルタメ、排除スル。」']],[[13,'偽りの賢者','「ようこそ、王子。私はガレン。宮廷賢者ミルドのかつての弟子だ。」'],[13,'ガレン','「師は知識を王家のものにした。私はそれが許せなかった。魔王は“すべての者に知識を”と約束したのだ。」'],[13,'','それは魔王のいつわりだ。知識を奪って、誰が幸せになる!'],[13,'ガレン','「ならば証明してみせよ。その“知識”でな!」']],[[14,'魔王ガルバドス','「来たか、初代王の血を引く者よ。」'],[14,'魔王ガルバドス','「余は初代王の弟として、誰よりも知識を求めた。だが人は、知識を争いの道具にした。」'],[14,'魔王ガルバドス','「ならば全て奪えばよい。知識なき世界に、争いは生まれぬ!」'],[14,'','違う! 知識は人をつなぐ光だ。奪うものではなく、分かち合うものなんだ!'],[14,'魔王ガルバドス','「綺麗事を…! ならばその光で、余を倒してみせよ!」']]];
-const BW=[()=>[[4,'','ゴブリン王が倒れると、額に埋まっていた黒い宝石が砕け散った。…彼は魔王に操られていたのだ。'],[4,'','祭壇の奥で、大地の紋章がやさしく輝いた。(大地の紋章を手に入れた!)']],()=>[[4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],[4,'','風の紋章を手に入れた!'],[4,'騎士レオン','「やるじゃないか、王子。実は俺も塔に挑んだが、あの巨人には歯が立たなかった。」'],[4,'騎士レオン','「気をつけろ。次の遺跡には“記録の番人”がいる。力だけでは勝てない。知識を使え。」']],()=>[[4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],[4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],[4,'','時の紋章を手に入れた!'],[4,'碑文','「魔王ガルバドスは、初代王の双子の弟であった——」'],[4,'','魔王が、初代王の弟だって…? 王家の血が紋章に応えた理由が、少し分かった気がした。']],()=>[[4,'ガレン','「…私は…ただ、知りたかっただけだったのだ…。許してくれ、師よ…」'],[4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!'],[4,'','これで四つの紋章が揃った。魔王城の門が、遠くで開く音がした…。']]];
+const BI=[[[10,'ゴブリン王','「ガハハ! 人間の王子が、こんな所まで来たか!」'],[10,'ゴブリン王','「ここは魔王様の砦。大地の紋章は渡さん! 力ずくで奪ってみろ!」']],[[11,'ストーム','「…知識…ヲ…ヨコセ…。我ハ…風ノ…番人…」'],[11,'','かつて天候を司る守り神だった巨人は、魔王の闇に呑まれ、暴れ狂っている。']],[[12,'古代ゴーレム','「…侵入者ヲ確認。記録ヲ守ルタメ、排除スル。」']],[[13,'偽りの賢者','「ようこそ、王子。私はガレン。宮廷賢者ミルドのかつての弟子だ。」'],[13,'ガレン','「師は知識を王家のものにした。私はそれが許せなかった。魔王は“すべての者に知識を”と約束したのだ。」'],[13,'ガレン','「ならば証明してみせよ。その“知識”でな!」']],[[14,'魔王ガルバドス','「来たか、初代王の血を引く者よ。」'],[14,'魔王ガルバドス','「余は初代王の弟として、誰よりも知識を求めた。だが人は、知識を争いの道具にした。」'],[14,'魔王ガルバドス','「ならば全て奪えばよい。知識なき世界に、争いは生まれぬ!」'],[14,'魔王ガルバドス','「綺麗事を…! ならばその光で、余を倒してみせよ!」']]];
+const BW=[()=>[[4,'','ゴブリン王が倒れると、額に埋まっていた黒い宝石が砕け散った。…彼は魔王に操られていたのだ。'],[4,'','祭壇の奥で、大地の紋章がやさしく輝いた。(大地の紋章を手に入れた!)']],()=>[[4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],[4,'','風の紋章を手に入れた!'],[4,'騎士レオン','「やるじゃないか、王子。実は俺も塔に挑んだが、あの巨人には歯が立たなかった。」'],[4,'騎士レオン','「気をつけろ。次の遺跡には“記録の番人”がいる。力だけでは勝てない。知識を使え。」']],()=>[[4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],[4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],[4,'','時の紋章を手に入れた!'],[4,'碑文','「魔王ガルバドスは、初代王の双子の弟であった——」']],()=>[[4,'ガレン','「…私は…ただ、知りたかっただけだったのだ…。許してくれ、師よ…」'],[4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!'],[4,'','これで四つの紋章が揃った。魔王城の門が、遠くで開く音がした…。']]];
 function bossTalk(n){bossStart(n.id)}
 function bossStart(id){cs(BI[id],()=>{mode='b';fight(boss(id),()=>bossWin(id),DU[id].c)})}
 function bossWin(id){P.cl.push(id);P.hp=mhp();if(id==4)return cs([[5,'ガルバドス','「…そうか。余はただ、兄に認められたかっただけなのかもしれぬ…」'],[5,'','魔王の体から黒い霧が晴れ、奪われていた知識が光となって世界中に降り注いだ。']],end);P.em.push(DU[id].em);save();cs(BW[id](),()=>{TW=null;goMap('HPが全回復した。')})}
@@ -663,10 +663,10 @@ S:P.sr?['ただいま、お兄様! 最後まで、あなたを信じているわ
 L:['王子、準備はいいか? 俺は先に洞窟の様子を見てくる。','塔の巨人は手強いぞ。かつて風の守り神だったそうだ。','四天王ヴェルザ…奴は魔王城の中ほどにいるはずだ。俺が城を守る。お前は紋章を!','碑文を読んだか? 魔王は元・王家の者…。だからお前の血が必要なんだ。','魔王城の門は開いた。俺はここで国を守る。…必ず帰ってこい。']}[w],who={K:'国王レグナス',M:'宮廷賢者ミルド',S:'王女セレナ',L:'騎士レオン'}[w],ln=L[Math.min(k,L.length-1)];
 ui(`${who}「${ln}」`,w=='K'&&fg?[['紋章を捧げる',forge],['閉じる',tc]]:[['閉じる',tc]])}
 function forge(){const nm=P.nm;cs([[2,'国王レグナス','「四つの紋章を、ここへ。」'],[2,'宮廷賢者ミルド','「初代王の剣は、四つの紋章が一つになって初めて甦るのです。」'],[2,'','四つの紋章が光に包まれ、一振りの剣となった。(勇者の剣を手に入れた!)'],[2,'国王レグナス',`「受け取れ、${nm}。これがアテナイ王家に伝わる“勇者の剣”だ。」`]],()=>{if(P.w<7)P.w=7;P.fg=1;tc()})}
-BW[1]=()=>[[4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],[4,'','風の紋章を手に入れた!'],[4,'騎士レオン','「やるじゃないか、王子。…だが、それどころじゃない!」'],[5,'騎士レオン','「王城が魔王軍に襲われた! 四天王ヴェルザが…セレナ様を連れ去ったんだ!」'],[5,'騎士レオン','「国王陛下も、記憶を奪われかけている。…王子、俺たちは城を守る。お前は紋章を集めてくれ!」'],[5,'','セレナ…! 必ず取り戻す。王子は拳を握りしめた。']];
-BW[2]=()=>[[4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],[4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],[4,'','時の紋章を手に入れた!'],[4,'碑文','「魔王ガルバドスは、初代王の双子の弟であった。王家の娘は、封印を解く“鍵”となる——」'],[4,'','魔王が初代王の弟…。セレナがさらわれたのは、王家の血が封印の鍵だからか。']];
-BW[3]=()=>[[4,'ガレン','「…私は…ただ、知りたかっただけだったのだ…。許してくれ、師よ…」'],[4,'ガレン','「王女は魔王城にいる。魔将ヴェルザが、城の中ほどで見張っているはずだ…」'],[4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!'],[4,'','四つの紋章が揃った。一度、王城へ戻ろう。国王が待っているはずだ。']];
-BI[5]=[[15,'魔将ヴェルザ','「ここから先へは行かせぬ。魔王様の“鍵”は、すでに我が手にある。」'],[15,'','セレナを返せ!'],[15,'魔将ヴェルザ','「ならば剣で語れ、王子!」']];
+BW[1]=()=>[[4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],[4,'','風の紋章を手に入れた!'],[4,'騎士レオン','「やるじゃないか、王子。…だが、それどころじゃない!」'],[5,'騎士レオン','「王城が魔王軍に襲われた! 四天王ヴェルザが…セレナ様を連れ去ったんだ!」'],[5,'騎士レオン','「国王陛下も、記憶を奪われかけている。…王子、俺たちは城を守る。お前は紋章を集めてくれ!」']];
+BW[2]=()=>[[4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],[4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],[4,'','時の紋章を手に入れた!'],[4,'碑文','「魔王ガルバドスは、初代王の双子の弟であった。王家の娘は、封印を解く“鍵”となる——」']];
+BW[3]=()=>[[4,'ガレン','「…私は…ただ、知りたかっただけだったのだ…。許してくれ、師よ…」'],[4,'ガレン','「王女は魔王城にいる。魔将ヴェルザが、城の中ほどで見張っているはずだ…」'],[4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!']];
+BI[5]=[[15,'魔将ヴェルザ','「ここから先へは行かせぬ。魔王様の“鍵”は、すでに我が手にある。」'],[15,'魔将ヴェルザ','「ならば剣で語れ、王子!」']];
 BW[5]=()=>[[4,'魔将ヴェルザ','「…見事だ。魔王様は…最上階で…待っておられる…」'],[4,'','ヴェルザの背後の牢に、セレナが囚われていた。'],[4,'王女セレナ','「お兄様! 来てくれると信じていたわ!」'],[4,'王女セレナ','「魔王は、王家の光を恐れているの。私を使って、あなたの力を封じようとしたのよ。」'],[4,'王女セレナ','「私は転移の魔法で城へ戻るわ。…お兄様、最後まで頑張って!」'],[4,'','セレナは光に包まれて消えた。いよいよ最上階、魔王のもとへ——。']];
 const BF=()=>[[5,'ガルバドス','「…見事だ。だが、あのお方は止まらない…」'],[5,'','魔王の体から黒い霧が晴れ、奪われていた知識が光となって世界中に降り注いだ。'],[5,'ガルバドス','「申し訳ございません…我が主よ…」']];
 function bossWin(id){P.cl.push(id);P.hp=mhp();if(id==4)return cs(BF(),end);if(id==5)return cs(BW[5](),()=>{P.sr=1;TW.n=TW.n.filter(o=>!(o.t=='B'&&o.id==5));tc()});P.em.push(DU[id].em);if(id==1)P.sg=1;save();cs(BW[id](),()=>{TW=null;goMap('HPが全回復した。')})}
@@ -4857,7 +4857,7 @@ function fightUra(cb){
  menu(`${e.n}が立ちはだかる!`)}
 
 /* ---- ボス前の会話・撃破後 ---- */
-BI[6]=[[16,'','静寂。…空間そのものが、こちらを見ている。'],[16,URAN,'「よくぞ辿り着いた。余は、すべてをしるもの。」'],[16,URAN,'「魔王の企みも、紋章の由来も、お前の今日の歩みも、余はすべて知っている。」'],[16,URAN,'「知識とは何か。その身で示してみせよ。」']];
+BI[6]=[[16,'','静寂。…空間そのものが、こちらを見ている。'],[16,URAN,'「よくぞ辿り着いた。余は、すべてをしるもの。」'],[16,URAN,'「レーテの企みも、紋章の由来も、お前の今日の歩みも、余はすべて知っている。」'],[16,URAN,'「知識とは何か。その身で示してみせよ。」']];
 {const a=bossStart;bossStart=function(id){id==6?cs(BI[6],()=>fightUra(()=>bossWin(6))):a(id)}}
 {const a=bossWin;bossWin=function(id){if(id!=6)return a(id);P.cl.push(6);P.hp=mhp();save();TW.n=TW.n.filter(o=>!(o.t=='B'&&o.id==6));
  cs([[5,URAN,'「…見事だ。余を倒す人間が現われようとは...そなたなら、何があっても乗り越えられるであろう.....」'],[5,'','そして、すべてをしるものは、天界に返っていった。'],[5,'','——おめでとう。君は真の知識王になった。']],()=>{mode='t';ui('')})}}
@@ -6615,8 +6615,8 @@ const GP={
    貼る場所:最後の「requestAnimationFrame(tick);」の直前(v51パッチより後ろ) */
 {
 /* ---- ① 設定変更(第一部のセリフ) ---- */
-BW[2]=()=>[[4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],[4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],[4,'','時の紋章を手に入れた!'],[4,'碑文','「魔王ガルバドスは、この世の者ではない。“外の世界”の主に遣わされ、この世界を支配するために来た——」'],[4,'碑文','「王家の娘は、封印を解く“鍵”となる——」'],[4,'','外の世界の主…? 魔王の背後には、誰かがいるのか。セレナがさらわれたのは、王家の血が封印の鍵だからか。']];
-BI[4]=[[14,'魔王ガルバドス','「来たか、初代王の血を引く者よ。」'],[14,'魔王ガルバドス','「余は、あるお方よりこの世界を支配する任を授かった。そのために、まず知識を奪ったのだ。」'],[14,'魔王ガルバドス','「知識を持たぬ者は、疑うことも、逆らうこともない。支配するには、これほど都合のよいことはあるまい!」'],[14,'','違う! 知識は人をつなぐ光だ。奪うものではなく、分かち合うものなんだ!'],[14,'魔王ガルバドス','「綺麗事を…! ならばその光で、余を倒してみせよ!」']];
+BW[2]=()=>[[4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],[4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],[4,'','時の紋章を手に入れた!'],[4,'碑文','「魔王ガルバドスは、この世の者ではない。“外の世界”の主に遣わされ、この世界を支配するために来た——」'],[4,'碑文','「王家の娘は、封印を解く“鍵”となる——」']];
+BI[4]=[[14,'魔王ガルバドス','「来たか、初代王の血を引く者よ。」'],[14,'魔王ガルバドス','「余は、あるお方よりこの世界を支配する任を授かった。そのために、まず知識を奪ったのだ。」'],[14,'魔王ガルバドス','「知識を持たぬ者は、疑うことも、逆らうこともない。支配するには、これほど都合のよいことはあるまい!」'],[14,'魔王ガルバドス','「綺麗事を…! ならばその光で、余を倒してみせよ!」']];
  
 /* ---- ③ オーブ ---- */
 const ORB=['炎','氷','雷','大地'];
@@ -7535,15 +7535,14 @@ const catOf={日本史:'歴史',世界史:'歴史',地理:'地理',公民:'公�
 const have=new Set(Q.map(q=>q[1]));
 for(const g in D)D[g].forEach(s=>{const a=s.split('|');if(a.length<5||have.has(a[0]))return;have.add(a[0]);Q.push([catOf[g],a[0],a[1],[a[2],a[3]],a[4],g])});
 const RECENT=[];
-qz=function(cat){const g=P&&P.genre;let p=Q;if(g&&g!='mix')p=Q.filter(x=>x[5]==g);else if(cat)p=Q.filter(x=>x[0]==cat);if(!p.length)p=Q;
+qz=function(cat){const g=(P&&P.genre)||'mix';let p=g=='mix'?Q:Q.filter(x=>inG(x,g));if(!p.length)p=Q;
  let c=p.filter(x=>!RECENT.includes(x));if(c.length<5){RECENT.length=0;c=p}
  const r0=c[Math.floor(Math.random()*c.length)];RECENT.push(r0);if(RECENT.length>60)RECENT.shift();
  const r=[...r0];r.o=[r[2],...r[3]].sort(()=>Math.random()-.5);return r};
-const GEN=[['日本史','日本史'],['世界史','世界史'],['地理','地理'],['公民','公民'],['mix','全部混合']];
-const cnt=g=>Q.filter(x=>g=='mix'?1:x[5]==g).length;
-const genreSelect=done=>{mode='pro';ui('<b>出題ジャンルを選んでください</b>',GEN.map(([g,n])=>[n,()=>ui(`「${n}」で始めますか?<br>知識魔法・特技・なぞなぞなど、すべての問題がこのジャンルから出ます(${cnt(g)}問)。`,[['はい',()=>{P.genre=g;P.gsel=1;try{save()}catch(e){}done()}],['選びなおす',()=>genreSelect(done)]])]))};
-const _pr=prologue;prologue=function(){if(P&&!P.gsel)genreSelect(()=>_pr());else _pr()};
-window.__V62={genreSelect,cnt};
+const GEN=[['mix','4科目混合'],['日本史','日本史'],['世界史','世界史'],['地理','地理'],['公民','公共']];
+const inG=(x,g)=>(x[5]=='公共'?'公民':x[5])==g;
+const cnt=g=>Q.filter(x=>g=='mix'||inG(x,g)).length;
+window.__V62={GEN,cnt};
 })();
 /* ===== 追加問題データ 第2弾 (計160問: 地理40・日本史40・世界史40・公共40) ===== */
 [
@@ -7716,9 +7715,13 @@ window.__V62={genreSelect,cnt};
 '公|哲学者カントが著書『永遠平和のために』で提唱した、現在の国際連合の思想的源流となった構想は?|国際連邦(諸国家の連邦)|世界政府|勢力均衡|常備軍の廃止や共和制の確立などを平和の条件として挙げた。'
 ].forEach(s=>{const a=s.split('|');Q.push([{地:'地理',日:'日本史',世:'世界史',公:'公共'}[a[0]],a[1],a[2],[a[3],a[4]],a[5]])});
 /* ===== v225: すべてをしるもののドット絵を差し替え + ボス前のナレーションを削除 ===== */
-{const C=['#e2dff9', '#010102', '#2856ef', '#df3153', '#79cfc3', '#42365d', '#edb864', '#7128c2', '#970c3f', '#a494ed', '#9e86b2', '#1b229f', '#c47c46', '#388eb5', '#cbbcd1', '#492f17', '#1a0747', '#3b1385', '#7d5fd3', '#4a94eb', '#a65f41', '#f6daae', '#6842c2', '#d2a689', '#ac9ed7', '#1e30c2', '#dc9c55', '#29110b', '#f7e7cd', '#c11a4a', '#784f6e', '#21689d', '#5d192f', '#b9aef2', '#2a0d69', '#917ae3', '#4fb19e', '#4a1b9b', '#ba8863', '#d2cbf7', '#7b3f36', '#321734', '#2e74db', '#532c83', '#5829ae', '#0b041f', '#7a6ba0', '#f5c97d'],R=['................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '........................................................VX......................................................', '........................................................cV......................................................', '.......................................................VcvG.....................................................', '....................................GG.................VcvG.....................................................', '...................................GcGa................Vcva.....................................................', '...................................GGGU........vv...M..GVva.mb..vG..............................................', '....................................GG.........vv...M..GVva.mb..vv..............................................', '....................................tWl........bvv.....GVva....vvP.......UGGvGGMMUo.............................', '....................................tSW.........GGGa.vGGVvaGG.GvG........gpbpppppgo.............................', '.....................................lji...ovG....vvvGUUvGUGGGGM...GGv...gtSjWHsspp.............................', '......................................Ss...ovvGv..GGGBBBBBBBBGGM..GGGG...UBhAWssjPo.............................', '.............................Gv.......Ss.....aGGPoGGBGGlRieUBaGM..GGG....UBhAhhhjPo.............................', '.............................GGUo.....ll......bbGGtbverRvXRRabBGGao......MBBJhhJBUU.............................', '.............................UMGUg....ccVaMoo..UMBGGmilscXRRQaMBMM...bb..aBBBJBBBMU......nAAAAAnnY..............', '.............................UUGUo....ccvaMoo..MMBaaiRlRcvRRiMMBMU..PMM..aBBBhBBBMU......nnAAAAhhj..............', '..................vvP.........MGaM..GGooRR.....GGPoeRiBccvPiiioobGM......aBBnnJtBMm.....JJhSSSWWWjjS............', '...................vP..........MGGUU...SJSQ...aGaBiieVtVVGPtvQQQBaaa.....MBnAKjjtMU.....jhhAAAhhjjjS............', '.............avvvGGvb..........MGGUU...ShSi...aaaBQQevXVcvMmGtQQBaaa.....MBnnmmjBUU......hhAAAhhjjj.............', '.......Go..GGUBBBBBaaG..........UGaUU..FAhJ.....MaBBPvvvcvMGUBBoaM......PUpreUFiBoo..Ma..rrlllllRsr.............', '.......vm.GGBBBBBBBaPavG........UGaUU..FAAh.....oaoBPvVvcGaGMbbMao......PUavvaaUUoo..Ma....jAhhhW...............', '.......MvaPBNEEECZZBBUGG.........UaaMo..YAhSS.Pb..UMGFFpvapRpMUU..b..hhn..MMGMaUUg.aGvaU...JAJhhW...............', '.....GvGGbFEAAAEqCqLBBvGa.........UUaUU..AAJJiGGGaPoRjAnsunJlFpMGGa.ShAAhJ........GvGMMo...nAhAhj......GG.......', '.....vvUMBkEAAcEqqqLtBGGBa........UUaUU..AAJjstbGGPoBFuAAAAhBppUGM.jJJAAYh........vvGUMo...nAhAhj......GGU......', '...GGaBoaBEEETTCCqkfQBaGBa.....jjj.UUU...nAAhJtpMMBSBBBBAAtBBuFBMU.jJAAAAAJ.....mvvvUUU....AhAAhj......GGa......', '...GvBBPatCCqTqCCZNLQBGGBM....JhJjl.b.nAAAAhjSssBBFmBHHBBBBHBFmrBBWJJnnjhJnhh..MGvaMaoo....AhAAhj.......Pa.G....', '...GGBBPaBCCTEECCZfZQBGGab....hhjWl...AAAAAJjSssBtemBrlBBBBrBBXrtBWjJhJrtBnhh..aGvaMaoo....AhAAhj.......PMvG....', '...UvGBPMBZZCkkNZZZQBGGG............rWWBBBBBBBBBlrUPBBBAAnABBBBaRRtBBBBBBBBhhh.oMaMMo...U..AhAnhS.....aGPBGG....', '.....GGUoBBtZZZLLLBtBGGU...KKAAAAAhJSWQiiQBaaallmRBBQBAAAAAABQBpRmRaaUUPQQtBFJnh.MUo...aU..AJAnhS......GGUMm....', '.....PGvvabBLZZLLLXvGMbU...OOAAAAAJhlliiiQBaaVllmRppBhAABtAAtBBplmRaaMUoiitBpjjj..oo..MaU..AJAnhW......GGGU..Gv.', '.......aMoGGaaGGGvGUoU.M...GGGGvcAAAssHHHiRBBVvvaUgFuAAssWsAAtBUMGVvvBQiRRiRiRunnh..ooMU...AJAnJW........am.oGv.', '.......MPBbooaMMUUBBMM......MUBBXvAAnnHHHlsitmGaabBFAASshhsrnnQBBGGaGQRRHHHHSucVGa..ooo...KAJAhhW........GaaGGG.', '.......aMBBogbBBBBBbMm........iiXvccAAsHHHHRQpPPPBpeASuhAAhRnnKBBbBBBRsHHHHsAcVvGa..ooo...KnJAnhr.......PoaMG...', '..Ga....aMMMMUBBBBMMP.........iitBGGccAHHHHsRiBBtBnAAsWnAAhssnnBttBtilHHHHOOcvvBBllt......uhJh..........amaaU...', '..GG.........UMMMM.........II...llBBGGcVcHHsssRiQhnnBhhAAAAJBBnhBiilsHHHscccGBBllRt.cccVV..jSBccccvG.....aaa....', '...M.........bPMMU.........IIgb.lllWQBccccssllRRQvYuBnnAAAAhBBBhpiRllHHHccVvQssWWtmGVcccccV..cccVVGGM.....aM.Gv.', 'GG.o........A................Ib.jjssQQBvvVVSllRlGvBBBnnAAAnnBBBBGGRRlsVVVvPtissWSQmaMaGvVVV..cvGMgggg...aPMMvGG.', 'GGG.GG.....hn......ne.........ujjjJJWWiBBVVvccGGGvBBthhAAAnjBtBBaGGVVVVcvvBRsSjjFtvvMgggaVVVVVvvggoo....aPMavGG.', 'vGG.GG.....hn.nn...Ae.........hhAAAnWsBBBBBvvvGGBBgBthhAAAhSBQtBBGGVVVGGBBBtisJJFBvvMggggooVVaggggoo....GaGGa...', '.PaGaa.....SnhAA...hu........nAAAAjjBBBQiQQBttBtBgIBQBBAAAhtQQpggBtBtBBBiitBBBlWQGGGgggggggUUpggggg...bP.MM.....', '...Gb.......hJhA.sjjSW.....hAAAAnJiiBBiisslunnSSBgddBitnAnhtiQdIIBjnAJBiRRiiBBttBGGoggggggooopgggob...aGGB......', '...MP.PG....SSWhrRjjSW.....hnAAJSliiBBiRssRuAASSBIddBitAAAhtiQdIIBjnAjBissiiBBtBPGGoggggttoBBpttgob...aaGBoGG...', '.GGGb.GG.....tsWhhjnJStGG.t..SjssiBBRRSXvSWtmGnnBdDDdithAnjtidDdIBncvBssjvKWliBBaamggggpAAtuhtJjgb.....MMGGGG...', '.GGGaaGG.......WWWSJjSQGV.S..WssliBtllSXvWHrpBnhBdDDdithAnJiiDDdIBnpBPssjvKHlRtBaaaggggbAABuhtJJg...Ga.MaGGG....', '...aaaG...........lslll.cajhhBBBBBBiuullSvvGmQJJBbDDDBQJnnBiBDDDgBJpBGvvGuslRlRBBUgUoggBAAthSjSW....aGoaaMP.....', '......MP.a...........tt.VvBAAHHHtiiBBvvYUvGUeJnnBBdDDDtthntQDDddgBnhJoGGvMOvaBtBBBBBBBunjjJJsWt......aab........', '......MM.G........i...Q.vvBAAsHHtiRBBGvKMvGgrYnhBBdDDDBthhttDDddbBnhJoGGVMvvaBBBBtBtBBunjjjJsW.......aa.........', '....GGGMaM......WWl.pp..GGBAAAHHHRllQQBBBGGPYhAOBQdddDdBtttbDddgpBnAAtGGGBBBBiiiRHHrvVWjWWssi..iR..MaMMGGG......', '....PPaaaMMM...hjj..og..GaBAAAlHHHRsssQQBoobAAnOBQgIIIIBtBBddIItQBAAApooPBQQRiRHHHiOccQRR.......WjS...b.........', '......aaGMMM...hjj..oo..GMBAAARHHHRlssQQBBBBAAhYBQBIIIIBBBBIIIIBQBnAApBBBBQQRiRHHHQVcc.RQ.......WSS.............', '.............nAh....ooPGGojAAARHHHRRsHRQQBBWAAjuBBBBtBBcVVvbttBBBBSAAJBBtQRRRRHHHHtccV...gg.QQ....Jhn...........', '............AAnBQQQt.aGGU.nAAJRsHHssllliQBBAAnBbovvaBVVVaavvGBvvMoBOAAnBBQRRsHHHHHtvVV...UU..Ritt.nAn...........', '............nAntiiiQ.aGGU.AAAjisHHslRllQQBBAAhBbUGvGBVVVcVvGaBvvMUBhhnhBBQRRHHHHHHtvvv..tUU..siii.nAh...........', '.......nAAnAnuBiissi......AAnilsllHHiiiQthhAAtBiRWKsBvvVcVUvGBsSlitBBAAhBtiisHHlsHtaGvm.tMM..lSSiQBJnAnnAO......', '......pAAAAAhutiRssR....euAAnilsllHHiiiQBnAAABBoUGGaBvvvVvUGGBaGmUtBBAAhtBiisHHllHtaGvm.taa..sSSiQtJAnAAAA......', '.....eAAAJtttQRRRjWiQQ..hhAJhisslRssiiQtBAAjFBBBBBBBBaGGUUGGBBBBBBBBBnhAnttQRlsiRHlrvGX.gaa..QJJWQiQtBBhhAAO....', '.....eAAAnssRllihJRRQQ.tAAhjBRssiilliiBOAAhBBBBIdIBBgBBGGGaBtgBBIIIBBBBAAAQtiRRiRHHiaaGPaMM.Q.jjnjiiRiQtiJAAA...', '.....uAAAnnnRRlRJJRRQ.nAAAhSQRssRillQQAAAAnBBBbddIBBgQtGvGaQtgbBIIIBBBBnAAOOQRRiRHHiaGGGao..t.jJhjQRiiQQiJAAA...', '.......AnAnnQRR.hhWRQ.AAAhjQQllliiiiBBAAnuBBBBDDDBtBUiiBBBBiiUbBBDdIbBBBhAAABiiiilsHBPaaao..QQ..hh....QiihAAA...', '.......AAAJJ....phnt.AAAJJ.iilliiittBAAAtBBBIDDDIiQBaiRimmllRMbiBdDDdBBBBJAAh..iiissiQ....ttQQQ.hh.....hhAAA....', '......AAAAJJ....phAnAAAAJj.RRlRiiiBBBAAABBBBdDDDgiQBMRRRMmlliMbRtIDDdBBBBJAAn..iiissRQ....ttQQQ.hJ.tt.JhhAAA....', '.....AAAAJ......iQnnnnJJ..QRliiitBBBBAAAjBBdDDdgBStBGllGeeXlRGPssBDDDdBBBBnAA....iRRsRpUU..QQQQ.nJtiQ.hhAAnh....', '...AAAAhhF.....SSSOnOnKK..iRRiiQtBBBBpAAAOBDDDbpQYtBGllGeevlRGbrjtdDDDIgBBnAA....tiRll.aUM.QQQQ.AntiQ.JhhAAAA...', '...AAAhjJ......jSW........RRRiQBBBBBBBnAAhBDDDBtsYtBGlllvXrllvPFSsBDDDdgBJAAn.....iiRR.aaa.QQQQ.AAiRQ.QhhAAAAAF.', '..AAAJJ......uJJ........I.iiiBBBBpppBQtFAAABdBirOvBBGlsXXXmrlGbovjtgIDdgAAAA...pp...iii.GGP.QQ..hAAAJ.....JJAAYe', '..nAAJJ......uJJ........ItiiiBBBBgppBQQFAAABdBiFOvBBGlsvemXllGbovKtgIDIeAAAA...pp...iii.vGa.QQ..hnAAJ.....YYAAAA', '..AAAAh......KJJt......IIIBBBBBoooBBBllitAABBBjKVStBGllGvGellGbFvvSQ.I.AAntBRR..ggg...tt.GG.I....uJnnh......JAAA', '...nAAAJJ....ujJjj....ddIIBBBMMMUbBQWWssRAABBtOVcStBGllKarerRGbFjVY....AAhllHWs..oMUoP....U.II......hh....YhAAAA', '...nAAAhJ......jjj....ddIIBBBUMMUBBQSSssiAABttOVVWBBGllKGreRRGbFjVYp...AAhRlWWs..oMMUb......II......hh....YhAAKK', '.....nAAAhh.........dDIIbBBGGaGBBBssjjssnAhBticcYStBGllXmXllRGPFjhVWW..nAAllSSSs....GGG....IddII...JJ....nAAnnp.', '.......hhhh........DDDIIBBGvvBBtBBjjjSHhnnBBBjVVVWBBGlsvaerlRGbFSVVOJ...AAnssjjjW....vvG.QQBIdDD.........hhh....', '.......hhhh.......IDDDIgBBGvaBBBBRSSjssAAnBBBjVVvWtBGllGGeaRRabFjVVOJ...AAAssjjjW....vvG.QQtIdDD.........hhh....', '...............ddDDDDIttQBGvvBBBiSjjWsAAAtBBFYVcXWtBGlRmeXeRRabpjjVccS...hAAAWWjjR...vvG.iiiQIDDDd..............', '...............dDDDDDItQiBGvvamBrjjjssAAnBBtFYVVKWtBGllmreeRRabpjjcccS...hAAAsWjjst.avvG.iiiQgDDDdbg....bbb.....', '.......IddDDDDDDDDdIbtiiiBBaaaaBjjWWSAAYttBrKVVcjjBBGlllaaXRRabBUjcVVX....JAAJWWjjF.Gaa..QiRRRIIDDDDDDDDDdd.....', '.....DDDDDDDDDDddBBBiiiiBtBBUbtJJjWWAAhBtttjVVYYKMBBGRlleFRRRabBeYJOVOur.t.hAAAWWJJj.......RRlQBbdDDDDDdII......', '.....DDDDDDDDDDddBttiiiiBBobtBtjJJsWAAhBttBYVVJJKMBBGlRRrrRRRabBBaJcVKWF.t.hAAASWJJS...g...RRlRipdDDDDDdII......', '...DDDDdg........QiiiiBBooobtsJJSWAAAntBtBevVOJYGttBGRlvGGaRRabtBaOYYVme.t..hnAASSjJR.gUUU...RRlQtBBIddDDDDDI...', '...DDD......sssiiiiitBGGMMgBBJhjSjAAhhtQQBSvOOvvBRtBGRlRGXRRRabQRBGVVVXus.ttJJAAAWjJJJ.oMaGGGBiiiiQQQ.....dDDDI.', '..DDDD......WssiiiiiBoGGMMBBtJJjSJAAJhBtQBjhVVGvBRtBGRlXGGmRRaPQRBGVVOjWW.ttSJAAAWJJJJ..MGaGGbQQiiQQQ.....ddDDd.', '..DD......jjjSliiiBBGGaaBBBJhhJSAAAAtBQt.UvvvaBBllBBGRlReeRlRabQsstBBvvXXe.Q..jAAAhShhj....aGGBtiiiiWWss....ddDd', '..DD......jjhJjRRQBBaaBBBBJAASSAAAJJttQ..MMb..RRSjBBGXXllRRXXabQSSRRRBBmmM.QQ..hhAAAjjAS....MMBtQQssJJjS.....gdd', '..Dd......jjhhJRiiBBaMBBBBJAASSAAAjjBtQ..MM...RljStBGGGllllGGabQSSRRRBBMMM.QQ..YJAAAjjnS....MMBBQQWWJJSS.....gdd', '...ddd....jjhhhhJJWBgUBBBJAAJhAAAhtBBii.....iSssJJtBmBvGRrGmBoBQJJlSSlR....iit...hAAAhhAn...U.WShhnnJJSS.....gdd', '............jhAAAnjWrBBnnAAJJAAnhBttQiiQt.WWJnWWnAlRiiPavGPBiiRlAnshnJssW..iiiQ...nAAAJhAh...snnAAAnj.......ddd.', '............hhAAAnjssBBAnAAJJAAhhBBtiRRt..WWJhWWnAlRRitmvGPBiiRlnnWhhjsWW..iiii...nnAAhhnh...shhAAAnj.......ddd.', '.........FKAAAAAAhSssBBhhJBBBBBBBBQQRRRtt.jjhASSAAsllsRtamQlsllSAAWnnhJJW..QRRRQ........Jh...shJAAAAAnF.........', '.........uhAhhhAAhStBBBeuuBtQttBBBQQRRRQt.JJnAJJAAjSllRtBBtlslljAAJhnhJJW..QlRRit...tt..FF....hJAAhhhnhJ........', '.........uhh...JnAjtBBBBBBBQQQQBBtRRRRiQ..JJAAJJAAhSsjSlBBljjlsnAAJhAhJJ..QQRRRRi...QQQ.......hAAn...Fhh........', '.........uhh...JAAYueBBBWWSiQQtBtQRRRRiQt.JJ..JJAAJSsjjlRRljJssnAAJJ..JJ..QQRRRRi...QQWSWu...unAAh...Fhh........', '...............JYAAnnBBBWWWlRBBBQiRRRRiQQ.....ppAAhJjnhjRRjnnSSAAA........QQQRRRRi....SSSS...AAAJJ..............', '................FhAAAnnhJJjjjWBBQiRRRRiiQ.......AAhJjAnnssJnnSjAAn........QQQiiRRiQWjJJJnnnAAAnhF...............', '................phhhAAnhJJjjjWtBBtttBBiiQ.......AAuurAAAsshAArFenA...QQQQ....QiRRBtSJJJJhnAAAAhhp...............', '....................JJJJ.....JJJhhJJSS...RRRiQ..nn...AAAjjAAA...nh..QQRlssssQ....jhnAAF...JJJh..................', '....................YYYY.....JJJhhJJSS...RRRiQ.......AAAJJAAA.......QQRRssssQ....jhAAnF...YYYY..................', '...........................FnAAAhJlRjjJSSssRRlQt.....JhAnnAJJ......iRsssslljjjJAAAnhn...........................', '...........................FnnAhYettpJjSSssRRRRR.....hOAAAA.......QllsllliiSjjJnnAYKu...........................', '.............................JJJu....SSSS...Rllli......AAAA.......llsl......FjjJhJ..............................', '...............................................llR.....nAAJ.....Rlll............................................', '...............................................RlR......AAe.....Rlll............................................', '........................................................nA......................................................', '........................................................nn......................................................'],K='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuv';
+{const C=['#e2dff9', '#010102', '#2856ef', '#df3153', '#79cfc3', '#42365d', '#edb864', '#7128c2', '#970c3f', '#a494ed', '#9e86b2', '#1b229f', '#c47c46', '#388eb5', '#cbbcd1', '#492f17', '#1a0747', '#3b1385', '#7d5fd3', '#4a94eb', '#a65f41', '#f6daae', '#6842c2', '#d2a689', '#ac9ed7', '#1e30c2', '#dc9c55', '#29110b', '#f7e7cd', '#c11a4a', '#784f6e', '#21689d', '#5d192f', '#b9aef2', '#2a0d69', '#917ae3', '#4fb19e', '#4a1b9b', '#ba8863', '#d2cbf7', '#7b3f36', '#321734', '#2e74db', '#532c83', '#5829ae', '#0b041f', '#7a6ba0', '#f5c97d'],R=['................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '................................................................................................................', '........................................................VX......................................................', '........................................................cV......................................................', '....................................BB.................VcvG.....................................................', '....................................GG.................VcvG.....................................................', '...................................GcGa................Vcva.....................................................', '...................................GGGU........vv...MBBGVvaBmb..vG..............................................', '....................................GGB........vvBBBMBBGVvaBmbBBvv......BBBBBBBBBB..............................', '....................................tWl........bvvbBBBBGVvaBBBBvvP......BUGGvGGMMUoB............................', '....................................tSW........BGGGaBvGGVvaGGBGvGB......BgpbpppppgoB............................', '.....................................lji...ovGBBBbvvvGUUvGUGGGGMBBBGGv...gtSjWHsspp.............................', '.....................................BSs...ovvGvBBGGGBBBBBBBBGGMBBGGGG...UBhAWssjPo.............................', '.............................Gv......BSs...BBaGGPoGGBGGlRieUBaGMBBGGG....UBhAhhhjPo.............................', '.............................GGUo....Bll...BBBbbGGtbverRvXRRabBGGaoBB....MBBJhhJBUU.............................', '.............................UMGUg...BccVaMooBBUMBGGmilscXRRQaMBMMBBbbb..aBBBJBBBMU......nAAAAAnnYB.............', '..................BBB.......BUUGUoBBBBccvaMooBBMMBaaiRlRcvRRiMMBMUBBPMM..aBBBhBBBMU.....BnnAAAAhhjBB............', '..................vvP.........MGaMbBGGooRRBBBBBGGPoeRiBccvPiiioobGMB.....aBBnnJtBMm....BJJhSSSWWWjjS............', '.............BBBBBBvP..........MGGUUBBBSJSQBBBaGaBiieVtVVGPtvQQQBaaa.....MBnAKjjtMU....BjhhAAAhhjjjS............', '.............avvvGGvb..........MGGUUBBBShSiBBBaaaBQQevXVcvMmGtQQBaaa.....MBnnmmjBUU....BBhhAAAhhjjj.............', '.......GoBBGGUBBBBBaaG.........BUGaUUBBFAhJBBBBBMaBBPvvvcvMGUBBoaMBB....PUpreUFiBooBBMaBBrrlllllRsr.............', '.......vmBGGBBBBBBBaPavG........UGaUUbBFAAhBBBBBoaoBPvVvcGaGMbbMaoBBBBBBPUavvaaUUooBBMaBBBBjAhhhWB..............', '.......MvaPBNEEECZZBBUGG........BUaaMoBtYAhSSBPbBBUMGFFpvapRpMUUBbbbBhhnBBMMGMaUUgBaGvaUBBBJAJhhWB..............', '....BGvGGbFEAAAEqCqLBBvGa.......BBUUaUUBtAAJJiGGGaPoRjAnsunJlFpMGGaBShAAhJBBBBBBBBGvGMMoBBBnAhAhjB.....GG.......', '....BvvUMBkEAAcEqqqLtBGGBa......BBUUaUUBtAAJjstbGGPoBFuAAAAhBppUGMtjJJAAYhBBBBBBbbvvGUMoBBBnAhAhjB.....GGU......', '...GGaBoaBEEETTCCqkfQBaGBa.....jjjBUUUtBtnAAhJtpMMBSBBBBAAtBBuFBMUtjJAAAAAJBBBBBmvvvUUUBBBBAhAAhjB.....GGa......', '...GvBBPatCCqTqCCZNLQBGGBM....JhJjlBbBnAAAAhjSssBBFmBHHBBBBHBFmrBBWJJnnjhJnhhBBMGvaMaooBBBBAhAAhjB.....BPaBGB...', '...GGBBPaBCCTEECCZfZQBGGab....hhjWlBBBAAAAAJjSssBtemBrlBBBBrBBXrtBWjJhJrtBnhhBBaGvaMaooBBBBAhAAhjB....BBPMvGB...', '...UvGBPMBZZCkkNZZZQBGGGbB....BBBBBBrWWBBBBBBBBBlrUPBBBAAnABBBBaRRtBBBBBBBBhhhBoMaMMoBBBUbBAhAnhSB....aGPBGGB...', '....BGGUoBBtZZZLLLBtBGGUBBBKKAAAAAhJSWQiiQBaaallmRBBQBAAAAAABQBpRmRaaUUPQQtBFJnhtMUobBBaUbtAJAnhSB....BGGUMmB...', '....BPGvvabBLZZLLLXvGMbUBBBOOAAAAAJhlliiiQBaaVllmRppBhAABtAAtBBplmRaaMUoiitBpjjjBBooBBMaUbBAJAnhWB.....GGGUBBGv.', '.......aMoGGaaGGGvGUoUBMBBBGGGGvcAAAssHHHiRBBVvvaUgFuAAssWsAAtBUMGVvvBQiRRiRiRunnhBBooMUtBBAJAnJWB.......amBoGv.', '.......MPBbooaMMUUBBMMBBBBBBMUBBXvAAnnHHHlsitmGaabBFAASshhsrnnQBBGGaGQRRHHHHSucVGaBBoooBBBKAJAhhWB.......GaaGGG.', '.BBB...aMBBogbBBBBBbMmBBBBBBBBiiXvccAAsHHHHRQpPPPBpeASuhAAhRnnKBBbBBBRsHHHHsAcVvGaBBoooBBBKnJAnhrB......PoaMG...', '.BGa....aMMMMUBBBBMMPBBBBBBBBBiitBGGccAHHHHsRiBBtBnAAsWnAAhssnnBttBtilHHHHOOcvvBBlltBBBBBBuhJhBBBBBB....amaaU...', '.BGG........BUMMMMBBBBBBBBBIIBBtllBBGGcVcHHsssRiQhnnBhhAAAAJBBnhBiilsHHHscccGBBllRtBcccVVBBjSBccccvG.....aaaB...', '.BBM........BbPMMUBBBBBBBBBIIgbBlllWQBccccssllRRQvYuBnnAAAAhBBBhpiRllHHHccVvQssWWtmGVcccccVBBcccVVGGMB...BaMBGv.', 'GGBo........ABBBBBBBBBBBBBBBBIbBjjssQQBvvVVSllRlGvBBBnnAAAnnBBBBGGRRlsVVVvPtissWSQmaMaGvVVVBBcvGMggggB..aPMMvGG.', 'GGGBGG.....hnBBBBBBneBBBBBBBBBujjjJJWWiBBVVvccGGGvBBthhAAAnjBtBBaGGVVVVcvvBRsSjjFtvvMgggaVVVVVvvggoo....aPMavGG.', 'vGGBGG.....hnBnnBBBAeBBBBBBBBBhhAAAnWsBBBBBvvvGGBBgBthhAAAhSBQtBBGGVVVGGBBBtisJJFBvvMggggooVVaggggoo....GaGGaB..', '.PaGaa.....SnhAABBBhuBBBBBBBBnAAAAjjBBBQiQQBttBtBgIBQBBAAAhtQQpggBtBtBBBiitBBBlWQGGGgggggggUUpgggggB..bPBMMBB...', '.BBGbB.....BhJhABsjjSWBBBBBhAAAAnJiiBBiisslunnSSBgddBitnAnhtiQdIIBjnAJBiRRiiBBttBGGoggggggooopgggobBBBaGGBBBB...', '.BBMPBPG....SSWhrRjjSWBBBBBhnAAJSliiBBiRssRuAASSBIddBitAAAhtiQdIIBjnAjBissiiBBtBPGGoggggttoBBpttgobBBBaaGBoGG...', '.GGGbBGG.....tsWhhjnJStGGBttBSjssiBBRRSXvSWtmGnnBdDDdithAnjtidDdIBncvBssjvKWliBBaamggggpAAtuhtJjgbBBBBBMMGGGG...', '.GGGaaGG.......WWWSJjSQGVBSBBWssliBtllSXvWHrpBnhBdDDdithAnJiiDDdIBnpBPssjvKHlRtBaaaggggbAABuhtJJgBBBGaBMaGGG....', '...aaaGBBb........lslllBcajhhBBBBBBiuullSvvGmQJJBbDDDBQJnnBiBDDDgBJpBGvvGuslRlRBBUgUoggBAAthSjSWBBBBaGoaaMP.....', '....BbMPba........BBtttBVvBAAHHHtiiBBvvYUvGUeJnnBBdDDDtthntQDDddgBnhJoGGvMOvaBtBBBBBBBunjjJJsWttBBBBbaabBB......', '....BBMMBG........iBBBQBvvBAAsHHtiRBBGvKMvGgrYnhBBdDDDBthhttDDddbBnhJoGGVMvvaBBBBtBtBBunjjjJsWBBBBBBBaabBB......', '....GGGMaM......WWlBppBBGGBAAAHHHRllQQBBBGGPYhAOBQdddDdBtttbDddgpBnAAtGGGBBBBiiiRHHrvVWjWWssiBtiRBBMaMMGGG......', '....PPaaaMMM..BhjjtBogBBGaBAAAlHHHRsssQQBoobAAnOBQgIIIIBtBBddIItQBAAApooPBQQRiRHHHiOccQRRtBBBBBtWjSBBBbbbb......', '......aaGMMM..BhjjBBooBbGMBAAARHHHRlssQQBBBBAAhYBQBIIIIBBBBIIIIBQBnAApBBBBQQRiRHHHQVccBRQBBBtBBBWSSBBB..........', '............BnAhtBBBooPGGojAAARHHHRRsHRQQBBWAAjuBBBBtBBcVVvbttBBBBSAAJBBtQRRRRHHHHtccVBBBggBQQBBBBJhnB..........', '............AAnBQQQtBaGGUBnAAJRsHHssllliQBBAAnBbovvaBVVVaavvGBvvMoBOAAnBBQRRsHHHHHtvVVBBtUUBtRittBnAnB..........', '............nAntiiiQBaGGUBAAAjisHHslRllQQBBAAhBbUGvGBVVVcVvGaBvvMUBhhnhBBQRRHHHHHHtvvvBttUUBtsiiiBnAhB..........', '.......nAAnAnuBiissitBBBtBAAnilsllHHiiiQthhAAtBiRWKsBvvVcVUvGBsSlitBBAAhBtiisHHlsHtaGvmBtMMBBlSSiQBJnAnnAO......', '.....tpAAAAAhutiRssRtBBBeuAAnilsllHHiiiQBnAAABBoUGGaBvvvVvUGGBaGmUtBBAAhtBiisHHllHtaGvmBtaaBBsSSiQtJAnAAAAbt....', '.....eAAAJtttQRRRjWiQQBBhhAJhisslRssiiQtBAAjFBBBBBBBBaGGUUGGBBBBBBBBBnhAnttQRlsiRHlrvGXBgaaBBQJJWQiQtBBhhAAO....', '.....eAAAnssRllihJRRQQBtAAhjBRssiilliiBOAAhBBBBIdIBBgBBGGGaBtgBBIIIBBBBAAAQtiRRiRHHiaaGPaMMBQtjjnjiiRiQtiJAAA...', '.....uAAAnnnRRlRJJRRQtnAAAhSQRssRillQQAAAAnBBBbddIBBgQtGvGaQtgbBIIIBBBBnAAOOQRRiRHHiaGGGaoBtttjJhjQRiiQQiJAAA...', '.......AnAnnQRRBhhWRQtAAAhjQQllliiiiBBAAnuBBBBDDDBtBUiiBBBBiiUbBBDdIbBBBhAAABiiiilsHBPaaaoBtQQBBhhBBBBQiihAAA...', '.......AAAJJBBBBphntBAAAJJBiilliiittBAAAtBBBIDDDIiQBaiRimmllRMbiBdDDdBBBBJAAhBBiiissiQBBBBttQQQBhhBBBBBhhAAA....', '.....BAAAAJJBBBBphAnAAAAJjBRRlRiiiBBBAAABBBBdDDDgiQBMRRRMmlliMbRtIDDdBBBBJAAnBBiiissRQBBBBttQQQBhJBttBJhhAAA....', '....BAAAAJBBBBBBiQnnnnJJBBQRliiitBBBBAAAjBBdDDdgBStBGllGeeXlRGPssBDDDdBBBBnAABBBBiRRsRpUUBtQQQQBnJtiQBhhAAnh....', '...AAAAhhFBBBBBSSSOnOnKKBBiRRiiQtBBBBpAAAOBDDDbpQYtBGllGeevlRGbrjtdDDDIgBBnAAtBBBtiRlltaUMtQQQQBAntiQBJhhAAAA...', '...AAAhjJBBBBBtjSWBBBBBBBBRRRiQBBBBBBBnAAhBDDDBtsYtBGlllvXrllvPFSsBDDDdgBJAAnBBBBBiiRRtaaaBQQQQBAAiRQBQhhAAAAAF.', '.BAAAJJBBBBBBuJJtBBBBBBBIbiiiBBBBpppBQtFAAABdBirOvBBGlsXXXmrlGbovjtgIDdgAAAABBBppBBBiiiBGGPBQQBBhAAAJtBBBBJJAAYe', '.BnAAJJBBBBBBuJJtBBBBBBBItiiiBBBBgppBQQFAAABdBiFOvBBGlsvemXllGbovKtgIDIeAAAAtBBppBBBiiiBvGaBQQBBhnAAJtBBBBYYAAAA', '.BAAAAhBBBBBBKJJtBBBBBBIIIBBBBBoooBBBllitAABBBjKVStBGllGvGellGbFvvSQBIBAAntBRRBBgggBBBttBGGBIBBBBuJnnhBBBBBBJAAA', '...nAAAJJtBBBujJjjBBBBddIIBBBMMMUbBQWWssRAABBtOVcStBGllKarerRGbFjVYbBBBAAhllHWsBBoMUoPBBBBUbIIBBBBBBhhBBBBYhAAAA', '...nAAAhJtBBBBBjjjBBBBddIIBBBUMMUBBQSSssiAABttOVVWBBGllKGreRRGbFjVYptBBAAhRlWWsBBoMMUbBBBBBbIIBBBBBBhhBBBBYhAAKK', '....BnAAAhhBBBBBBBBBdDIIbBBGGaGBBBssjjssnAhBticcYStBGllXmXllRGPFjhVWWBBnAAllSSSsBBtbGGGBBtBIddIIBBBJJBBBBnAAnnp.', '.......hhhhBBBBBBBBDDDIIBBGvvBBtBBjjjSHhnnBBBjVVVWBBGlsvaerlRGbFSVVOJBBtAAnssjjjWBBBBvvGBQQBIdDDBBBBBBBBBhhhB...', '.......hhhhBBBBBBBIDDDIgBBGvaBBBBRSSjssAAnBBBjVVvWtBGllGGeaRRabFjVVOJBBBAAAssjjjWBBBBvvGBQQtIdDDBBBBBBBBBhhhB...', '.......BBBBBBBBddDDDDIttQBGvvBBBiSjjWsAAAtBBFYVcXWtBGlRmeXeRRabpjjVccSBtBhAAAWWjjRBBBvvGBiiiQIDDDdBBBBBBBBB.....', '.......BBBBBBBBdDDDDDItQiBGvvamBrjjjssAAnBBtFYVVKWtBGllmreeRRabpjjcccSBBthAAAsWjjstBavvGBiiiQgDDDdbgBBBBbbb.....', '.......IddDDDDDDDDdIbtiiiBBaaaaBjjWWSAAYttBrKVVcjjBBGlllaaXRRabBUjcVVXBBtBJAAJWWjjFBGaaBBQiRRRIIDDDDDDDDDdd.....', '....BDDDDDDDDDDddBBBiiiiBtBBUbtJJjWWAAhBtttjVVYYKMBBGRlleFRRRabBeYJOVOurttBhAAAWWJJjBBBBBttRRlQBbdDDDDDdIIB.....', '...BBDDDDDDDDDDddBttiiiiBBobtBtjJJsWAAhBttBYVVJJKMBBGlRRrrRRRabBBaJcVKWFBtBhAAASWJJSBBBgBBBRRlRipdDDDDDdIIB.....', '...DDDDdgBBBBBBBtQiiiiBBooobtsJJSWAAAntBtBevVOJYGttBGRlvGGaRRabtBaOYYVmeBttBhnAASSjJRBgUUUBBBRRlQtBBIddDDDDDI...', '...DDDB...BBsssiiiiitBGGMMgBBJhjSjAAhhtQQBSvOOvvBRtBGRlRGXRRRabQRBGVVVXusBttJJAAAWjJJJBoMaGGGBiiiiQQQtBBBBdDDDI.', '.BDDDD....BBWssiiiiiBoGGMMBBtJJjSJAAJhBtQBjhVVGvBRtBGRlXGGmRRaPQRBGVVOjWWtttSJAAAWJJJJtBMGaGGbQQiiQQQtBBBBddDDd.', '.bDD......jjjSliiiBBGGaaBBBJhhJSAAAAtBQtBUvvvaBBllBBGRlReeRlRabQsstBBvvXXetQtBjAAAhShhjBBBBaGGBtiiiiWWss....ddDd', '.BDD......jjhJjRRQBBaaBBBBJAASSAAAJJttQtBMMbttRRSjBBGXXllRRXXabQSSRRRBBmmMBQQBBhhAAAjjASBBBBMMBtQQssJJjS....Bgdd', '.bDdBB....jjhhJRiiBBaMBBBBJAASSAAAjjBtQtBMMbBBRljStBGGGllllGGabQSSRRRBBMMMBQQtBYJAAAjjnSBBBBMMBBQQWWJJSS.....gdd', '...ddd....jjhhhhJJWBgUBBBJAAJhAAAhtBBiitBBBtiSssJJtBmBvGRrGmBoBQJJlSSlRBBBBiittBBhAAAhhAnBBBUBWShhnnJJSS.....gdd', '...BBB.....BjhAAAnjWrBBnnAAJJAAnhBttQiiQtBWWJnWWnAlRiiPavGPBiiRlAnshnJssWBtiiiQBBtnAAAJhAhBBBsnnAAAnjBB.....dddb', '...........BhhAAAnjssBBAnAAJJAAhhBBtiRRttBWWJhWWnAlRRitmvGPBiiRlnnWhhjsWWBtiiiitBBnnAAhhnhBBBshhAAAnjBB.....ddd.', '.........FKAAAAAAhSssBBhhJBBBBBBBBQQRRRtttjjhASSAAsllsRtamQlsllSAAWnnhJJWBtQRRRQBBBBBBBBJhBBBshJAAAAAnFt........', '.........uhAhhhAAhStBBBeuuBtQttBBBQQRRRQttJJnAJJAAjSllRtBBtlslljAAJhnhJJWBtQlRRitBBttttBFFBBBBhJAAhhhnhJ........', '.........uhh...JnAjtBBBBBBBQQQQBBtRRRRiQtBJJAAJJAAhSsjSlBBljjlsnAAJhAhJJBBQQRRRRiBBBQQQBBBBBBBhAAnB..Fhh........', '.........uhh...JAAYueBBBWWSiQQtBtQRRRRiQtBJJtBJJAAJSsjjlRRljJssnAAJJBBJJBBQQRRRRiBBBQQWSWuBBBunAAh...Fhh........', '.........BBB...JYAAnnBBBWWWlRBBBQiRRRRiQQBBBBBppAAhJjnhjRRjnnSSAAABBBBBBBBQQQRRRRiBBttSSSSBBBAAAJJ....BB........', '................FhAAAnnhJJjjjWBBQiRRRRiiQBBBBBBBAAhJjAnnssJnnSjAAnBBBBBBtBQQQiiRRiQWjJJJnnnAAAnhF...............', '................phhhAAnhJJjjjWtBBtttBBiiQBBBBBBBAAuurAAAsshAArFenABBBQQQQBBBBQiRRBtSJJJJhnAAAAhhp...............', '...................BJJJJB..BBJJJhhJJSSBBBRRRiQBBnn...AAAjjAAA..BnhBBQQRlssssQBBBBjhnAAF...JJJh..................', '...................BYYYYB..BBJJJhhJJSStBBRRRiQBB.....AAAJJAAA.....BtQQRRssssQBBBtjhAAnF...YYYY..................', '...........................FnAAAhJlRjjJSSssRRlQt.....JhAnnAJJ.....BiRsssslljjjJAAAnhn...........................', '...........................FnnAhYettpJjSSssRRRRR.....hOAAAABB.....QllsllliiSjjJnnAYKu...........................', '............................BJJJu....SSSS...Rllli......AAAAB......llslt.....FjjJhJ..............................', '...............................................llRB....nAAJB....Rlll........BBBBBB..............................', '...............................................RlRB.....AAeB....Rlll............................................', '........................................................nA......................................................', '........................................................nn......................................................'],K='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuv';
 const art=()=>R.map(r=>[...r].map(ch=>ch=='.'?0:C[K.indexOf(ch)]));
 const a=bossPix;bossPix=function(n){return n==URAN?art():a(n)};delete MC[URAN];}
+/* ===== v226: ボス戦前の地の文を省く(セリフは残す) ===== */
+{let q=0;const cut=(pg,w,t)=>q&&Array.isArray(pg)?pg.filter(p=>p[w]):pg;
+const c=cs;cs=function(pg,d){return c(cut(pg,1,2),d)};const e=evs;evs=function(pg,d){return e(cut(pg,0,1),d)};
+const b=bossStart;bossStart=function(id){q++;try{return b(id)}finally{q--}};}
 requestAnimationFrame(tick);
 title();
 
@@ -9563,7 +9566,7 @@ const sDraw=()=>{
   g.textAlign='left';g.globalAlpha=1;
   const gr=g.createLinearGradient(0,0,0,352);gr.addColorStop(0,'#0a1450');gr.addColorStop(1,'#050a28');g.fillStyle=gr;g.fillRect(0,0,480,352);
   g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,464,336);
-  tx('ゲーム設定',22,36,20,'#ffd166',190);
+  tx('ゲーム設定',22,36,20,'#ffd166',190);tx('出題科目:'+gName(),458,35,13,'#cfd6ff',240,'right');
   const box=(y,h)=>{g.fillStyle='rgba(255,255,255,.05)';g.fillRect(14,y,452,h);g.strokeStyle='rgba(122,143,208,.7)';g.lineWidth=2;g.strokeRect(14,y,452,h)};
   const vol=(y,label,v)=>{box(y,56);tx(label,28,y+36,16,'#fff',130);
    for(let i=0;i<10;i++){g.fillStyle=i<v?'#ffd166':'rgba(255,255,255,.14)';g.fillRect(170+i*26,y+17,22,22)}
@@ -9584,11 +9587,16 @@ const sText=()=>{const p=$('ui').querySelector('p');
 const sRefresh=()=>{sText();sDraw()};
 const chg=(k,d)=>{const mx=k==='spd'?3:10;CFG[k]=cl(CFG[k]+d,0,mx);saveCfg();applyVol();if(k==='se')sx('ok');sRefresh()};
 const sTest=()=>{sx('sel');setTimeout(()=>sx('hit'),180);setTimeout(()=>sx('ok'),420)};
+const gName=()=>window.__V62.GEN.find(x=>x[0]===(P.genre||'mix'))[1];
+const gOpen=()=>{
+ window.__SV=null;mode='s';$('ui').classList.remove('set4');
+ ui(`<b>出題科目</b>(今:${gName()})`,[...window.__V62.GEN.map(([k,n])=>[(k===(P.genre||'mix')?'★ ':'')+n,()=>{P.genre=k;try{save()}catch(e){}sOpen()}]),['もどる',()=>sOpen()]])};
 const sBack=()=>{window.__SV=null;tog('s');tog('s')};
 const sOpen=()=>{
  mode='s';window.__JV=null;window.__ZV=null;window.__SV={};
  ui('',[['BGM −',()=>chg('bgm',-1)],['BGM ＋',()=>chg('bgm',1)],['効果音 −',()=>chg('se',-1)],['効果音 ＋',()=>chg('se',1)],
-  ['速さ ◀',()=>chg('spd',-1)],['速さ ▶',()=>chg('spd',1)],['ためす',sTest],['出題形式',()=>window.__fmOpen()],['もどる',sBack]]);
+  ['速さ ◀',()=>chg('spd',-1)],['速さ ▶',()=>chg('spd',1)],['ためす',sTest],['出題科目',()=>gOpen()],['出題形式',()=>window.__fmOpen()],['もどる',sBack]]);
+ [...$('ui').querySelectorAll('button')].forEach(b=>{if(b.textContent==='もどる')b.style.gridColumn='1/-1'});
  const u=$('ui');u.insertAdjacentHTML('afterbegin','<p></p>');u.style.display='block';u.classList.add('set4');
  sRefresh()};
 /* 画面のバー・ボタンを直接タップして決める */
@@ -10304,7 +10312,7 @@ const OPEN=nm=>[
  ['国王レグナス','「古の伝承はこうだ。初代王は、大地・風・時・理の四つの紋章の力で、世界の外から迫る闇を封じた。紋章は、王家の血と、正しい知識にだけ応える。」'],
  ['国王レグナス','「だが封印は破れた。余の知識も、闇に少しずつ奪われておる。…頼む、王子よ。紋章を集め、魔王を討て。」'],
  [nm,'「…はい、父上。ただ、正直に言えば、少し怖いです。僕が知っているのは、ミルド先生に教わったことだけですから。」'],
- ['国王レグナス','「それでよい。怖さを知らぬ者は、剣を抜く前に折れる。…お前が学んできた知識は、必ずお前の力になる。」'],
+ ['国王レグナス','「険しい旅になろう。怖れを覚えるのは、恥ではない。…お前が学んできた知識は、必ずお前の力になる。」'],
  ['宮廷賢者ミルド','「王子、ご安心を。このミルドが旅のしるべをお教えしましょう。」'],
  ['宮廷賢者ミルド','「魔王は知識を食らって強くなる。ですが、正しい答えを知る者の言葉は魔王の力を弱めます。戦いでは“知識魔法”をお使いなされ。」'],
  ['宮廷賢者ミルド','「最初の紋章は、この城の南にある“目覚めの洞窟”に眠っております。地図はMキーで開けます。地図の印をタップすると、場所の名前が出ますぞ。」'],
@@ -10331,25 +10339,22 @@ BW[1]=()=>{const nm=NM();return[
  [4,'','巨人が崩れ落ちると、闇が晴れ、穏やかな表情が現れた。「…すまぬ、王子よ。風の紋章を持て…」'],
  [4,'','風の紋章を手に入れた!'],
  [4,nm,'「この人は、悪者じゃなかった。風の守り神だったんだ。…僕は、戦う前に“どうして暴れているのか”を聞いてあげられなかった。」'],
- [4,'','——倒す前に、知ろうとする。王子は、そのことを胸に刻んだ。']]};
+ [4,'','王子は胸に刻んだ。——力で倒す前に、相手がなぜ暴れているのかを知ろう、と。']]};
 BW[2]=()=>{const nm=NM();return[
  [4,'','核が砕け、ゴーレムの胸から古い碑文が現れた。'],
  [4,'碑文','「紋章は、知識を愛し、分かち合う者にのみ従う。」'],
  [4,'','時の紋章を手に入れた!'],
  [4,nm,'「分かち合う者…。僕は、教わった知識を、ひとりで抱えているだけだった。知識は、分かち合ってこそ力になるんだな。」'],
  [4,'碑文','「魔王ガルバドスは、この世の者ではない。“外の世界”の主に遣わされ、この世界を支配するために来た——」'],
- [4,'碑文','「王家の娘は、封印を解く“鍵”となる——」'],
- [4,'','外の世界の主…? 魔王の背後には、誰かがいるのか。セレナがさらわれたのは、王家の血が封印の鍵だからか。']]};
+ [4,'碑文','「王家の娘は、封印を解く“鍵”となる——」']]};
 BI[3]=[[13,'偽りの賢者','「ようこそ、王子。私はガレン。宮廷賢者ミルドのかつての弟子だ。」'],
  [13,'ガレン','「師は知識を王家のものにした。私はそれが許せなかった。魔王は“すべての者に知識を”と約束したのだ。」'],
  [13,'ガレン','「…ふん。師は、私にすべてを教えてはくれなかった!」'],
- [13,'','それは魔王のいつわりだ。知識を奪って、誰が幸せになる!'],
  [13,'ガレン','「ならば証明してみせよ。その“知識”でな!」']];
 BW[3]=()=>{const nm=NM();return[
  [4,'ガレン','「…魔王の約束は、偽りだったのか。私は、駒にされただけ…」'],
  [4,'ガレン','「王女は魔王城にいる。魔将ヴェルザが、城の中ほどで見張っているはずだ…」'],
- [4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!'],
- [4,'','四つの紋章が揃った。一度、王城へ戻ろう。国王が待っているはずだ。']]};
+ [4,'','ガレンの手から理の紋章が転がり落ちた。理の紋章を手に入れた!']]};
 BW[5]=()=>{const nm=NM();return[
  [4,'魔将ヴェルザ','「…見事だ。魔王様は…最上階で…待っておられる…」'],
  [71,'','ヴェルザの背後の牢に、セレナが囚われていた。'],
@@ -10364,7 +10369,6 @@ BW[5]=()=>{const nm=NM();return[
 BI[4]=[[14,'魔王ガルバドス','「来たか、初代王の血を引く者よ。」'],
  [14,'魔王ガルバドス','「余は、あるお方よりこの世界を支配する任を授かった。そのために、まず知識を奪ったのだ。」'],
  [14,'魔王ガルバドス','「知識を持たぬ者は、疑うことも、逆らうこともない。支配するには、これほど都合のよいことはあるまい!」'],
- [14,'','違う! 知識は人をつなぐ光だ。奪うものではなく、分かち合うものなんだ!'],
  [14,'','…だが、王子には分かっていた。魔王もまた、誰かの命令で動く“駒”にすぎないことを。'],
  [14,'魔王ガルバドス','「余は、あのお方の駒。駒は、命じられたとおりに動くのみよ。」'],
  [14,'魔王ガルバドス','「綺麗事を…! ならばその光で、余を倒してみせよ!」']];
@@ -10372,7 +10376,7 @@ CSP.push(pg=>{ /* 魔王の最期:あの方の駒 */
   if(pg.length!=3||!tx(pg,0).includes('あのお方は止まらない'))return null;const nm=NM();
   return[pg[0],
    [5,nm,'「ガルバドス。あなたを遣わしたのは、誰なんだ?」'],
-   [5,'ガルバドス','「あのお方の名は、口にできぬ。余は、盤上の駒にすぎぬ。駒が倒れても、あのお方は次の駒を置くだけだ。」'],
+   [5,'ガルバドス','「余を遣わしたあのお方の名は、口にできぬ。余は、盤上の駒にすぎぬ。駒が倒れても、あのお方は次の駒を置くだけだ。」'],
    [5,'ガルバドス','「覚えておけ。本当の敵は、余ではない。あのお方を止められなければ、世界はすべて、白紙に戻される。」'],
    pg[1],pg[2]]});
 
@@ -10384,26 +10388,26 @@ const LEON={
   ['騎士レオン','「…聞いたぞ。洞窟のゴブリン王を倒して、大地の紋章を持ち帰ったそうだな。」'],
   ['騎士レオン','「俺は、洞窟の入口でゴブリン兵の相手をしていた。気づけば、お前が先に奥へ行っていた。」'],
   [nm,'「レオンが入口を食い止めてくれたから、奥へ進めたんだよ。」'],
-  ['騎士レオン','「…慰めるな。余計に惨めになる。」'],
+  ['騎士レオン','「…情けない話だ。」'],
   ['騎士レオン','「いいか。城を出たのは、俺のほうが先だ。“必ず追いつく”と言ったのに、このざまだ。」'],
   ['騎士レオン','「だから、お前に勝ちたい。先に行ったはずの俺が、追い越されたままで終われるか。」'],
   [nm,'「僕は、ただ前に進むのに必死で…勝負だなんて、考える余裕もなかったよ。」'],
-  ['騎士レオン','「…そういう奴に追い越されたのが、いちばん悔しいんだ。まあいい。勝負は続行だ。次の紋章は、俺が先に取る。」']],
+  ['騎士レオン','「…勝負など気にもせず、前へ進んでいく。そういう奴に追い越されたのが、いちばん悔しいんだ。まあいい。勝負は続行だ。次の紋章は、俺が先に取る。」']],
  L2:nm=>[
   ['騎士レオン','「…塔の巨人に挑んで、返り討ちだ。力で押せば勝てると思っていた。」'],
   ['騎士レオン','「それに、城を任されたのに、セレナ様を守れなかった。…俺は、何をやっているんだ。」'],
   ['騎士レオン','「兵から聞いたぞ。お前は、あの巨人を倒したあと“悪者じゃなかった”と言ったそうだな。」'],
   [nm,'「うん。戦う前に、なぜ暴れているのか、聞いてあげたかった。」'],
-  ['騎士レオン','「…俺には、そんな発想はなかった。敵は倒す。それだけだった。」'],
+  ['騎士レオン','「…俺は、戦う相手の事情など考えたこともなかった。敵は倒す。それだけだった。」'],
   ['騎士レオン','「悔しいが、認める。お前の強さは、剣じゃない。“知ろうとすること”なんだな。」'],
   ['騎士レオン','「次の遺跡には“記録の番人”がいる。力だけでは勝てない。知識を使え。…これは勝負じゃない。ただの忠告だ。」']],
  L3:nm=>[
   ['騎士レオン','「碑文の話は聞いた。魔王は、この世の者じゃない。“外の世界の主”に遣わされた、と。」'],
   ['騎士レオン','「…なあ。もし魔王が、命令されて動いているだけだとしたら。俺たちが倒そうとしているのは、何なんだ?」'],
   [nm,'「分からない。でも、魔王に会って、確かめたい。なぜ知識を奪うのか。」'],
-  ['騎士レオン','「…お前らしいな。昔の俺なら“倒せば同じだ”と言っていた。今は、それが少し怖い。」']],
+  ['騎士レオン','「…お前なら、魔王に会って確かめると言うんだろうな。昔の俺なら“倒せば同じだ”と言っていた。今は、それが少し怖い。」']],
  L4:nm=>[
-  ['騎士レオン','「四つ揃ったな。…ここまで来るとは思わなかった、なんて言ったら怒るか?」'],
+  ['騎士レオン','「四つ揃ったな。…正直、ここまで来るとは思わなかった。怒るなよ、褒めているんだ。」'],
   [nm,'「怒らないよ。僕も、思っていなかったから。」'],
   ['騎士レオン','「これを持っていけ。薬草だ。俺なりの餞別だと思え。」'],
   ['','レオンは、薬草を3つ手渡してくれた。(薬草を3つ手に入れた!)'],
@@ -10416,7 +10420,7 @@ const SERENA={
  S1:nm=>[
   ['王女セレナ','「おかえりなさい、お兄様! 洞窟の紋章、見せて?」'],
   [nm,'「ほら。…暗くて、怖かったよ。」'],
-  ['王女セレナ','「ふふ、ちゃんと“怖い”って言えるのね。それは、前に進んでいる証拠よ。」'],
+  ['王女セレナ','「…少し、顔つきが変わったわね。暗い洞窟は怖かったでしょう? それでも帰ってきたのは、前に進んでいる証拠よ。」'],
   ['王女セレナ','「ゴブリン王が操られていたって聞いて、思ったの。魔王は、人を駒にして知識を奪っているのね。」'],
   ['王女セレナ','「私は城で、紋章の伝承を調べるわ。お兄様が見たものと、私が調べたことを、あとで合わせましょう。」']],
  S2:nm=>[
@@ -10458,7 +10462,7 @@ CSP.push(pg=>{
   if(!tx(pg,0).includes('祝宴の夜'))return null;const nm=NM();let q=pg.slice();
   const e=find(q,'私、待っているわ');if(e>=0)q.splice(e,1,
    [2,nm,'「…行こう。魔王の背後にいる“あのお方”を、僕たちの手で止めるんだ。」'],
-   [2,'王女セレナ','「待っているだけなんて、いや。私は城に残って、門のことを調べるわ。お兄様が帰ってくる場所は、私が守るから。」']);
+   [2,'王女セレナ','「お兄様…。私、ただ待っているだけなんて、いや。城に残って、門のことを調べるわ。お兄様が帰ってくる場所は、私が守るから。」']);
   return q});
 
 /* ===== 5. オーブの旅:主人公の変化・レーテとガルバドスの過去 ===== */
@@ -12097,7 +12101,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'
 +'#wrap #ui.set4 button{width:100%!important;height:100%!important;margin:0!important;padding:4px 2px!important;text-align:center!important;font-size:clamp(14px,3.8vw,18px)!important}'
 +'#wrap #ui.set4.set4 button{background:#1f2f86!important;border:2px solid #cfd6ff!important;border-radius:8px!important}#wrap #ui.set4.set4 button.sel{background:#8a6414!important;border-color:#ffd166!important}'
 +'#wrap #ui.set4 button.w2{grid-column:span 2}@media (orientation:portrait){#wrap.padon #ui{margin-bottom:calc(min(44vw,210px) + 6%)!important;overflow-y:auto;min-height:0}#wrap.padon #ui.set4{grid-auto-rows:minmax(40px,1fr)}}body.padov #tp,body.padov #ta{position:fixed!important;z-index:100001}body.padov #fm,body.padov #sg{padding-bottom:260px!important}#fm button.cur{outline:4px solid #5ff;outline-offset:1px}</style>');
-const u=$('ui'),wide=()=>u.classList.contains('set4')&&u.querySelectorAll('button').forEach(b=>/ためす|出題形式|もどる/.test(b.textContent)&&!b.classList.contains('w2')&&b.classList.add('w2'));
+const u=$('ui'),wide=()=>u.classList.contains('set4')&&u.querySelectorAll('button').forEach(b=>/ためす|出題科目|出題形式|もどる/.test(b.textContent)&&!b.classList.contains('w2')&&b.classList.add('w2'));
 new MutationObserver(wide).observe(u,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 /* 画面上の位置で、押した向きにあるボタンへ移る */
 const move=(dx,dy)=>{const B=UI.b,n=B.length;if(!n)return;const c=b=>{const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[x,y]=c(B[UI.s]||B[0]);let best=-1,score=1e9;
@@ -13676,5 +13680,23 @@ setInterval(sync,50)})();
   A.forEach((a,i)=>{const b=a.mi?B.find(q=>q.mi==a.mi):B[i];if(!b)return;const k=`dg${id}-${fl}-${a.x}-${a.y}`,n=`dg${id}-${fl}-${b.x}-${b.y}`;
    if(P.ch.includes(k)&&!P.ch.includes(n))P.ch.push(n)})}}catch(e){}
  return r}}
+</script>
+<script>
+/* ===== v230: 最序盤(城を出る前)の再開位置がヒノモト村になる不具合を修正 ===== */
+{let skip=0;
+ const _e=evs;evs=function(pg,done){
+  if(P&&pg&&pg[0]&&String(pg[0][1]).startsWith('アテナイ王国。知識の光')){
+   if(skip)return done();
+   P.beg='pro';save();const d=done;done=function(){P.beg='castle';save();return d.apply(this,arguments)}}
+  return _e.call(this,pg,done)};
+ const _g=goMap;goMap=function(t){
+  if(P){
+   if(mode==='title'){
+    /* 以前の版のセーブ:始めたばかりで、初期位置(ヒノモト村)のままのもの */
+    const old=!P.beg&&P.lv===1&&!P.kills&&!(P.em||[]).length&&P.px===S.x&&P.py===S.y;
+    if(P.beg||old){const ch=P.ch;skip=P.beg==='castle'||(old&&!!P.dsel);
+     try{prologue()}finally{if(skip&&ch)P.ch=ch;skip=0}return}}
+   else if(P.beg)delete P.beg}
+  return _g.apply(this,arguments)}}
 </script>
 </body></html>
