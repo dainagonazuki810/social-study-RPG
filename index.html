@@ -4720,7 +4720,7 @@ let urLQ=null;const urQ=a=>{let z;do z=a[R(a.length)];while(z===urLQ&&a.length>1
 /* 日本語入力の変換確定のEnterで誤送信しない */
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&(e.isComposing||e.keyCode==229))e.stopImmediatePropagation()},true);
 
-/* ---- 解放条件:ストーリークリア+全ボス撃破+全ダンジョンの宝箱+宝箱ボス ---- */
+/* ---- 旧解放条件(未使用:後の処理で無効化)。現在の判定は sealLeft / uraDoor ---- */
 const urGen=genDg;
 function urS(id,fl){const sv=P.cl;P.cl=[];let r;try{r=urGen(id,fl)}finally{P.cl=sv}r.n=r.n.filter(o=>!(o.t=='B'&&P.cl.includes(o.id)));return r}
 function uraOK(){if(!P||![0,1,2,3,4,5].every(i=>(P.cl||[]).includes(i)))return false;const ch=new Set(P.ch||[]);
@@ -4960,11 +4960,11 @@ bdraw=function(){if(BS&&BS.dg==6)BS.dg=R(5);_bdF()};
 /* 1) 世界地図の「穴」は出さない */
 chkUra=function(){if(URAL)delete LC[URAL.y*W+URAL.x]};
 
-/* 2) 封印の残り数 */
+/* 2) 封印の残り数:ボス+宝箱ボス+フラグ ha・cs(鍵 k2 は数えない)。全ダンジョンの宝箱開封は条件外 */
 const BXK={3:'armor',5:'sword',6:'pandora'};
 const sealLeft=()=>{let n=0;for(const i of [0,1,2,3,4,5,7,8,9,11,12,13,14,21,22,23,24,25])if(!(P.cl||[]).includes(i))n++;   /* 全てのボス(城・オーブ・現世のダンジョン・忘却界のダンジョン) */
  for(let i=0;i<5;i++)if(!(P.sb||[]).includes(i))n++;   /* 各ダンジョンの宝箱ボス(裏ボス)5体 */
- for(const f of['ha','cs','k2'])if(!P[f])n++;
+ for(const f of['ha','cs'])if(!P[f])n++;
  return n};
 
 /* 3) 城の地下(中央の牢の入口)に扉を置く */
@@ -4976,7 +4976,7 @@ const sealWhere=()=>{const M2=new Map,add=k=>M2.set(k,(M2.get(k)||0)+1),
  name=i=>{const l=LS.find(x=>x.nd==i)||LS.find(x=>x.k=='D'&&x.nd==null&&x.d==i);return((l&&l.n)||window.__ND?.[i]?.n||'ダンジョン')+(i>=21?'(忘却界)':'')};
  for(const i of[0,1,2,3,4,5,7,8,9,11,12,13,14,21,22,23,24,25])if(!(P.cl||[]).includes(i))put(i==5?4:i);
  for(let i=0;i<5;i++)if(!(P.sb||[]).includes(i))put(21+i,'の宝箱');
- for(const f of['ha','cs','k2'])if(!P[f])put(4,'の宝箱');
+ for(const f of['ha','cs'])if(!P[f])put(4,'の宝箱');
  return[...M2].map(([k,v])=>'・'+k+(v>1?' ×'+v:'')).join('<br>')};
 const uraDoor=()=>{const n=sealLeft();
  if(n>0)return ui('扉には、淡く脈打つ光の紋様が刻まれている。<br>——今は、不思議な力で通れない。<br>(封印は、あと'+n+'体ぶん 残っているようだ…)<br><br>まだ力が残っている場所:<br>'+sealWhere(),[['閉じる',tc]]);
@@ -7131,7 +7131,7 @@ const DM=[
 [['グレイヴ・ウォーデン','🪦',350,SG('墓守の一撃','hit',1.7)],['ブラッド・トーラー','🔔',25,SG('弔いの鐘','stn')],['ディスペル・セイジ','🔮',160,SG('解呪の魔眼','sil')],['グリモワール・ブランク','📖',55,SG('白紙の書の呪い','cur')],['ペイル・ランタン','🏮',205,SG('蒼白の灯火','fire',1.5)],['カオス・アーカイブ','📚',35,SG('禁書の奔流','fire',1.6)],['クロノ・リーパー','🕰️',285,SG('刻の刈り取り','hit',1.8)],['サイレンス・クワイア','🎼',245,SG('沈黙の合唱','sil')]],
 [['ミラージュ・マスク','🎭',320,SG('虚像の舞踏','dbl',1)],['ストーン・センチネル','🗿',210,SG('石化の凝視','stn')],['ヴォイド・アポストル','🕴️',275,SG('虚無の祝福','drn',1.3)],['アビス・リヴァイアサン','🌊',190,SG('深海の大渦','fire',1.7)],['ブロークン・レガリア','👑',340,SG('王権の崩落','hit',1.9)],['アビス・ゲイザー','👁️',260,SG('深淵の邪眼','cur')],['ジャッジメント・スケール','⚖️',45,SG('断罪の天秤','hit',1.9)],['ブラックミラー・ナイト','🛡️',230,SG('鏡面反転斬','dbl',1.1)]],
 [['ラスト・ライブラリアン','📜',300,SG('終焉の蔵書','fire',1.8)],['ヴォイド・サーペント','🐍',150,SG('虚空の大蛇','drn',1.5)],['スター・イーター','🌌',265,SG('星喰らいの顎','hit',1.9)],['メモリー・リッチ','💀',15,SG('記憶の屍術','cur')],['エンド・テイラー','🗣️',235,SG('終わりの物語','sil')],['エクリプス・アイ','🌘',280,SG('日蝕の邪眼','stn')],['ネクロ・クロニクル','⚰️',120,SG('亡国年代記','fire',1.9)],['ブランク・プリンス','🤴',200,SG('白紙の王権','dbl',1.2)]]];
-DM.forEach(t=>t.forEach(([n,e,h],i)=>{MC[n]=sp(n,h,22+(i%3)*3)}));
+DM.forEach(t=>t.forEach(([n,e,h],i)=>{MC[n]=sp(n,h,22+(i%3)*3)}));window.__DMN=DM.flat().map(a=>a[0]);
 const DSK=[{n:'闇のひっかき',t:'dbl',m:.7},{n:'忘却の吐息',t:'sil'},{n:'虚無の牙',t:'hit',m:1.5},{n:'影の呪い',t:'cur'},{n:'魂のかじり取り',t:'drn',m:1.1},{n:'闇をためている',t:'chg'}];
 const dT=()=>{if(TW&&TW.dg&&TW.dg.id>=21){const id=TW.dg.id,f=TW.dg.fl>2?1:0;return Math.min(3,(id==25?2:1)+f)}return fieldTier(P.px,P.py)};
 {const _k=mk;mk=function(t){if(!(P&&P.dk))return _k(t);const T=dT(),i=dkPick(T),[n,e]=DM[T][i],a=Math.round(mhp()*(.08+.025*T)+def()/3),df=6+T*5+P.lv/3|0;
@@ -9303,6 +9303,22 @@ const PER=8;
 const seen=new Set(),done=new WeakSet();
 let lastP=null,lastK=0;
 const Z=()=>{if(!P)return[];if(!Array.isArray(P.zk))P.zk=[];return P.zk};
+/* v231: 未発見はシルエットで一覧の後ろに並べる */
+const ZA=()=>{const z=Z(),have=new Set(z.map(r=>r.k)),names=new Set([...EN.flat().map(a=>a[0]),...(window.__DMN||[]),...DU.map(d=>d.n),...BOSSP]);
+ return z.concat([...names].filter(k=>k&&!have.has(k)).map(k=>({k,un:1,boss:BOSSP.includes(k)?1:0})))};
+const INFO={'ゴブリン王':'群れを力でまとめる王。大地の紋章の持ち主。','嵐の巨人ストーム':'風を荒らす巨人。風の紋章の持ち主。',
+'古代ゴーレム':'遠い昔に造られた石の番人。','偽りの賢者':'もっともらしい誤りで人を惑わす。','魔王ガルバドス':'第一部の魔王。背後の黒幕に使われていた。',
+'魔将ヴェルザ':'魔王軍を率いる将。','炎帝イグニス':'燃えさかる炎を操る帝。','雷帝ライガ':'雷をまとう帝。逆らえぬ立場にあった。',
+'氷結の女王フリージア':'すべてを凍らせる女王。','地母の巨神ガイアス':'大地そのもののような巨神。','大海蛇レヴィアタン':'深い海に潜む大蛇。',
+'星読みの魔導士ミザール':'星の動きを読む魔導士。','王墓の番人アヌビス':'王の眠りを守り続ける番人。'};
+const SIL={};
+const sil=(r,x,y,w,h,cx,cy,sz)=>{const key=r.k+'|'+sz;let c=SIL[key];
+ if(!c||Date.now()-c.t>3000){const k=g.getTransform().a||1,old=g.getImageData(x*k,y*k,w*k,h*k);
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.clearRect(x,y,w,h);sprite({k:r.k,boss:0},cx,cy,sz);g.restore();
+  const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const q=o.getContext('2d');
+  q.drawImage(g.canvas,x*k,y*k,w*k,h*k,0,0,w*k,h*k);const im=q.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4){const on=d[i+3]>200;d[i]=1;d[i+1]=2;d[i+2]=10;d[i+3]=on?255:0}q.putImageData(im,0,0);
+  g.putImageData(old,x*k,y*k);c=SIL[key]={o,t:Date.now()}}
+ g.save();g.fillStyle='rgba(170,190,255,.38)';g.beginPath();g.ellipse(cx,cy,sz*.58,Math.min(sz*.55,h/2),0,0,7);g.fill();g.drawImage(c.o,x,y,w,h);g.restore()};
 const num=v=>{v=Math.round(+v);return Number.isFinite(v)?v:null};
 
 /* ---- 1) 戦闘に出た敵を覚えておき、倒した数(P.kills)が増えたら図鑑に登録する ---- */
@@ -9340,7 +9356,7 @@ const sprite=(r,cx,cy,sz)=>{
 const CELL=(i)=>({x:14+(i%4)*114,y:222+((i/4)|0)*58,w:110,h:54});
 const zDraw=()=>{
  const V=window.__ZV;if(!V||mode!=='s'||!P)return;
- const z=Z(),n=z.length,T=window.__fitT;
+ const z=ZA(),n=z.length,T=window.__fitT;
  if(!T)return;
  V.i=n?Math.max(0,Math.min(n-1,V.i|0)):0;
  const pg=Math.floor(V.i/PER),pages=Math.max(1,Math.ceil(n/PER));
@@ -9352,7 +9368,7 @@ const zDraw=()=>{
   g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,464,336);
   tx('モンスター図鑑',22,36,20,'#ffd166',190);
   tx(`ページ ${pg+1}/${pages}`,200,36,13,'#9ec4ff',110);
-  tx(`発見 ${n}体`,458,36,14,'#cfd6ff',120,'right');
+  tx(`発見 ${z.filter(q=>!q.un).length}/${n}`,458,36,14,'#cfd6ff',120,'right');
   g.fillStyle='rgba(255,255,255,.05)';g.fillRect(14,44,452,170);g.strokeStyle='rgba(122,143,208,.7)';g.lineWidth=2;g.strokeRect(14,44,452,170);
   if(!n){
    tx('まだ記録がありません',240,116,18,'#cfd6ff',420,'center');
@@ -9365,9 +9381,9 @@ const zDraw=()=>{
    g.fillStyle='rgba(60,110,70,.55)';g.fillRect(22,176,152,30);
    g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(98,186,46,7,0,0,7);g.fill();
    g.strokeStyle=r.boss?'#ffd166':'#7a8fd0';g.lineWidth=2;g.strokeRect(22,52,152,154);
-   g.save();g.beginPath();g.rect(22,52,152,154);g.clip();sprite(r,98,124,128);g.restore();
+   g.save();g.beginPath();g.rect(22,52,152,154);g.clip();r.un?sil(r,22,52,152,154,98,124,128):sprite(r,98,124,128);g.restore();
    /* 名前・番号・種別 */
-   tx(r.k,184,78,20,'#fff',200);
+   tx(r.un?'？？？':r.k,184,78,20,'#fff',200);if(r.un)tx(r.boss?'未発見のボス':'未発見',184,100,13,'#9ec4ff',200);
    tx('No.'+String(V.i+1).padStart(3,'0'),458,78,14,'#9ec4ff',90,'right');
    if(r.t)tx(r.t,184,100,13,r.boss?'#ffd166':'#ff9a9a',270);
    /* ステータス(2列×3行) */
@@ -9375,10 +9391,10 @@ const zDraw=()=>{
    rows.forEach(([lb,v,u],i)=>{
     const col=i>=3?1:0,row=i%3,x=184+col*146,y=132+row*26;
     tx(lb,x,y,14,'#8ab4ff',70);
-    tx(v==null?'？':v+u,x+128,y,16,'#fff',70,'right');
+    tx(v==null||r.un?'？':v+u,x+128,y,16,'#fff',70,'right');
     g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x,y+6,128,1);
    });
-   tx('※ステータスは最後に倒したときの値',184,206,11,'#7f8ab8',280);
+   tx(r.un?'倒すと記録される':(r.boss&&INFO[r.k])||'※ステータスは最後に倒したときの値',184,206,11,r.boss&&!r.un?'#ffe9a0':'#7f8ab8',280);
   }
   /* 一覧(1ページ8体) */
   for(let i=0;i<PER;i++){
@@ -9387,8 +9403,8 @@ const zDraw=()=>{
    if(!r){g.strokeStyle='rgba(122,143,208,.25)';g.lineWidth=1;g.strokeRect(c.x+.5,c.y+.5,c.w-1,c.h-1);continue}
    const sel=idx===V.i;
    g.strokeStyle=sel?'#ffd166':'rgba(122,143,208,.6)';g.lineWidth=sel?3:1.5;g.strokeRect(c.x+(sel?1.5:.75),c.y+(sel?1.5:.75),c.w-(sel?3:1.5),c.h-(sel?3:1.5));
-   g.save();g.beginPath();g.rect(c.x+2,c.y+2,c.w-4,c.h-4);g.clip();sprite(r,c.x+c.w/2,c.y+19,34);g.restore();
-   tx(r.k,c.x+c.w/2,c.y+48,11,sel?'#ffd166':'#fff',c.w-6,'center');
+   g.save();g.beginPath();g.rect(c.x+2,c.y+2,c.w-4,c.h-4);g.clip();r.un?sil(r,c.x+2,c.y+2,c.w-4,c.h-18,c.x+c.w/2,c.y+19,34):sprite(r,c.x+c.w/2,c.y+19,34);g.restore();
+   tx(r.un?'？？？':r.k,c.x+c.w/2,c.y+48,11,sel?'#ffd166':'#fff',c.w-6,'center');
   }
  }catch(_){}
  g.restore();
@@ -9401,12 +9417,12 @@ setInterval(()=>{if(window.__ZV&&mode==='s')zDraw()},90);
 
 /* ---- 3) ボタンと操作 ---- */
 const zText=()=>{
- const p=$('ui').querySelector('p'),V=window.__ZV,z=Z();
- if(p)p.textContent=z.length?`【図鑑】No.${String(V.i+1).padStart(3,'0')} ${z[V.i].k}(${V.i+1}/${z.length}体)`:'【図鑑】まだ記録がありません';
+ const p=$('ui').querySelector('p'),V=window.__ZV,z=ZA();
+ if(p)p.textContent=z.length?`【図鑑】No.${String(V.i+1).padStart(3,'0')} ${z[V.i].un?'？？？':z[V.i].k}(${V.i+1}/${z.length}体)`:'【図鑑】まだ記録がありません';
 };
 const zRefresh=()=>{zText();zDraw()};
-const mvOne=d=>{const V=window.__ZV,n=Z().length;if(!V||!n)return;V.i=((V.i+d)%n+n)%n;zRefresh()};
-const mvPage=d=>{const V=window.__ZV,n=Z().length;if(!V||!n)return;
+const mvOne=d=>{const V=window.__ZV,n=ZA().length;if(!V||!n)return;V.i=((V.i+d)%n+n)%n;zRefresh()};
+const mvPage=d=>{const V=window.__ZV,n=ZA().length;if(!V||!n)return;
  const pg=Math.floor(V.i/PER),pages=Math.ceil(n/PER),np=((pg+d)%pages+pages)%pages;
  V.i=Math.min(n-1,np*PER+(V.i%PER));zRefresh()};
 const zBack=()=>{window.__ZV=null;tog('s');tog('s')};
@@ -9420,7 +9436,7 @@ const cvs=g.canvas||c;
 cvs.addEventListener('click',ev=>{
  const V=window.__ZV;if(!V||mode!=='s')return;
  const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;
- const x=(ev.clientX-r.left)/r.width*480,y=(ev.clientY-r.top)/r.height*352,z=Z(),pg=Math.floor(V.i/PER);
+ const x=(ev.clientX-r.left)/r.width*480,y=(ev.clientY-r.top)/r.height*352,z=ZA(),pg=Math.floor(V.i/PER);
  for(let i=0;i<PER;i++){const q=CELL(i);
   if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h&&pg*PER+i<z.length){V.i=pg*PER+i;zRefresh();return}}
 });
@@ -10144,6 +10160,11 @@ const EP2=()=>{const nm=P.nm;return[
  [2,'王女セレナ','「おかえりなさい、お兄様。…霧のなかの泣き声は、もう聞こえなくなったわ。」'],
  [2,'騎士レオン','「やれやれ、結局お前に全部持っていかれたな。…でもまあ、悪くない気分だ。」'],
  [2,'宮廷賢者ミルド','「王子。知識は、奪われても、忘れられても、また灯すことができる。あなたは、それを示されました。」'],
+  [3,'','それから、しばらくの時が流れた。'],
+  [2,'国王レグナス','「町や村で、古い記録を書き残す仕事が始まった。二度と失わぬようにな。」'],
+  [2,'王女セレナ','「わたしは子どもたちに、国の名前や昔の出来事を教えているの。みんな、覚えるのが早いのよ。」'],
+  [2,'騎士レオン','「俺は街道の見回りだ。旅で覚えた土地の話をすると、若い兵がやけに喜ぶ。」'],
+  [2,'宮廷賢者ミルド','「わたくしは書庫を開きました。忘却界から戻った知恵も、誰もが読めるように。」'],
  [3,'','こうして、忘却の王レーテをめぐる長い物語は、静かに幕を下ろした。'],
  [3,'','知識の光は、これからも、分かち合う者のもとで、灯りつづける。']]};
 
@@ -10152,7 +10173,7 @@ const finish=()=>{
  P.clr=1;P.p1=1;P.hp=mhp();save();
  const l=(P.lit||[]).length;mode='end';
  ui(`<b>— THE END —</b><br>忘却の王レーテを倒し、世界に光が戻った。<br>クリアLv ${P.lv} ／ 倒した敵 ${P.kills}体 ／ 宝箱 ${(P.ch||[]).length}個 ／ 知識の灯 ${l}/15<br>遊んでくれてありがとう!`,
-  [['旅を続ける',()=>{TW=null;P.hp=mhp();save();goMap('【クリア後】光の戻った世界を、自由に旅しよう。')}],['タイトルへ',title]])};
+  [['旅を続ける',()=>{TW=null;P.hp=mhp();save();goMap('【クリア後】光の戻った世界を旅しよう。まだ見ぬ魔物を図鑑に記し、裏ダンジョンの謎にも挑める。')}],['タイトルへ',title]])};
 
 /* レーテ(第三形態まで倒したあと)だけ、通常のダンジョン復帰ではなくエンディングへ。他のボスは今まで通り */
 {const _bw=bossWin;bossWin=function(id){
@@ -11204,7 +11225,7 @@ const XQ=[
  pre:[[VE,'「光が戻ったな…! 四つの柱は倒れた。だが、奪われたものは、まだ玉座の“錠”の中にある。」'],[VE,'「錠は三つ。名・知・記憶。…その一つ、“名の錠”の守りが、この城の王冠に宿っている。」'],[VE,'「錠を守る者は、奪ったものを喰らっている。…知識で挑め!」']],
  tr:['歴史',2],
  fi:[{k:'b',b:'ブロークン・レガリア',n:'名を喰らうもの',e:'👑',c:'歴史',pre:'王冠のかけらが寄り集まって、巨大な影になった!',sk:{n:'王権の崩落',t:'hit',m:1.5}}],
- seal:{c:'#ffd166',tx:'王冠のかけらが砕け、金色の光が黒曜城じゅうにあふれた。…人々の唇が、忘れていた“自分の名”を、ゆっくりとなぞりはじめる。【名の封印が解けた】'},
+ seal:{c:'#ffd166',tx:'王冠のかけらが砕け、金色の光が黒曜城じゅうにあふれた。…人々の唇が、忘れていた“自分の名”を、ゆっくりとなぞりはじめる。【名の封印が解けた】<br>王冠が人の名を束ねて封じていたのだ。名が戻れば、奪われた者は自分が誰かを思い出せる。'},
  post:[[VE,'「名の錠が、ほどけたぞ。…次は、星なき王城のセヴを訪ねろ。{dir}の方角だ。」']],
  g:450,h:4,x:.25,after:'「名の錠はほどけた。あとの二つも、頼んだぞ。」',
  rumor:'玉座の“錠”のひとつ、名の錠の守りは、黒曜城にあるそうだ。',idle:'「…先に、ほかの者に会ってくれ。」'},
@@ -11212,7 +11233,7 @@ const XQ=[
  pre:[[SE,'「…光が差した。私の名は…セヴ。そうだ、セヴだった。…奪われたものが、錠の中に溜まっていくのを感じていた。」'],[SE,'「二つ目は“知の錠”。城の宝物を移した小屋に、その守りがある。知を喰らう影だ。」']],
  tr:['地理',2],
  fi:[{k:'b',b:'ミラージュ・マスク',n:'知を喰らうもの',e:'🎭',c:'地理',pre:'宝物庫の仮面が宙に浮き、無数の顔に割れた!',sk:{n:'虚像の舞踏',t:'dbl',m:1}}],
- seal:{c:'#7ad0ff',tx:'宝物庫の仮面が割れ、青白い光が星なき王城の書庫へ流れ込んだ。…閉ざされていた文字が、ひとつ、またひとつと、読めるようになっていく。【知の封印が解けた】'},
+ seal:{c:'#7ad0ff',tx:'宝物庫の仮面が割れ、青白い光が星なき王城の書庫へ流れ込んだ。…閉ざされていた文字が、ひとつ、またひとつと、読めるようになっていく。【知の封印が解けた】<br>仮面は、書庫の知を覆い隠すふただった。知が戻れば、人は文字と教えをまた読み解ける。'},
  post:[[SE,'「知の錠も、ほどけた。…最後は、ミアズマの町の墓守ネマのもとだ。{dir}の方角だ。」']],
  g:500,h:4,x:.25,after:'「文字が読める…。それだけのことが、こんなに嬉しいとはな。」',
  rumor:'玉座の“錠”のひとつ、知の錠の守りは、星なき王城にあるそうだ。',idle:'「…先に、ほかの者に会ってくれ。」'},
@@ -11221,7 +11242,7 @@ const XQ=[
  tr:['歴史',3],
  fi:[{k:'e',b:'ヴォイド・アポストル',n:'名なしの群れ',e:'🕴️',c:'公民',pre:'町はずれの暗がりから、顔のない者たちが歩いてきた!'},
      {k:'b',b:'メモリー・リッチ',n:'記憶を喰らうもの',e:'💀',c:'歴史',pre:'墓標の名前が、ひとつずつ消えていく…。骸骨の王が立ち上がった!',sk:{n:'記憶の屍術',t:'cur'}}],
- seal:{c:'#ffc8e8',tx:'墓標の上に、白い光が降りそそいだ。…刻まれていなかった名が、ひとつ、またひとつと浮かび上がる。人々は、忘れていた“思い出”を語りはじめた。【記憶の封印が解けた】'},
+ seal:{c:'#ffc8e8',tx:'墓標の上に、白い光が降りそそいだ。…刻まれていなかった名が、ひとつ、またひとつと浮かび上がる。人々は、忘れていた“思い出”を語りはじめた。【記憶の封印が解けた】<br>墓標は、弔う者の思い出ごと眠らせる重しだった。記憶が戻れば、失われた日々もつながる。'},
  post:[[NE,'「…三つの錠が、すべてほどけたよ。」'],['','奪われた名・知・記憶が、人々のもとへ戻りはじめた——。玉座の扉が、静かに開いた。'],['','その瞬間、遠く玉座の方角から、地鳴りのような音が響いた。空気が、ぴんと張りつめる。'],['騎士レオン','「…聞こえたか。奴も、本気で来るぞ。」','L'],[NE,'「玉座は、ここから{dir}。…レーテ王のもとへ、行っておいで。」']],
  g:600,h:5,x:.3,after:'「いってらっしゃい。…帰ってきたら、墓標にあんたの名前も刻んであげるよ。」',
  rumor:'玉座の“錠”のひとつ、記憶の錠の守りは、ミアズマの町の墓場にいるそうだ。',idle:'「…先に、ほかの者に会ってきておくれ。」'}];
@@ -11519,7 +11540,7 @@ const BLK=['洞窟の入口は、濃い影の壁でふさがれている。触�
  '尖塔は、逆さまに浮かんでいる。入口の扉は、特別な鍵でしか開かないようだ…。',
  '墓所の門は、名を刻まれた石で固く閉ざされている。刻まれた“失われた法”を、解かねばならない…。',
  '深淵の縁は、光を呑む渦でふさがれている。渦を鎮める手立てが足りない…。',
- '玉座の扉には、奪われたものを閉じ込める三つの錠(封印)が残っている。名・知・記憶。…守りは、黒曜城・星なき王城・ミアズマの町にあるようだ。'];
+ '玉座の扉には、奪われたものを閉じ込める三つの錠(封印)が残っている。名・知・記憶。…四つの柱は世界から奪って闇を保ち、三つの錠は奪ったものを閉じ込めている。三つすべてを返せば、玉座を支える力が失われ、道が開くはずだ。守りは、黒曜城・星なき王城・ミアズマの町にあるようだ。'];
 const USE={21:'封印の欠片を影の壁にかざすと、欠片が淡く光った。…壁は、水のようにほどけていく。',
  22:'尖塔の鍵を扉にさしこむと、逆さまの扉が、ゆっくりと回りだした。',
  23:'墓所の門に刻まれた“法”が、ひとつずつ光を帯びていく。…門が、静かに開いた。',
@@ -12479,6 +12500,7 @@ const floor=f=>{BUSY=1;try{const p=plan()[f-1],l=p.l;UL={f,p,door:UL.door};
    TW.m=TW.m.map(r=>r.map(v=>v==7||v==12||v==13?0:v));const q=reach(TW.m,s);const[x,y]=q[q.length-1];TW.m[y][x]=12;chests(4)}
   else{townInit(l);clean();const q=reach(TW.m,[TW.x,TW.y]);const[x,y]=q[q.length-1];TW.m[y][x]=12;chests(4)}
   if(f==N&&!p.c){const c=TW.n.filter(o=>o.t=='c').pop();if(c)c.mi='chaos'}
+  TW.bk=p.c?'c':l.k=='D'?'':l.n.includes('村')?'v':'t';
   say()}finally{BUSY=0}};
 const rest=()=>{const l=UL.p.l;roomIn(TW.x,TW.y,'w');const keep=TW.n.filter(o=>o.t=='k');clean();TW.n=keep;UL.rest=1;
  TW.m[7][5]=11;TW.m[1][9]=12;window.__uxExit();mode='t';tdraw();ui(`🛒 休憩所(${UL.f}F突破) ― 道具屋で準備しよう。右上の下り階段で次へ。`,[['進む',()=>ui('')]])};
@@ -13698,5 +13720,27 @@ setInterval(sync,50)})();
      try{prologue()}finally{if(skip&&ch)P.ch=ch;skip=0}return}}
    else if(P.beg)delete P.beg}
   return _g.apply(this,arguments)}}
+</script>
+<script>
+/* v231: 裏ダンの城・町・村の階の戦闘背景 */
+{const old=window.__pbg;window.__pbg=function(th,tp){const k=TW&&TW.ux&&TW.bk;if(!k)return old.apply(this,arguments);
+const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},t=Date.now()/300;
+const sky={c:['#0d0718','#1b0e2e','#2c1640'],t:['#08101f','#132342','#243a5e'],v:['#07150f','#10281f','#1f4032']}[k];
+sky.forEach((c,i)=>R(c,0,i*70,480,70));R('#d8d4f0',396,24,28,28);R(sky[0],406,20,26,26);
+if(k=='c'){R('#2a2338',0,70,480,150);for(let y=70;y<220;y+=16)for(let x=(y/16&1)*-20;x<480;x+=40)R('#3a3150',x+1,y+1,37,13);
+ for(const x of[24,132,324,432]){R('#171022',x-4,50,32,170);R('#4d4268',x,50,8,170)}
+ for(const x of[78,378]){R('#7a1830',x-18,80,36,82);R('#c9a043',x-18,80,36,5);R('#c9a043',x-4,108,8,20)}
+ R('#110a1c',204,110,72,110);R('#110a1c',216,96,48,14)}
+else for(let i=0;i<5;i++){const x=i*104-12,h=k=='t'?92+(i*37)%40:56+(i*23)%24,y=220-h;
+ R(k=='t'?'#3d4560':'#4a3526',x,y,84,h);
+ for(let j=0;j<5;j++)R(k=='t'?'#7a3440':'#8a7438',x-8+j*9,y-8-j*7,100-j*18,8);
+ for(const d of[14,54]){R('#0b0b12',x+d,y+18,16,18);if((i+d)%3==0)R('rgba(140,200,255,.5)',x+d+4,y+22,8,10)}
+ R('#14100e',x+34,220-30,18,30)}
+if(k=='v')for(let x=0;x<480;x+=24){R('#2b2016',x+8,198,6,30);R('#2b2016',x,206,24,4)}
+const f={c:['#241c30','#2f2540'],t:['#2b2f3a','#363b49'],v:['#2a2a18','#353520']}[k];
+R(f[0],0,220,480,132);for(let y=222,r=0;y<352;y+=14+r*3,r++)for(let x=-(r%2)*24;x<480;x+=48)R(f[1],x+2,y,42,10+r*2);
+if(k=='c')for(let y=220;y<352;y+=4){const w=50+(y-220)*.9;R('#5e1428',240-w/2,y,w,4)}
+for(const x of[60,412]){R('#20180f',x,176,6,52);const a=Math.sin(t*2+x)*3|0;R('#3fb8ff',x-4,160+a,14,18-a);R('#d8f6ff',x,168,6,10)}
+for(let i=0;i<14;i++)R('rgba(190,170,255,.35)',(i*97+t*6)%480|0,(i*53+Math.sin(t+i)*10)%220|0,3,3)}}
 </script>
 </body></html>
