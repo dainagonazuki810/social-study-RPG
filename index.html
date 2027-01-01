@@ -74,7 +74,7 @@ function weakFoe(e){if(!e||e.boss||e.noRun||e.metal||!window.SKL)return false;co
   if(d==null)d=(s.hits||1)*Math.max(1,(atk()*(s.m||0)-(s.pierce?0:(e.def||0)/2)+(s.hp?mx*s.hp:0))|0);
   return d>=e.hp})}
 const hud=()=>{$('hud').textContent=P?`${P.nm} Lv${P.lv}  HP ${P.hp}/${mhp()}  G ${P.g}  紋章 ${P.em.length}/4`:''};
-const UI={b:[],s:0},uis=()=>UI.b.forEach((b,i)=>b.classList.toggle('sel',i==UI.s)),uiOn=()=>UI.b.length>0&&$('ui').style.display!='none';const ui=(t,ch=[])=>{if(ch.length==1&&ch[0][0]=='町を出る'){t='';ch=[]}const u=$('ui');u.innerHTML=t?'<p>'+t+'</p>':'';UI.b=[];UI.s=0;UI.t=Date.now();ch.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;u.appendChild(b);UI.b.push(b)});u.style.display=t||ch.length?'block':'none';uis();const i=u.querySelector('input');if(i)i.focus();hud()};
+const UI={b:[],s:0},uis=()=>UI.b.forEach((b,i)=>b.classList.toggle('sel',i==UI.s)),uiOn=()=>UI.b.length>0&&$('ui').style.display!='none';const ui=(t,ch=[])=>{if(window.__uiHook)[t,ch]=window.__uiHook(t,ch);if(ch.length==1&&ch[0][0]=='町を出る'){t='';ch=[]}const u=$('ui');u.innerHTML=t?'<p>'+t+'</p>':'';UI.b=[];UI.s=0;UI.t=Date.now();ch.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;u.appendChild(b);UI.b.push(b)});u.style.display=t||ch.length?'block':'none';uis();const i=u.querySelector('input');if(i)i.focus();hud()};
 const save=()=>{try{localStorage.setItem('wsv1',JSON.stringify(P))}catch(e){}};
 const dir=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,v=Math.abs(dy)>Math.abs(dx)*2?'':dx>0?'東':'西',h=Math.abs(dx)>Math.abs(dy)*2?'':dy>0?'南':'北';return (h+v)||'すぐそば'};
 /* ---- title / opening ---- */
@@ -783,7 +783,7 @@ function prologue(){const nm=P.nm;P.ch=[];mode='map';TW=null;townInit(LS[7]);con
  ['','広間の扉が開き、騎士レオンが駆け込んできた。'],
  ['騎士レオン','「王子、俺も後から追いかける。先に行ってくれ。必ず追いつくさ。」'],
  ['国王レグナス',`「行くのだ、${nm}。世界の命運を、お前に託す。」`]],
- ()=>{TW.n=TW.n.filter(o=>!o.tmp);mode='t';tdraw();ui('【操作】矢印/WASD:移動 Enter:話す・入る C:ステータス M:世界地図 H:薬草<br>玉座の間の人々と話し、階段(▼)で下へ降りて、城の出口(南の「▼」)から旅立とう。',[['OK',()=>ui('')]])})}
+ ()=>{TW.n=TW.n.filter(o=>!o.tmp);mode='t';tdraw();ui('移動:画面をスワイプ(PCは矢印キー)<br>次にすることは「▶ いまやること」に表示されます。',[['OK',()=>ui('')]])})}
 /* ===== v11 patch: BGM(外部ファイル不要・WebAudioで自動演奏) =====
    patch / patch2 の後ろ、同じ場所(「requestAnimationFrame(tick);」の直前)に貼ってください。必ず一番最後に貼ること。
    ブラウザの仕様上、最初にキーを押すか画面をクリックした時点で音が鳴り始めます。 Nキーでミュート切替。 */
@@ -4176,7 +4176,7 @@ sdraw = function () {
 new MutationObserver(() => {
   if (!P || mode !== 'b' || P.w !== EQ_CURSE) return;
   const bs = UI.b || [], gb = bs.find(b => b.textContent.trim() === 'ぼうぎょ');
-  if (!gb || !bs.some(b => b.textContent.trim() === 'たたかう')) return;   // 通常のコマンド画面だけ
+  if (!gb || !bs.some(b => b.textContent.trim() === '知識攻撃')) return;   // 通常のコマンド画面だけ
   const guard = gb.onclick;
   bs.forEach(b => {
     if (b._cz) return; b._cz = 1;
@@ -4466,7 +4466,7 @@ const stBlock = label => {                                                     /
     const d = Math.max(3, Math.round(mhp() * 0.08)); P.hp = Math.max(1, P.hp - d);
     return `混乱している!${P.nm}は 自分を攻撃してしまった!<br>${d}のダメージ!`;
   }
-  if (P.bl > 0 && label === 'たたかう' && Math.random() < 0.5) return `目がくらんで 攻撃が当たらない!`;
+  if (P.bl > 0 && label === '知識攻撃' && Math.random() < 0.5) return `目がくらんで 攻撃が当たらない!`;
   return null;
 };
 const curseBlock = () => P.w === EQ_CURSE && Math.random() < 0.5 ? `呪いの魔剣が ${P.nm}の体を縛りつける…!<br>${P.nm}は 動けない!` : null;
@@ -4522,7 +4522,7 @@ new MutationObserver(() => {
   }
   /* (c) コマンド画面:どうぐボタン・状態異常で行動失敗・毒ダメージ */
   const gb = bs.find(b => b.textContent.trim() === 'ぼうぎょ');
-  if (!gb || !bs.some(b => b.textContent.trim() === 'たたかう') || bs[0]._w2) return;
+  if (!gb || !bs.some(b => b.textContent.trim() === '知識攻撃') || bs[0]._w2) return;
   gb._base = gb.onclick;                                                        // 敵のターンへ進める元の処理
   bs.forEach(b => {
     b._w2 = 1;
@@ -6029,6 +6029,7 @@ dungeonIn=function(l){
  return _di(l)};
 
 /* ---------- 8) 目的地の矢印・世界地図・ステータス画面 ---------- */
+window.__obj=()=>obj();
 tmark=function(cx,cy){const t=obj().t,X=(t.x-cx)*T+16,Y=(t.y-cy)*T,bb=Math.sin(Date.now()/200)*3;g.font='12px '+FN;g.textAlign='center';g.lineWidth=2;g.strokeStyle='#000';g.fillStyle='#ffd166';
  if(X>8&&X<472&&Y>24&&Y<344){g.beginPath();g.moveTo(X,Y-2+bb);g.lineTo(X-7,Y-14+bb);g.lineTo(X+7,Y-14+bb);g.closePath();g.stroke();g.fill();g.strokeText(t.n,X,Y-20+bb);g.fillText(t.n,X,Y-20+bb)}
  else{const a=Math.atan2(t.y-P.py,t.x-P.px),dx=Math.cos(a),dy=Math.sin(a),k=Math.min(205/(Math.abs(dx)||1e-9),150/(Math.abs(dy)||1e-9)),ex=240+dx*k,ey=176+dy*k;g.save();g.translate(ex,ey);g.rotate(a);g.beginPath();g.moveTo(10,0);g.lineTo(-6,-8);g.lineTo(-6,8);g.closePath();g.stroke();g.fill();g.restore();const lb=`${t.n} ${Math.round(Math.hypot(t.x-P.px,t.y-P.py))}歩`;g.strokeText(lb,ex-dx*45,ey-dy*24);g.fillText(lb,ex-dx*45,ey-dy*24)}g.textAlign='left'};
@@ -6596,7 +6597,7 @@ const BT={'大海蛇レヴィアタン':'地理','星読みの魔導士ミザー
 {const u=$('ui');let skip=0,last=null,mc=0;
  new MutationObserver(()=>{
   if(skip||mode!='b'||typeof BS=='undefined'||!BS||!BS.e||!BT[BS.e.n]||BS.hp()<=0)return;
-  const L=UI.b.map(b=>b.textContent);if(!(L.includes('たたかう')&&L.includes('知識魔法')))return;
+  const L=UI.b.map(b=>b.textContent);if(!(L.includes('知識攻撃')&&L.includes('知識魔法')))return;
   if(last!==BS.e){last=BS.e;mc=0}
   if(++mc%3!=2)return;                       /* 2回目・5回目・8回目…の行動のまえに出題 */
   const q=u.querySelector('p'),txt=q?q.innerHTML:'',bs=UI.b.map(b=>[b.textContent,b.onclick]),cat=BT[BS.e.n],nm=BS.e.n,z=qz(cat);
@@ -6776,7 +6777,7 @@ const BT2={};IDS.forEach(id=>BT2[OD[id].boss.n]=OD[id].c);
 {const u=$('ui');let skip=0,last=null,mc=0;
  new MutationObserver(()=>{
   if(skip||mode!='b'||typeof BS=='undefined'||!BS||!BS.e||!BT2[BS.e.n]||BS.hp()<=0)return;
-  const L=UI.b.map(b=>b.textContent);if(!(L.includes('たたかう')&&L.includes('知識魔法')))return;
+  const L=UI.b.map(b=>b.textContent);if(!(L.includes('知識攻撃')&&L.includes('知識魔法')))return;
   if(last!==BS.e){last=BS.e;mc=0}
   if(++mc%3!=2)return;
   const q=u.querySelector('p'),txt=q?q.innerHTML:'',bs=UI.b.map(b=>[b.textContent,b.onclick]),cat=BT2[BS.e.n],nm=BS.e.n,z=qz(cat);
@@ -8519,7 +8520,7 @@ const rr=n=>Math.floor(Math.random()*n);
 /* ---------- レオンの能力 ---------- */
 const L=()=>P&&P.leon;
 const lJ=()=>{const j=L()&&L().job,B=window.__JB;return j&&B?(B.JOBS.find(x=>x.id==j)||null):null},lB=()=>{try{return window.__LEQ.bon()}catch(e){return{a:0,d:0,h:0}}};
-const lmhp=()=>{const j=lJ();return Math.max(10,Math.round((40+L().lv*9+lB().h)*(j?j.h:1)))}, latk=()=>{const j=lJ();return Math.max(1,Math.round((6+L().lv*2+lB().a)*(j?j.a:1)))}, ldef=()=>{const j=lJ();return Math.max(1,Math.round((Math.round((2+L().lv*2)*.7)+lB().d)*(j?j.f:1)))}, lneed=()=>{const v=L().lv;return v*v*6+v*8};
+const lmhp=()=>{const j=lJ();return Math.max(10,Math.round((40+L().lv*9+lB().h)*(j?j.h:1)))}, latk=()=>{const j=lJ();return Math.max(1,Math.round((6+L().lv*2+lB().a)*(j?j.a:1)*(window.__KB||1)))}, ldef=()=>{const j=lJ();return Math.max(1,Math.round((Math.round((2+L().lv*2)*.7)+lB().d)*(j?j.f:1)))}, lneed=()=>{const v=L().lv;return v*v*6+v*8};
 window.__LM=()=>lmhp();
 const LSK=[
  {id:'l1',n:'はげましの詩',o:0,cd:2,ds:'味方全員のHPを35%回復'},
@@ -8699,15 +8700,18 @@ cast(s,s.all?alive():[tg],()=>{BS.ps=18;cd[s.id]=s.cd+1;lastT=tg;
    ui('薬草をだれに使う?',[[P.nm,()=>{P.h--;P.hp=Math.min(mhp(),P.hp+40+P.lv*3);say(`薬草で${P.nm}のHPを回復した!`,leonTurn,700)}],['レオン',()=>{P.h--;const Ld=L();Ld.hp=Math.min(lmhp(),Ld.hp+40+Ld.lv*3);say('薬草でレオンのHPを回復した!',leonTurn,700)}],['もどる',()=>menu('どうする?')]])};
  const f=()=>{if(en.some(x=>x.boss||x.noRun))return say('ここからは逃げられない!',()=>menu('どうする?'),800);if(en.every(x=>x.hp<=0||weakFoe(x))||Math.random()<.6)return out();say('逃げられなかった!',leonTurn,700)};
  /* ----- レオンの番(コマンド→問題→正解で発動) ----- */
- const leonTurn=()=>{
+ const leonTurn=()=>{window.__KB=1;
   if(!alive().length)return win();
   if(!L()||L().hp<=0)return ePhase();
   lMenu('騎士レオン「どうする、'+P.nm+'?」')};
  const lAfterHero=()=>{if(!L()||L().hp<=0)return ePhase();lMenu('騎士レオン「どうする、'+P.nm+'?」')};
- const lMenu=t=>{if(mode!='b')return;++tk;PS.tg=null;ui(t+'<br>(レオンの番:知識魔法・特技・かばうは、問題に正解すると発動)',[['こうげき',lAtk],['知識魔法',lMag],...(noMetal()?[['特技',lSkm]]:[]),['かばう',lCover],['ぼうぎょ',lGd],['薬草',lItem]])};
+ const lMenu=t=>{if(mode!='b')return;++tk;PS.tg=null;ui(t+'<br>(レオンの番:どのコマンドも問題に答えて発動)',[['こうげき',lAtk],['知識魔法',lMag],...(noMetal()?[['特技',lSkm]]:[]),['かばう',lCover],['ぼうぎょ',lGd],['薬草',lItem]])};
  const lq=(label,okfn,ngmsg,ct)=>{ask2(`<br>(正解で「${label}」が発動!)`,ct||cat,ex=>{BS.ps=18;okfn([0,0,0,0,ex])},(an,ex)=>say(`不正解…答えは「${an}」。${ex}<br>${ngmsg}`,ePhase,1900))};
  const lBack=()=>lMenu('騎士レオン「どうする?」');
-  const lAtk=()=>pick(tg=>{lastT=tg;BS.ps=14;if(tg.metal)return metalHit(tg,'レオン',3,ePhase);const d=Math.max(1,(lpw()+R(4)-tg.def/2)|0);tg.hp-=d;tg._fl=14;chk(`レオンの攻撃! ${tg.n}に${d}のダメージ!`,ePhase)},lBack);
+  const lAtk=()=>pick(tg=>{const hit=()=>{lastT=tg;BS.ps=14;if(tg.metal)return metalHit(tg,'レオン',3,ePhase);const d=Math.max(1,(lpw()+R(4)-tg.def/2)|0);tg.hp-=d;tg._fl=14;chk(`レオンの攻撃! ${tg.n}に${d}のダメージ!`,ePhase)};
+   if(P.sil>0)return hit();
+   const done=(m,msg)=>ui(msg,[['攻撃する',()=>{window.__KB=m;hit()}]]);
+   ask2('<br>(正解でレオンの攻撃力アップ)',cat,ex=>{const m=[1,1.2,1.5,2][window.__N||1];done(m,`<b>正解!</b> レオンの攻撃力 ${m}倍!<br>${ex||''}`)},(an,ex)=>done(.5,`<b>不正解…</b> 答えは「${an}」<br>弱い一撃になる(攻撃力 半分)<br>${ex||''}`))},lBack);
   const lMag=()=>pick(tg=>lq('レオンの知識魔法',z=>{if(tg.metal)return say(`正解! だが${tg.n}は魔法を受けつけない! ダメージは0…<br>${z[4]}`,ePhase,1600);lastT=tg;const d=Math.max(1,(lpw()*2.5-tg.def/2+R(10))|0);tg.hp-=d;tg._fl=14;chk(`正解! レオンの知識魔法が炸裂! ${tg.n}に${d}のダメージ!<br>${z[4]}`,ePhase)},'レオンの魔法は不発に終わった…'),lBack);
   const lGd=()=>{PS.lgd=1;say('レオンは身を守っている!',ePhase,600)};
   const lItem=()=>{if(P.h<1)return say('薬草がない!',lBack,700);
@@ -8739,7 +8743,7 @@ cast(s,s.all?alive():[tg],()=>{BS.ps=18;cd[s.id]=s.cd+1;lastT=tg;
   say(`正解! レオンの「${s.n}」!<br>${x}`,ePhase,1700)};
  /* ----- 敵の番 ----- */
  let q=[],qi=0,pre='';
- const ePhase=()=>{
+ const ePhase=()=>{window.__KB=1;
     if(window.__LB.on)en.forEach(e=>{if(e.hp>0&&window.__LB.NAMES.includes(e.n))e.hp=Math.min(e.mx,e.hp+200)});   /* バリア中は毎ターン200回復(表示しない) */
   if(!alive().length)return win();
   for(const k in cd)if(cd[k]>0)cd[k]--;
@@ -10363,26 +10367,12 @@ const CSP=[];
 
 /* ===== 1. はじまり(玉座の間):主人公の人物像・ミルドの信条・セレナの役割・レオンの宣戦布告 ===== */
 const OPEN=nm=>[
- ['','アテナイ王国。知識の光で栄えた大陸一の王国。人々は地図を描き、歴史を語り、よりよい社会を築いてきた。'],
- ['','だが、魔王ガルバドスの来襲とともに、世界から知識が奪われはじめた。人々は文字を忘れ、地図を読めなくなり、国々は争いを始めている。'],
- ['','——そして今日。アテナイ城の玉座の間に、王子は呼び出された。'],
- ['国王レグナス',`「${nm}、よく来た。我が息子、アテナイの王子よ。」`],
- ['国王レグナス','「古の伝承はこうだ。初代王は、大地・風・時・理の四つの紋章の力で、世界の外から迫る闇を封じた。紋章は、王家の血と、正しい知識にだけ応える。」'],
- ['国王レグナス','「だが封印は破れた。余の知識も、闇に少しずつ奪われておる。…頼む、王子よ。紋章を集め、魔王を討て。」'],
- [nm,'「…はい、父上。ただ、正直に言えば、少し怖いです。僕が知っているのは、ミルド先生に教わったことだけですから。」'],
- ['国王レグナス','「険しい旅になろう。怖れを覚えるのは、恥ではない。…お前が学んできた知識は、必ずお前の力になる。」'],
- ['宮廷賢者ミルド','「王子、ご安心を。このミルドが旅のしるべをお教えしましょう。」'],
- ['宮廷賢者ミルド','「魔王は知識を食らって強くなる。ですが、正しい答えを知る者の言葉は魔王の力を弱めます。戦いでは“知識魔法”をお使いなされ。」'],
- ['宮廷賢者ミルド','「最初の紋章は、この城の南にある“目覚めの洞窟”に眠っております。地図はMキーで開けます。地図の印をタップすると、場所の名前が出ますぞ。」'],
- ['王女セレナ','「お兄様、これを持っていって。きっと道中の役に立つわ。」(薬草を受け取った)'],
- ['王女セレナ','「それとね、お兄様が旅をしている間、私は城に残って、紋章の伝承を調べておくわ。」'],
- ['王女セレナ','「お兄様は“旅をして、確かめる人”。私は“城で、調べる人”。二人で一つの冒険よ。」'],
- ['','広間の扉が開き、騎士レオンが駆け込んできた。'],
- ['騎士レオン','「待て、王子! ひとりで行くつもりか。…いや、違うな。言いたいのは、そうじゃない。」'],
- ['騎士レオン','「紋章集めは勝負だ。どちらが先に紋章を手に入れるか。俺は、お前の影で終わる気はない。」'],
- ['国王レグナス','「ふっ…よかろう。競うがよい。だが忘れるな、二人とも。争う相手は、魔王ひとりじゃ。」'],
- ['騎士レオン','「…承知しました。では先に行ってる。必ず追い抜いてやるさ、王子。」'],
- ['国王レグナス',`「行くのだ、${nm}。世界の命運を、お前に託す。」`]];
+ ['','知識の王国アテナイ。魔王ガルバドスが現れ、世界から知識が奪われはじめた。'],
+ ['国王レグナス',`「${nm}、我が息子よ。大地・風・時・理の四つの紋章を集め、魔王を討ってくれ。」`],
+ ['宮廷賢者ミルド','「戦いでは知識が武器ですぞ。科目を選び、問いに正しく答えなされ。まずは手がかりを求めて、ヒノモト村へ向かいなされ。」'],
+ ['王女セレナ','「お兄様、これを持っていって。私は城で伝承を調べておくわ。」(薬草を受け取った)'],
+ ['騎士レオン','「待て、王子。紋章集めは勝負だ。俺は、お前の影で終わる気はない。」'],
+ ['騎士レオン','「先に行ってる。必ず追い抜いてやるさ。」']];
 {const _e=evs;evs=function(pg,done){
   try{if(pg&&pg[0]&&typeof pg[0][1]=='string'&&pg[0][1].startsWith('アテナイ王国。知識の光で栄えた大陸一の王国')&&pg.length>=12)pg=OPEN(NM())}catch(e){}
   return _e.call(this,pg,done)}}
@@ -13802,5 +13792,86 @@ addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!can()){PD=null
  if(!PD||PD[0]!=v[0]||PD[1]!=v[1]){clearTimeout(tm);PD=v;t0=Date.now()}x=e.clientX;y=e.clientY},true);
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerId===id)stop()},true));
 addEventListener('touchmove',e=>{if(id!==null&&e.cancelable)e.preventDefault()},{passive:false});}
+</script>
+<script>
+/* ===== v234: 先生の意見を反映(知識攻撃・科目選択・難易度★・いまやること表示) ===== */
+{
+const EASY=`信濃川/北海道/ヨーロッパ/ナイル川/ロシア/琵琶湖/富士山/エベレスト/サハラ砂漠/ワシントンD.C./オーストラリア/東京都/アマゾン川/アジア/地中海/太平洋/ユーラシア大陸/南極大陸/中国/インド/カナダ/ロンドン/パリ/ローマ/北京/ソウル/札幌市/仙台市/横浜市/名古屋市/神戸市/那覇市/沖縄県/韓国/イギリス/フランス/ドイツ/イタリア/スペイン/温泉/神社/寺院/郵便局/小・中学校/震度/ハザードマップ/熱帯/寒帯/過疎/過密/香川県/愛知県/新潟県/青森県/スイス/バチカン市国/サンゴ礁/季節風
+関ヶ原の戦い/中大兄皇子/藤原道長/源頼朝/足利尊氏/豊臣秀吉/徳川家康/徳川家光/聖徳太子/卑弥呼/織田信長/紫式部/清少納言/平清盛/明智光秀/ザビエル/坂本龍馬/稲作/縄文土器/竪穴住居/貝塚/土偶/埴輪/法隆寺/ひらがな/種子島/金閣/銀閣/刀狩/伊能忠敬/松尾芭蕉/寺子屋/ペリー/福沢諭吉/伊藤博文/野口英世/夏目漱石/広島と長崎/マッカーサー/東海道新幹線/阪神・淡路大震災/東日本大震災/江戸幕府を開く/鉄砲の伝来/ペリー来航/関東大震災/本能寺の変/平安京への遷都/平城京への遷都/平城京に都/徳川吉宗/織田信長
+レオナルド・ダ・ヴィンチ/レオナルド・ダ・ビンチ/「モナ・リザ」/ナイル/始皇帝/クフ王のピラミッド/ファラオ/コロンブス/ニュートン/ガリレオ・ガリレイ/コペルニクス/ナポレオン/ジャンヌ・ダルク/チンギス・ハン/リンカン/ワシントン/ガンディー/ナイチンゲール/ダーウィン/ノーベル/ダイナマイトの発明/十字軍/ルネサンス/産業革命/フランス革命/国際連合/万里の長城/シルクロード/絹/ヒトラー/ベルリンの壁/冷戦/イエス/聖書/コーラン/オリンピア/マラソン/進化論/蒸気機関/ベルリンの壁の崩壊/第二次世界大戦の開始/第二次世界大戦が始まった/コロンブス
+参議院/裁判所/基本的人権の尊重/18歳以上/18歳/下がる/上がる/内閣総理大臣/ニューヨーク/日本銀行/4年/6年/国会/内閣/住民/象徴/天皇/貯蓄/平和主義/国債/予算/租税(税金)/知事/条例/紙幣/憲法/株式/衆議院の解散/弁護人/検察官/石油/二酸化炭素/著作権/ユニセフ(UNICEF)/UNICEF/与党/裁判員制度/SDGs/日本国憲法の公布/日本国憲法の施行`;
+const HARD=`与那国島/沖ノ鳥島/南鳥島/カスピ海/バイカル湖/キャンベラ/オタワ/ブラジリア/アンカラ/日本海溝/親潮(千島海流)/潮目(潮境)/筑豊炭田と近いこと/グレートアーテジアン盆地/テラローシャ/ラパス/ウラル山脈/大西洋中央海嶺/環礁/貿易風/キャッサバ/混合農業/カナート/センターピボット/セラード/パンパ/過都市化/正距方位図法/ラムサール条約/バーゼル条約/モントリオール議定書/ベーリング海峡/ホルムズ海峡/マラッカ海峡/やませ/カルスト地形/石灰岩が雨水に溶けてできる地形/シラス台地/エスチュアリー/西岸海洋性気候/ステップ気候/永久凍土/モノカルチャー経済/一国の経済が少数の産物に頼る状態/ラストベルト/コーンベルト/バンコク/ハノイ/テヘラン/バグダッド/リヤド/ナイロビ/ベルン/ワルシャワ/ボゴタ/ウェリントン/二期作
+岩宿遺跡/大森貝塚/吉野ヶ里遺跡/光武帝/親魏倭王/倭王武/物部氏/壬申の乱/班田収授法/墾田永年私財法/行基/長岡京/坂上田村麻呂/中尊寺金色堂/保元の乱/平治の乱/六波羅探題/永仁の徳政令/一遍/栄西/建武式目/管領/正長の土一揆/加賀/観阿弥・世阿弥/分国法/今川義元/山城国一揆/山城の国一揆/禁中並公家諸法度/新井白石/人返しの法/十返舎一九/井原西鶴/適塾/下田と函館/安政の大獄/薩英戦争/立憲改進党/甲午農民戦争/磐井の乱/藤原清衡/出雲阿国/山田長政/浮世草子/大塩平八郎/北里柴三郎/破傷風の血清療法/吉野作造/民本主義/蔵屋敷/日ソ共同宣言/大隈重信/立憲改進党の結成/樺太・千島交換条約/異国船打払令/国会期成同盟の結成/白河上皇の院政開始/第1回遣唐使
+シャンポリオン/シュリーマン/モヘンジョ・ダロ/大月氏と同盟を結ぶこと/サラミスの海戦/ヘロドトス/護民官/トラヤヌス/テオドシウス帝/旧約聖書(ヘブライ語聖書)/クローヴィス/サラディン/キリル文字/オットー1世/ハインリヒ4世/駅伝制(ジャムチ)/鄭和/女真族(満洲族)/玄奘/メディチ家/ボッティチェリ/ピサロ/コルテス/フェリペ2世/ウェストファリア条約/ピョートル1世/フリードリヒ2世/マリア・テレジア/ベーコン/デフォー/セルバンテス/メッテルニヒ/ラダイト運動/チャーティスト運動/洪秀全/インド大反乱(シパーヒーの乱)/ヴィットーリオ・エマヌエーレ2世/ガリバルディ/ゲティスバーグ演説/独ソ不可侵条約/バルバロッサ作戦/マーシャル・プラン/シャー・ジャハーン/アクバル/サマルカンド/スレイマン1世/世宗/李舜臣/ボロブドゥール/マンサ・ムーサ/テノチティトラン/蔡倫/安史の乱/五代十国時代/李自成/モンロー宣言(モンロー主義)/溥儀/バビロン捕囚/王の道/ナーランダー僧院/第一統領/第1回選挙法改正/張騫(ちょうけん)/荀子/性悪説/太宗(李世民)/貞観の治/朱熹/首長法の制定/予定説/大陸封鎖令/ムスタファ・ケマル/ミラノ勅令/第四次中東戦争/アジア・アフリカ会議/アフリカの年/権利の章典/神聖ローマ帝国の成立/イギリス東インド会社の設立/マーストリヒト条約
+公正取引委員会/労働関係調整法/第13条/第98条/自己決定権/予算の先議権と内閣不信任決議/小選挙区比例代表並立制/一票の格差/死票/政令/違憲審査権(法令審査権)/違憲立法審査権/直接請求権/50分の1以上/3分の1以上/国庫支出金/地方交付税交付金/逆進性/公的扶助/製造物責任法(PL法)/PKO(国連平和維持活動)/水産資源や鉱産資源を利用する権利/被害者参加制度/検察審査会/公開市場操作(オペレーション)/スタグフレーション/コンプライアンス(法令遵守)/賦課方式(世代間扶養)/修正資本主義/夜警国家(小さな政府)/南南問題/国際司法裁判所(ICJ)/国際連邦(諸国家の連邦)/10日以内の議会解散か失職/国債などを買い、金利を下げる/国債などを売り、金利を上げる`;
+const ES=new Set(EASY.split(/[\/\n]/)),HS=new Set(HARD.split(/[\/\n]/));
+const tier=r=>{
+ const q=String(r[1]),m=q.match(/「(.+?)」/),keys=[m&&m[1],String(r[2])].filter(Boolean);
+ if(keys.some(k=>HS.has(k)))return 3; if(keys.some(k=>ES.has(k)))return 1;
+ if(/^(\d{3,4}年?|前\d+年?)$/.test(r[2])){if([...HS].some(k=>k.length>3&&q.includes(k)))return 3;if([...ES].some(k=>k.length>3&&q.includes(k)))return 1}
+ return 2};
+window.__tier=tier;
+const CATS={世界史:'歴史',日本史:'歴史',地理:'地理',公共:'公民'},VAL={公共:'公民'},ORDER=['世界史','地理','日本史','公共'];
+let turn=0,sel=null,star=0;window.__KB=1;
+const roll=()=>{const r=Math.random();return r<.4?1:r<.75?2:3};
+const shf=a=>a.sort(()=>Math.random()-.5);
+const _qz=qz;
+qz=function(cat){
+ if(cat=='__raw'||mode!='b')return _qz(cat);
+ const sub=sel&&sel.g,n=roll(),g0=P.genre;sel=null;
+ if(sub)P.genre=VAL[sub]||sub;
+ let r;
+ try{for(let i=0;i<60;i++){r=_qz(sub?undefined:cat);if(tier(r)==n)break}}finally{P.genre=g0}
+ star=window.__N=tier(r);window.__KB=[1,1,1.25,1.7][star];
+ return r};
+{const _a=atk;atk=function(){return Math.round(_a.apply(this,arguments)*(window.__KB||1))}}
+const STARS=n=>'<span style="color:#ffd166">'+'★'.repeat(n)+'☆'.repeat(3-n)+(n==3?' 難問!':'')+'</span><br>';
+window.__uiHook=(t,b)=>{
+ if(mode=='b'&&Array.isArray(b)){
+  const L=b.map(x=>x[0]);
+  if(L.includes('たたかう')&&L.includes('知識魔法'))return[t,hero(t,b)];
+  if(L.includes('こうげき')){window.__KB=1;sel=null}
+ }
+ if(star&&typeof t=='string'&&t.startsWith('【')){t=STARS(star)+t;star=0}
+ return[t,b]};
+function hero(t,b){
+ window.__KB=1;sel=null;star=0;
+ const get=k=>b.find(x=>x[0]==k)[1],atkF=get('たたかう'),magF=get('知識魔法'),rest=b.filter(x=>x[0]!='たたかう'&&x[0]!='知識魔法');
+ const back=()=>ui('どうする?',b),ura=window.__PFE&&window.__PFE.ura;
+ const choose=(title,fn)=>ui(title+'<br>どの科目で挑む?<br>(難問★★★に正解すると大ダメージ)',[...ORDER.map(s=>[s,()=>fn(s)]),['おまかせ',()=>fn(ORDER[turn++%4])],['もどる',back]]);
+ const mag=()=>{if(P.sil>0||ura)return magF();choose('知識魔法',s=>{sel={g:s};magF()})};
+ const phys=()=>{if(P.sil>0)return atkF();choose('知識攻撃',s=>{
+  sel={g:s};const z=qz(CATS[s]),n=window.__N;star=0;
+  const done=ok=>{const m=ok?[1,1.2,1.5,2][n]:.5;
+   ui((ok?`<b>正解!</b> 攻撃力 ${m}倍!`:`<b>不正解…</b> 答えは「${z[2]}」<br>弱い一撃になる(攻撃力 半分)`)+(z[4]?'<br>'+z[4]:''),[['攻撃する',()=>{window.__KB=m;atkF()}]])};
+  ui(STARS(n)+`【${z[0]}】${z[1]}`,z.o.map(o=>[o,()=>done(o==z[2])]))})};
+ return[['知識魔法',mag],['知識攻撃',phys],...rest]}
+
+/* ---- いまやること ---- */
+const box=document.createElement('div');
+box.style.cssText='position:fixed;z-index:4;pointer-events:none;display:none;box-sizing:border-box;padding:4px 8px;background:#060c2c;border:3px double #fff;border-radius:4px;color:#fff;font:14px/1.4 "DotGothic16","Hiragino Kaku Gothic ProN",monospace;text-align:center';
+document.body.appendChild(box);
+const goal=()=>{
+ if(!P)return'';
+ if(P.dk)return'忘却界の町で話を聞き、番人に挑もう';
+ if(P.p2){if(P.mgate)return'世界地図で、次の行き先「次元の門」へ向かおう';
+  const n=(P.orb||[]).length;return n<4?`四つのオーブを集めよう(いま${n}/4)。世界地図の印が次の場所`:'王城アテナイに戻り、ミルドに話しかけよう'}
+ if((P.cl||[]).includes(4))return'';
+ const q=window.__obj&&window.__obj();if(!q||!q.t)return'';
+ if(TW&&TW.l&&TW.l.n=='王城アテナイ'&&!(P.cl||[]).length&&q.t.n!='王城アテナイ')
+  return`▼の階段を下り、南の出口から城の外へ。行き先は「${q.t.n}」`;
+ const what=q.s?`「${q.t.n}」で:${q.s.title}`:q.forge?`「${q.t.n}」で勇者の剣をよみがえらせる`:q.need?`「${q.t.n}」で${q.item}を手に入れる`:`「${q.t.n}」へ向かう`;
+ return what+(TW&&TW.l===q.t?'':`(${dir({x:P.px,y:P.py},q.t)}の方角)`)};
+setInterval(()=>{try{
+ const cv=document.getElementById('c')&&document.getElementById('c').offsetWidth?document.getElementById('c'):[...document.querySelectorAll('canvas')].find(e=>e.offsetWidth);
+ const s=(mode=='map'||mode=='t')&&!uiOn()?goal():'';
+ if(!s){box.style.display='none';if(cv&&cv._gm){cv.style.removeProperty('margin-top');cv._gm=0}return}
+ const html='<span style="color:#ffd166">▶いまやること</span> '+s;if(box._s!==html){box._s=html;box.innerHTML=html}
+ box.style.display='block';
+ let c=cv.getBoundingClientRect();const w=Math.min(c.width,560);box.style.width=w+'px';box.style.left=(c.left+c.width/2-w/2)+'px';box.style.top='max(4px, env(safe-area-inset-top))';
+ /* 画面が縦長なら、ゲーム画面を下げて重ならないようにする */
+ if(innerHeight>innerWidth){const need=box.getBoundingClientRect().bottom+4;if(Math.abs(c.top-need)>2){const m=parseFloat(getComputedStyle(cv).marginTop)||0;cv.style.setProperty('margin-top',Math.max(0,m+need-c.top)+'px','important');cv._gm=1}}
+}catch(e){box.style.display='none'}},300);
+}
 </script>
 </body></html>
